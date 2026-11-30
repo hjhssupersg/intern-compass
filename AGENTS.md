@@ -13,11 +13,11 @@
 - 包管理 / 构建工具：npm + Vite
 - 以下命令均在项目根目录执行：
 - 安装依赖：`npm install`
-- 启动依赖服务：无（纯前端，无数据库和后端）
+- 启动依赖服务：无（无后端数据库；M3-2 若启用大模型解析，只调用无状态的服务端 Function，见 DESIGN §14）
 - 启动项目（开发模式）：`npm run dev`（默认 http://localhost:5173）
 - 构建：`npm run build`（产物在 `dist/`，部署前必须通过）
 - 运行全部测试：`npm run test`
-- 运行单个测试文件：`npx vitest run src/lib/parser/keywordParser.test.ts`
+- 运行单个测试文件：`npx vitest run src/lib/storage.test.ts`（M3 起同样适用于 `src/lib/parser/keywordParser.test.ts`）
 - 代码检查：`npm run lint`
 - 环境变量与配置：MVP 阶段不需要任何环境变量。如启用大模型解析，密钥只能放服务端，不得出现在前端代码；需要时提供 `.env.example`。
 
@@ -34,11 +34,13 @@ src/
     parser/        JDParser 接口、keywordParser、技术标签词典
     storage.ts     localStorage 封装（唯一允许读写 localStorage 的文件）
     gap.ts         差距分析的纯函数
+    board.ts       看板状态变更的纯函数
     date.ts        日期工具（本地日期，不用 UTC）
     seed.ts        示例数据
   types.ts         全局类型定义（唯一的数据结构定义处）
   App.tsx          顶部标签切换与页面骨架
 ```
+- 目录现状（2026-11-30 核对）：已建 `components/`（CompassLogo、EmptyState、SampleBanner、TabBar）、`features/board|skills|gap`（skills、gap 仍为占位页）、`lib/`（board、date、seed、storage）。**尚未创建**：`features/jd-input/`、`lib/parser/`（M3-1）、`lib/gap.ts`（M4）、`components/` 的 Button / Modal / Tag（M3-1 按需补）。
 - 新文件放置规则：业务界面放 `features/<模块>/`，纯逻辑放 `lib/`，通用控件放 `components/`。
 - 不确定放哪时先问，不要自行新建顶层目录。
 
