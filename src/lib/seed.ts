@@ -113,31 +113,13 @@ export function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; s
   }
 }
 
-/** 清空示例会被移走的那部分数据，撤销时只合并这些回来 */
-export interface RemovedSamples {
-  jobs: Job[]
-  skills: string[]
-}
-
-export function collectSamples(jobs: Job[], skills: SkillState): RemovedSamples {
-  return {
-    jobs: jobs.filter((job) => job.isSample),
-    skills: skills.mastered.filter((tag) => SAMPLE_SKILLS.mastered.includes(tag)),
-  }
-}
-
-/**
- * 撤销"清空示例"：以当前数据为基准合并回被移除的示例，
- * 不能整体覆盖快照，否则清空期间新增的岗位与技能会静默丢失。
- */
-export function undoRemoveSamples(
-  jobs: Job[],
-  skills: SkillState,
-  removed: RemovedSamples,
-): { jobs: Job[]; skills: SkillState } {
+/** 添加示例：只补当前缺的示例岗位（截止日按今天重算），示例技能标签按名去重合并 */
+export function addSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState } {
+  const existing = new Set(jobs.map((job) => job.id))
+  const missing = createSampleJobs().filter((job) => !existing.has(job.id))
   const mastered = [...skills.mastered]
-  for (const tag of removed.skills) {
+  for (const tag of SAMPLE_SKILLS.mastered) {
     if (!mastered.includes(tag)) mastered.push(tag)
   }
-  return { jobs: [...jobs, ...removed.jobs], skills: { mastered } }
+  return { jobs: [...jobs, ...missing], skills: { mastered } }
 }

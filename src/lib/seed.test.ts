@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STATUS_ORDER } from '../types'
-import { addDays } from './date'
-import { collectSamples, createSampleJobs, ensureSeed, removeSamples, SAMPLE_SKILLS, undoRemoveSamples } from './seed'
+import { addDays, todayLocal } from './date'
+import { addSamples, createSampleJobs, ensureSeed, removeSamples, SAMPLE_SKILLS } from './seed'
 import { hasSeeded, loadJobs, saveJobs, saveSkills, STORAGE_KEYS } from './storage'
 
 function createStorageStub() {
@@ -104,48 +104,39 @@ describe('removeSamples', () => {
   })
 })
 
-describe('collectSamples', () => {
-  it('只收集示例岗位与示例带入的技能标签', () => {
-    const sample = createSampleJobs('2026-11-24')
-    const userJob = { ...sample[0], id: 'user-1', isSample: false, company: '用户公司' }
-    const removed = collectSamples([...sample, userJob], { mastered: ['Java', 'Go', 'React', 'Kubernetes'] })
-    expect(removed.jobs.map((job) => job.id)).toEqual(sample.map((job) => job.id))
-    expect(removed.skills).toEqual(['Java', 'React'])
-  })
-})
-
-describe('undoRemoveSamples', () => {
-  function scenario() {
-    const sample = createSampleJobs('2026-11-24')
-    const beforeClear = [...sample, { ...sample[0], id: 'user-1', isSample: false, company: '腾讯' }]
-    const removed = collectSamples(beforeClear, SAMPLE_SKILLS)
-    const cleared = removeSamples(beforeClear, SAMPLE_SKILLS)
-    const pasted = { ...sample[0], id: 'user-2', isSample: false, company: '星辰科技' }
-    return { sample, cleared, removed, currentJobs: [pasted, ...cleared.jobs], currentSkills: { mastered: ['Go', 'Kubernetes'] } }
+describe('addSamples', () => {
+  function userJob() {
+    const sample = createSampleJobs('2026-11-24')[0]
+    return { ...sample, id: 'user-1', isSample: false, company: '星辰科技' }
   }
 
-  it('撤销把示例合并回来，且保留清空期间新增的岗位', () => {
-    const { sample, removed, currentJobs, currentSkills } = scenario()
-    const next = undoRemoveSamples(currentJobs, currentSkills, removed)
-    expect(next.jobs.map((job) => job.id)).toEqual(['user-2', 'user-1', ...sample.map((job) => job.id)])
+  it('没有示例时补齐 6 个示例岗位，用户岗位仍在前', () => {
+    const next = addSamples([userJob()], { mastered: ['Go'] })
+    expect(next.jobs).toHaveLength(7)
+    expect(next.jobs[0].id).toBe('user-1')
     expect(next.jobs.filter((job) => job.isSample)).toHaveLength(6)
+    expect(next.skills.mastered).toEqual(['Go', ...SAMPLE_SKILLS.mastered])
   })
 
-  it('示例技能合并回来，与用户新勾选的共存且不重复', () => {
-    const { removed, currentJobs, currentSkills } = scenario()
-    const next = undoRemoveSamples(currentJobs, currentSkills, removed)
-    expect(next.skills.mastered).toEqual(['Go', 'Kubernetes', 'Java', 'MySQL', 'React'])
-    const again = undoRemoveSamples(next.jobs, next.skills, removed)
-    expect(again.skills.mastered).toEqual(['Go', 'Kubernetes', 'Java', 'MySQL', 'React'])
+  it('已存在的示例不重复添加，只补缺失的', () => {
+    const sample = createSampleJobs()
+    const next = addSamples([sample[0], userJob()], { mastered: [] })
+    expect(next.jobs.filter((job) => job.isSample)).toHaveLength(6)
+    expect(new Set(next.jobs.map((job) => job.id)).size).toBe(7)
   })
 
-  it('不修改传入的数组与状态对象', () => {
-    const { removed, currentJobs, currentSkills } = scenario()
-    const jobsSnapshot = JSON.parse(JSON.stringify(currentJobs))
-    const skillsSnapshot = JSON.parse(JSON.stringify(currentSkills))
-    undoRemoveSamples(currentJobs, currentSkills, removed)
-    expect(currentJobs).toEqual(jobsSnapshot)
-    expect(currentSkills).toEqual(skillsSnapshot)
-    expect(removed.jobs).toHaveLength(6)
+  it('重复点击不产生重复数据，用户岗位与已勾选技能原样保留', () => {
+    const first = addSamples([userJob()], { mastered: ['Go', 'Java'] })
+    const second = addSamples(first.jobs, first.skills)
+    expect(second.jobs).toEqual(first.jobs)
+    expect(second.skills).toEqual(first.skills)
+    expect(second.jobs[0].company).toBe('星辰科技')
+  })
+
+  it('示例截止日按今天重算，撤销后再添加不带回过期日期', () => {
+    const stale = createSampleJobs('2020-01-01')
+    const cleared = removeSamples(stale, SAMPLE_SKILLS)
+    const next = addSamples(cleared.jobs, cleared.skills)
+    expect(next.jobs[0].deadline).toBe(addDays(todayLocal(), 2))
   })
 })

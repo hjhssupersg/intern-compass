@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { CompassLogo } from './components/CompassLogo'
 import { SampleBanner } from './components/SampleBanner'
 import { TabBar, type TabId } from './components/TabBar'
@@ -6,7 +6,7 @@ import { BoardPage } from './features/board/BoardPage'
 import { JdInputModal } from './features/jd-input/JdInputModal'
 import { SkillsPage } from './features/skills/SkillsPage'
 import { GapPage } from './features/gap/GapPage'
-import { collectSamples, ensureSeed, removeSamples, undoRemoveSamples, type RemovedSamples } from './lib/seed'
+import { addSamples, ensureSeed, removeSamples } from './lib/seed'
 import { moveJobStatus } from './lib/board'
 import { getLastLoadError, saveJobs, saveSkills } from './lib/storage'
 import type { InterviewStage, Job, SkillState, Status, StorageError } from './types'
@@ -22,14 +22,10 @@ export default function App() {
   const [seed] = useState(ensureSeed)
   const [jobs, setJobs] = useState<Job[]>(seed.jobs)
   const [skills, setSkills] = useState<SkillState>(seed.skills)
-  const [banner, setBanner] = useState<'sample' | 'cleared' | null>(
-    seed.jobs.some((job) => job.isSample) ? 'sample' : null,
-  )
   const [notice, setNotice] = useState<string | null>(() =>
     storageNotice(seed.saveError ?? getLastLoadError()),
   )
   const [jdOpen, setJdOpen] = useState(false)
-  const snapshotRef = useRef<RemovedSamples | null>(null)
 
   function persist(nextJobs: Job[], nextSkills: SkillState) {
     setJobs(nextJobs)
@@ -37,20 +33,14 @@ export default function App() {
     setNotice(storageNotice(saveJobs(nextJobs).error ?? saveSkills(nextSkills).error))
   }
 
-  function handleClear() {
-    snapshotRef.current = collectSamples(jobs, skills)
-    const next = removeSamples(jobs, skills)
+  function handleAddSamples() {
+    const next = addSamples(jobs, skills)
     persist(next.jobs, next.skills)
-    setBanner('cleared')
   }
 
-  function handleUndo() {
-    const removed = snapshotRef.current
-    if (!removed) return
-    snapshotRef.current = null
-    const next = undoRemoveSamples(jobs, skills, removed)
+  function handleRemoveSamples() {
+    const next = removeSamples(jobs, skills)
     persist(next.jobs, next.skills)
-    setBanner('sample')
   }
 
   function handleStageChange(jobId: string, stage: InterviewStage) {
@@ -108,7 +98,9 @@ export default function App() {
               {notice}
             </div>
           )}
-          {banner && <SampleBanner mode={banner} onClear={handleClear} onUndo={handleUndo} />}
+          {tab === 'board' && (
+            <SampleBanner onAdd={handleAddSamples} onRemove={handleRemoveSamples} />
+          )}
         </div>
         <div key={tab} className={`animate-fade-up ${tab === 'board' ? '' : 'mx-auto max-w-6xl'}`}>
           {tab === 'board' && (
