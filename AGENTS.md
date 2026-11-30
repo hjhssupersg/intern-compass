@@ -31,16 +31,17 @@ src/
     skills/        我的技能清单
     gap/           差距分析
   lib/
-    parser/        JDParser 接口、keywordParser、技术标签词典
+    parser/        JDParser 接口实现（keywordParser）、技术标签词典
     storage.ts     localStorage 封装（唯一允许读写 localStorage 的文件）
     gap.ts         差距分析的纯函数
+    job.ts         由解析结果生成 Job、id、重复岗位判定
     board.ts       看板状态变更的纯函数
     date.ts        日期工具（本地日期，不用 UTC）
     seed.ts        示例数据
   types.ts         全局类型定义（唯一的数据结构定义处）
   App.tsx          顶部标签切换与页面骨架
 ```
-- 目录现状（2026-11-30 核对）：已建 `components/`（CompassLogo、EmptyState、SampleBanner、TabBar）、`features/board|skills|gap`（skills、gap 仍为占位页）、`lib/`（board、date、seed、storage）。**尚未创建**：`features/jd-input/`、`lib/parser/`（M3-1）、`lib/gap.ts`（M4）、`components/` 的 Button / Modal / Tag（M3-1 按需补）。
+- 目录现状（2026-11-30 M3-1 后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar）、`features/board|jd-input|skills|gap`（skills、gap 仍为占位页）、`lib/parser/`（dictionary、keywordParser）、`lib/`（board、date、job、seed、storage）。**尚未创建**：`lib/gap.ts`（M4）、`components/` 的 Button / Tag（按需补）。
 - 新文件放置规则：业务界面放 `features/<模块>/`，纯逻辑放 `lib/`，通用控件放 `components/`。
 - 不确定放哪时先问，不要自行新建顶层目录。
 
@@ -104,6 +105,9 @@ src/
 - Chrome DevTools 设备模式（选手机型号）把鼠标事件转成触摸事件且不显示 CSS 光标：MouseSensor 不激活、无 grab 图标、必须长按 200ms 才能拖；响应式窄窗模式才是真鼠标逻辑（立即可拖、有 grab 图标）。验收时"拖拽时好时坏"多因两种模式切换，先确认模式再判 bug。（2026-11-28 踩坑）
 - 隐藏环境验证脚本等待必须按真实时间（Date.now 循环 + MessageChannel tick），固定 tick 轮数的实际耗时可能不足 200ms，长按定时器未触发就结束脚本会误判"拖拽失效"；同源 iframe 共享 localStorage，跨轮测试需要先重置 intern-compass 键再 reload，否则读到上一轮残留状态。（2026-11-28 踩坑）
 - Tailwind ring 画在 border-box 外、会吃掉 flex gap：两侧 ring-2 时视觉净空 = gap - 4px；调 chips 间距要按视觉净空算（gap-2.5 净空约 6px），只看 gap 数值会误判"紧贴"。（2026-11-28 踩坑）
+- 脚本驱动 React 受控输入框：直接赋 `el.value` 会被组件状态覆盖，必须用原生 value setter（`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, v)`）再派发 `input` 事件；React 重渲染后旧节点已卸载，批量点 chips 要每次重新查询，且 Modal 的关闭按钮文本也是"×"，按 `endsWith('×')` 匹配会误点关闭。（2026-11-30 踩坑）
+- `evaluate_script` 里对同源 iframe 的 `scrollWidth` / `getBoundingClientRect` 必须在 `iframe.remove()` 之前读完，remove 之后全部返回 0，会得出"375px 无溢出"的假通过。（2026-11-30 踩坑）
+- 关键词正则本身含捕获组时，`matched[1]` 拿到的是关键词而不是值，抽取"公司：xx"这类字段要取最后一个捕获组；清洗函数不要顺手剥括号，否则"（Java 方向）"这类合法岗位后缀会被截掉。（2026-11-30 踩坑）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定

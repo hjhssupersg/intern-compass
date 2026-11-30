@@ -1,31 +1,38 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M2 完成并已部署公网（2026-11-28 复验通过）；M3 已拆为 M3-1（词典解析，纯前端）/ M3-2（大模型增强），**2026-11-30 用户确认先做 M3-1**，方案待确认后开工
-- 整体进度：约 55%，线上已为 M2 看板版本（公网复验通过）
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问）
+- 当前里程碑：M2 完成并已部署公网（2026-11-28 复验通过）；**M3-1（JD 录入与词典解析）开发完成、AI 侧验证通过，等待用户在浏览器验收**；M3-2 大模型增强留待 M3-1 验收后开工
+- 整体进度：约 65%（线上仍为 M2 看板版本，M3-1 只在本地分支 `feat/m3-jd-input`）
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，M2 版本）；本地开发分支 `npx vite --port 5180 --strictPort`
 - 最后更新：2026-11-30
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
 - [x] M2 看板（2026-11-28 完成）
-- [ ] M3 JD 录入与解析（M3-1 词典解析 → M3-2 大模型增强，可选）
+- [ ] M3 JD 录入与解析（M3-1 代码完成待验收 → M3-2 大模型增强，可选）
 - [ ] M4 技能与差距分析
 - [ ] M5 打磨
 - [ ] M6 作品帖素材
 
 ## 3. 当前任务
-- 任务：M3-1 JD 录入与词典解析（用户 2026-11-30 确认先做纯前端词典方案，大模型推后到 M3-2）；四段式方案已提交，等待用户确认后开工
-- 涉及模块 / 文件：新建 `src/lib/parser/`（`JDParser` 接口、`keywordParser`、`dictionary` 词典 + 单测）、`src/features/jd-input/`（粘贴弹窗、解析结果确认表单、异常提示）；改动 `src/App.tsx`（启用"＋ 粘贴 JD"按钮与新增岗位）、`src/types.ts`（如需）
-- 完成标志：DESIGN §13 M3-1 行——示例 JD 能正确解析入库、所有异常分支有用户可见提示、解析有单元测试
-- 当前卡点：无；M3-2 的实现路径（Function + 自带 key vs Qoder Cloud Agents）留待 M3-1 验收后做小实验再定
+- 任务：M3-1 JD 录入与词典解析已完成开发与自测，**当前等待用户在浏览器验收效果**（AGENTS §9：AI 自测通过不构成合并条件）
+- 涉及模块 / 文件：新建 `src/lib/parser/`（`dictionary` 约 90 标签 + `keywordParser` + 单测）、`src/lib/job.ts`、`src/components/Modal.tsx`、`src/features/jd-input/`（`JdInputModal` / `ParsedJobForm` / `TechTagPicker`）；改动 `src/lib/date.ts`（`parseDeadline`）、`src/types.ts`（`ParsedJD`、`JDParser`）、`src/App.tsx`（启用"＋ 粘贴 JD"）
+- 完成标志：DESIGN §13 M3-1 行——示例 JD 正确解析入库、DESIGN §9 全部异常分支有用户可见提示、解析有单测；已达成（69 单测 / lint / build / 浏览器实测全过）
+- 当前卡点：无；待用户验收后合并 `feat/m3-jd-input` → main，再决定 M3-2 是否开工
 
 ## 4. 下一步
-1. M3-1：JD 录入与词典解析（纯前端，零新依赖）——粘贴弹窗 → `keywordParser` 解析 → 可编辑确认表单 → 入库 `todo` 列；覆盖 DESIGN §9 全部异常分支；`lib/parser` 有单测；从 main 拉 `feat/m3-jd-input`，用户浏览器验收后合并
-2. M3-2（可选）：大模型解析增强——先小实验验证延迟 / 成本 / 套餐支持再定实现路径（Function + 自带 key vs Qoder Cloud Agents），失败或超时自动降级到词典；需用户授权改动线上站点与配置密钥
-3. M4：技能勾选与差距分析（`lib/gap.ts` + `computeGap` + 单测）；M3-1 完成后按里程碑推进
+1. **用户在浏览器验收 M3-1**（本地 http://localhost:5180/ 或分支产物）：粘贴 JD → 解析 → 核对表单 → 加入看板 → 刷新持久化，以及重复岗位、必填、无技术栈、过期日期、存储失败、关闭二次确认六个分支
+2. 验收通过后合并 `feat/m3-jd-input` 到 main（是否随即部署公网由用户决定，需授权推送与部署）
+3. M3-2（可选）：大模型解析增强——先小实验验证延迟 / 成本 / 套餐支持再定实现路径（Function + 自带 key vs Qoder Cloud Agents），失败或超时降级到词典；需用户授权改动线上站点与配置密钥
+4. M4：技能勾选与差距分析（`lib/gap.ts` + `computeGap` + 单测）
 
 ## 5. 已完成记录
+- 2026-11-30 M3-1 JD 录入与词典解析（feat/m3-jd-input，**AI 侧验证全过，待用户浏览器验收**）：
+  - 纯前端、零新依赖（用户确认方案与"不新增手动录入岗位"）；提交链 a549a7b（文档修订）→ 000c284（lib/parser）→ 109857c（features/jd-input UI）→ fix(parser) charCodeAt 判定 ASCII 别名
+  - 解析层：`lib/parser/dictionary.ts`（约 90 个标签 / 8 类 + 37 城市，`matchTechTags` 字母数字边界匹配 + 长标签包含抑制，`suggestTags` 手动补标签候选）、`lib/parser/keywordParser.ts`（按行启发式抽公司/岗位/地点/截止/要求摘要，`createKeywordParser(today?)` 可注入基准日，实现 `JDParser` 接口便于 M3-2 替换）、`lib/date.ts` 新增 `parseDeadline`（中文/分隔符/8 位紧凑/无年份推断明年，非法日期返回 null）、`lib/job.ts`（`newJobId` / `createJobFromParsed` / `findDuplicateJob` 忽略大小写与空格）
+  - 界面层：`components/Modal.tsx`（遮罩与 Esc 关闭、role=dialog）、`features/jd-input/JdInputModal.tsx`（粘贴 → 解析两态 + 未入库关闭二次确认）、`ParsedJobForm.tsx`（可编辑六字段 + 必填校验 + 重复岗位"再点一次" + 过期天数提示 + 原文折叠）、`TechTagPicker.tsx`（移除 chips、搜索、推荐 chips、无识别与无结果提示）；`App.tsx` 启用"＋ 粘贴 JD"，入库后切回看板并把看板页 `key` 随岗位数重置（手机单列视图回到"待投递"，新卡片不隐藏）
+  - 验证：69 单测（parser 17 / job 7 / date 16 / storage 17 / seed 7 / board 5）、lint、build 全过；浏览器（面板可见，截图成功）实测：字节跳动 JD 解析出 8 标签 + 4 字段全对、蚂蚁集团 JD 解析入库并落"待投递"、刷新持久化、重复岗位提示与二次点击、必填校验、无技术栈提示与搜索补标签（'ang' → Django/Angular）、过期日期提示（已过 10 天）、关闭二次确认、`Storage.prototype.setItem` 抛 QuotaExceededError → 顶部红条且卡片留在内存、375px 同源 iframe 无溢出、含 `<img onerror>` / `<script>` 的 JD 原文按纯文本渲染未被注入、控制台无报错
+  - 文档同步：DESIGN §6（补 `lib/job.ts`）、§8（M3-1 解析落点与规则）、§9（主链路 A 步骤与异常分支实际文案）；AGENTS §3 目录现状
 - 2026-11-30 开工前核对与文档修订（无代码改动）：
   - 核对：main == origin/main == df6f008、工作区干净；`src/lib` 现有 board/date/seed/storage 共 40 单测（与记录一致）；`lib/parser`、`lib/gap.ts`、`features/jd-input` 尚未创建；App.tsx 的"＋ 粘贴 JD"仍 disabled、Skills/Gap 为占位页——与"M3/M4 未开工"相符
   - 用户确认 M3 拆分为 M3-1（词典，先做）/ M3-2（大模型，后做可选），并授权按实际情况修订文档
@@ -73,8 +80,8 @@
 ## 6. 遗留问题与技术债
 | 问题 | 影响 | 计划处理时间 / 里程碑 |
 |---|---|---|
-| 作品帖各里程碑的视觉截图多处标"待补"（浏览器面板隐藏只能用 iframe 脚本验证） | M6 发帖素材不足（评分项之一） | M3 起验证前先打开浏览器面板补截，见 §11 |
-| 示例数据截止日相对"首次载入当天"生成，本地与线上已有数据已过期 2 天 | 验收时易出现误红，误判为倒计时 bug | M3 验收前清空示例并重载（非代码缺陷） |
+| 作品帖各里程碑的视觉截图多处标"待补"（浏览器面板隐藏只能用 iframe 脚本验证） | M6 发帖素材不足（评分项之一） | M3-1 已补 3 张（粘贴弹窗、核对表单、看板入库），但只在会话中查看、未落盘为仓库文件——存放目录待用户确认（AGENTS §3 要求不自行新建顶层目录）；M1/M2 截图仍待补 |
+| 示例数据截止日相对"首次载入当天"生成，本地与线上已有数据已过期 2 天 | 验收时易出现误红，误判为倒计时 bug | M3-1 验证时已清空本地示例并重载（日期相对 2026-11-30 生成）；线上 localStorage 属各访客本机，非代码缺陷 |
 
 ## 7. 待我决策的问题
 - （已解决 2026-11-30：文档口径冲突——DESIGN §5/§4 与 AGENTS §2 的"纯前端、无后端"同 §14 的大模型 Function 决策矛盾；DESIGN §11"解析小于 100ms"与大模型秒级延迟矛盾。经用户授权按"业务数据只存本机、服务端调用无状态不落库；100ms 仅约束词典解析"改写，见 DESIGN §2/§4/§5/§10/§11/§13/§14）
@@ -95,6 +102,10 @@
 - 2026-11-28：M2-2 复验收反馈——手机拖拽"时好时坏"实为 DevTools 设备模式（触摸逻辑+无光标）与响应式窄窗（鼠标逻辑）切换所致，另落列后视图不切换使卡片看似消失；chips 换行因 flex-wrap。修订：落列自动切换视图、chips 单行紧凑（已入 AGENTS §8）。
 - 2026-11-28：验证脚本固定 tick 轮数等待不足 200ms 误判长按未激活；同源 iframe 共享 localStorage 致跨轮状态污染。改按真实时间等待+每轮重置数据（已入 AGENTS §8）。
 - 2026-11-28：用户满意手机长按 0.2s 手感，要求电脑端统一（MouseSensor 改 delay 200/tolerance 8）；chips"紧贴"实为 ring-2 外描边吃掉 gap，按视觉净空重算间距（已入 AGENTS §8）。
+- 2026-11-30：脚本给 React 受控 input/textarea 赋值必须走原生 value setter（`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, v)`）再派发 `input` 事件；直接改 `el.value` 会被 React 受控值覆盖，表现为"输了但解析拿到空文本"。
+- 2026-11-30：React 重渲染后旧 DOM 节点已卸载，脚本里 `chips.forEach(c=>c.click())` 只会命中第一个（其余点击落在游离节点上静默失效），批量移除 chips 要每次重新查询；另外 Modal 关闭按钮文本也是"×"，按 `textContent.endsWith('×')` 匹配 chips 会误点关闭、直接触发"放弃并关闭"二次确认。
+- 2026-11-30：`evaluate_script` 里对同源 iframe 取 `scrollWidth`/`getBoundingClientRect` 必须在 `iframe.remove()` 之前完成，remove 后再读全部为 0，会误判"375px 无溢出"其实没测到。
+- 2026-11-30：`keywordParser` 抽关键词后的值时，`valueAfterKey` 取 `matched[1]` 会拿到关键词本身（关键词正则自带捕获组），须取最后一个捕获组；`clean()` 若一并剥括号会把"（Java 方向）"这类合法岗位后缀截掉（已入 AGENTS §8）。
 
 ## 9. 重要变更记录
 - 2026-11-22：初始版本，三份文档按模板重写。
@@ -108,6 +119,8 @@
 - 2026-11-28：M2-1 修订（醒目配色/面试轮次细分/手机单列总览/chips 醒目化）用户验收通过，合并回 main。
 - 2026-11-28：M2-2 用户验收通过合并回 main（5bb98de），M2 勾选完成；拖拽统一长按 200ms 触发（用户确认手感）。
 - 2026-11-28：M2 部署公网并复验通过（用户授权推送+部署）；线上升级为 M2 看板版本。
+- 2026-11-30：用户确认 M3 拆分口径（M3-1 词典先做、纯前端零新依赖）并授权按实际情况修订文档；DESIGN §2/§4/§5/§10/§11/§13/§14 与 AGENTS §2/§3 同步（"无后端"改为"业务数据只存本机 + 可选无状态解析 Function"，100ms 性能指标只约束词典解析）。
+- 2026-11-30：M3-1 决策落地（用户确认）：无年份截止日"今年未过取今年、已过取明年"；词典约 90 标签、无必须收录项；表单未入库时关闭需二次确认；不新增"手动录入岗位"入口。文档修订与代码提交均在 `feat/m3-jd-input`（a549a7b / 000c284 / 109857c / fix(parser)），未合并 main、未部署。
 - 2026-11-30：用户确认 M3 拆分为 M3-1（关键词词典解析，纯前端，先做）与 M3-2（大模型增强，可选后做），并授权按实际情况修订文档；同步 DESIGN §2/§4/§5/§10/§11/§13/§14 与 AGENTS §2/§3，PROGRESS §1/§2/§3/§4/§5/§6/§7 更新（无代码改动、未提交）。
 
 ## 10. 下次会话的开场提示词
@@ -127,6 +140,10 @@
 - 效果 / 截图文件名：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
+### 2026-11-30 / M3-1（JD 录入与词典解析，待验收）
+- 给 Qoder 的关键 prompt："同意 M3-1 先做纯前端词典方案，文档之间 / 文档与代码的不一致你根据实际情况对文档进行修改"；"1可以 2暂时没有必须收录的标签 3二次确认 4，并入开发分支 5不新增，开始执行任务"
+- 效果 / 截图文件名：本次浏览器面板可见，已截 3 张（粘贴 JD 弹窗、核对解析结果表单（8 个技术栈 chips + 推荐标签）、入库后看板"待投递"列首卡）；文件尚未落盘，存放目录待确认（拟 `docs/screenshots/`）
+- 遇到的问题与怎么让 Qoder 解决的：① 岗位解析成关键词本身（"岗位"）→ 定位到关键词正则自带捕获组、`matched[1]` 取错，改取最后一个捕获组；② 岗位名尾的"（Java 方向）"被截掉 → `clean()` 收窄为只剥标点与空白；③ 无关日期被当成截止日期 → 截止抽取限定在含"截止/截至/deadline/有效期"的行；④ ESLint `no-control-regex` 挡住 ASCII 判定正则 → 改 `charCodeAt` 逐字符判定；⑤ Go 命中 GitHub、Java 命中 JavaScript → 英文别名加字母数字前后界 + 长标签包含抑制（Spring Boot 吃掉 Spring）
 ### 2026-11-28 / M2-2（M2 完成）
 - 给 Qoder 的关键 prompt："①选A，②认可"（方案 A 不装 sortable）；验收反馈"列高同步/手机拖拽无法实现"；"长按 0.2 秒设定满意，同步到电脑端；chips 间隔近、紧贴观感不好"；"合并"
 - 效果 / 截图文件名：拖拽改状态+刷新持久化、手机长按拖到 chips、落列自动切换视图、chips 单行（视觉截图待补：隐藏面板用 iframe 脚本验证）
