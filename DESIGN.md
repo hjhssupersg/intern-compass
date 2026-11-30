@@ -162,8 +162,13 @@ function markSeeded(): { ok: boolean; error?: StorageError };
 // lib/seed.ts
 function ensureSeed(): { jobs: Job[]; skills: SkillState; didSeed: boolean; saveError?: StorageError };
 function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState };
+
+interface RemovedSamples { jobs: Job[]; skills: string[] }   // 清空示例时被移走的那部分
+function collectSamples(jobs: Job[], skills: SkillState): RemovedSamples;
+function undoRemoveSamples(jobs: Job[], skills: SkillState, removed: RemovedSamples): { jobs: Job[]; skills: SkillState };
 ```
 - 统一错误类型：`StorageError = 'unavailable' | 'quota' | 'corrupted'`
+- 撤销"清空示例"（2026-11-30 修复）：快照只记"被移除的示例岗位与示例技能标签"，撤销时以**当前**数据为基准合并回来（示例卡追加在末尾、技能按名去重），不得用清空时的整体快照覆盖，否则清空期间粘贴入库的岗位与勾选的技能会静默丢失。
 - load 系列保持"永远返回可用数据"的签名；加载失败（不可用 / 损坏）通过 `getLastLoadError` 暴露给界面层，由 UI 负责提示（2026-11-24 确认）。
 - `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入；`removeSamples` 只删 `isSample` 岗位与示例带入的技能标签。
 - 解析错误：`parse` 对无法识别的字段返回 `undefined`，不抛异常；输入为空或过短（少于 30 字符）由调用方在界面层拦截并提示。
@@ -210,7 +215,7 @@ function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: 
 
 异常分支：没有任何岗位时展示空状态并引导粘贴 JD；没有勾选任何技能时，所有标签都视为未掌握，并提示"先去勾选你已掌握的技术，结果会更准"。
 
-**首次打开**：检测 `seeded` 标记，不存在则载入 5～6 条示例岗位（标记 `isSample`）和若干已掌握技能，并显示"这是示例数据，[清空示例]"提示条。
+**首次打开**：检测 `seeded` 标记，不存在则载入 5～6 条示例岗位（标记 `isSample`）和若干已掌握技能，并显示"这是示例数据，[清空示例]"提示条。清空示例后提示条变为"撤销"，撤销只把被移走的示例合并回当前数据（2026-11-30 修复：不再覆盖清空期间新粘贴的岗位与勾选的技能）。
 
 ## 10. 关键技术决策及理由
 | 决策 | 理由 | 备选方案及放弃原因 |

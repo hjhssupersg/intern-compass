@@ -108,6 +108,7 @@ src/
 - 脚本驱动 React 受控输入框：直接赋 `el.value` 会被组件状态覆盖，必须用原生 value setter（`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, v)`）再派发 `input` 事件；React 重渲染后旧节点已卸载，批量点 chips 要每次重新查询，且 Modal 的关闭按钮文本也是"×"，按 `endsWith('×')` 匹配会误点关闭。（2026-11-30 踩坑）
 - `evaluate_script` 里对同源 iframe 的 `scrollWidth` / `getBoundingClientRect` 必须在 `iframe.remove()` 之前读完，remove 之后全部返回 0，会得出"375px 无溢出"的假通过。（2026-11-30 踩坑）
 - 关键词正则本身含捕获组时，`matched[1]` 拿到的是关键词而不是值，抽取"公司：xx"这类字段要取最后一个捕获组；清洗函数不要顺手剥括号，否则"（Java 方向）"这类合法岗位后缀会被截掉。（2026-11-30 踩坑）
+- 「撤销 / 恢复」类交互不得用操作前的整体快照覆盖当前状态：快照只存"这次操作移走了什么"（差集），撤销时以最新数据为基准合并回去，否则操作期间新增的数据会被静默覆盖且不报错（示例：清空示例后粘贴入库的岗位被"撤销"抹掉，2026-11-30 修复为 `lib/seed.ts` 的 `collectSamples` + `undoRemoveSamples`）。
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定
