@@ -5,7 +5,9 @@ export interface TechTerm {
   category: string
 }
 
-const ASCII_ONLY = /^[\x00-\x7F]+$/
+function isAscii(value: string): boolean {
+  return [...value].every((char) => char.charCodeAt(0) < 128)
+}
 
 export const TECH_TERMS: TechTerm[] = [
   // 语言
@@ -106,10 +108,6 @@ export const TECH_TERMS: TechTerm[] = [
   { name: '微服务', aliases: ['微服务'], category: '计算机基础' },
 ]
 
-export const TAG_CATEGORIES: string[] = TECH_TERMS.map((term) => term.category).filter(
-  (category, index, all) => all.indexOf(category) === index,
-)
-
 export const CITY_NAMES = [
   '北京', '上海', '广州', '深圳', '杭州', '成都', '南京', '武汉', '西安', '苏州',
   '天津', '重庆', '长沙', '青岛', '厦门', '合肥', '郑州', '大连', '宁波', '佛山',
@@ -130,7 +128,7 @@ function compile(alias: string): RegExp {
   const body = escapeRegExp(alias)
   // 英文别名两侧要求非字母数字，否则 Java 会命中 JavaScript、Go 会命中 GitHub；
   // 字母数字边界而非 \b，才能正确匹配 C++、Node.js 这类带符号的写法
-  const pattern = ASCII_ONLY.test(alias) ? `(?<![a-z0-9])${body}(?![a-z0-9])` : body
+  const pattern = isAscii(alias) ? `(?<![a-z0-9])${body}(?![a-z0-9])` : body
   return new RegExp(pattern, 'gi')
 }
 
@@ -175,6 +173,25 @@ export function matchTechTags(text: string): string[] {
 /** 供"未识别到技术栈"时手动挑选，按词典顺序 */
 export const ALL_TAG_NAMES: string[] = TECH_TERMS.map((term) => term.name)
 
-export function tagsByCategory(category: string): string[] {
-  return TECH_TERMS.filter((term) => term.category === category).map((term) => term.name)
+/** 手动挑选时的默认推荐，避免用户面对上百个标签 */
+export const COMMON_TAGS: string[] = [
+  'Java',
+  'Python',
+  'Go',
+  'C++',
+  'React',
+  'Vue',
+  'Spring Boot',
+  'MySQL',
+  'Redis',
+  'Docker',
+]
+
+/** 手动补标签时的候选：有关键词按关键词筛，没有则给常用推荐 */
+export function suggestTags(filter: string, selected: string[]): string[] {
+  const keyword = filter.trim().toLowerCase()
+  const pool = keyword
+    ? ALL_TAG_NAMES.filter((name) => name.toLowerCase().includes(keyword))
+    : COMMON_TAGS
+  return pool.filter((name) => !selected.includes(name)).slice(0, 12)
 }
