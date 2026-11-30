@@ -42,6 +42,21 @@ export interface SkillState {
   mastered: string[]
 }
 
+/** JD 解析结果，未经用户确认不得直接入库 */
+export interface ParsedJD {
+  company?: string
+  title?: string
+  location?: string
+  /** 本地日期 'YYYY-MM-DD' */
+  deadline?: string
+  techTags: string[]
+  requirements: string
+}
+
+export interface JDParser {
+  parse(text: string): Promise<ParsedJD>
+}
+
 export type StorageError = 'unavailable' | 'quota' | 'corrupted'
 
 export interface SaveResult {
