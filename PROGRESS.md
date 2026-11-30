@@ -1,32 +1,36 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M2 完成并已部署公网（2026-11-28 复验通过）；**M3-1（JD 录入与词典解析）与「撤销清空示例」修复开发完成、AI 侧验证通过，等待用户在浏览器验收**；M3-2 大模型增强留待 M3-1 验收后开工
-- 整体进度：约 65%（线上仍为 M2 看板版本，M3-1 只在本地分支 `feat/m3-jd-input`）
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，M2 版本）；本地开发分支 `npx vite --port 5180 --strictPort`
+- 当前里程碑：**M3-1（JD 录入与词典解析）+ 示例常驻双按钮已由用户验收通过并合并 main（9f168c5，2026-11-30）**；M2 已部署公网（2026-11-28 复验通过）；M3-2 大模型增强与 M4 均待用户决定先做哪个
+- 整体进度：约 70%（**线上仍为 M2 看板版本**，M3-1 已在本地 main、尚未推送与部署）
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，M2 版本）；本地 `npm run dev` 或 `npx vite --port 5180 --strictPort`
 - 最后更新：2026-11-30
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
 - [x] M2 看板（2026-11-28 完成）
-- [ ] M3 JD 录入与解析（M3-1 代码完成待验收 → M3-2 大模型增强，可选）
+- [ ] M3 JD 录入与解析（M3-1 已验收合并 main 2026-11-30 → M3-2 大模型增强，可选待决策）
 - [ ] M4 技能与差距分析
 - [ ] M5 打磨
 - [ ] M6 作品帖素材
 
 ## 3. 当前任务
-- 任务：M3-1（JD 录入与词典解析）+ 示例数据常驻「添加示例 / 撤销示例」双按钮，均已完成开发与 AI 侧验证，**当前等待用户在浏览器验收效果**（AGENTS §9：AI 自测通过不构成合并条件）
-- 涉及模块 / 文件：新建 `src/lib/parser/`（`dictionary` 约 90 标签 + `keywordParser` + 单测）、`src/lib/job.ts`、`src/components/Modal.tsx`、`src/features/jd-input/`（`JdInputModal` / `ParsedJobForm` / `TechTagPicker`）；改动 `src/lib/date.ts`（`parseDeadline`）、`src/lib/seed.ts`（`addSamples`）、`src/components/SampleBanner.tsx`（双按钮工具条）、`src/types.ts`（`ParsedJD`、`JDParser`）、`src/App.tsx`（启用"＋ 粘贴 JD"、示例增删 handler）
-- 完成标志：DESIGN §13 M3-1 行——示例 JD 正确解析入库、DESIGN §9 全部异常分支有用户可见提示、解析有单测；已达成（73 单测 / lint / build / 浏览器实测全过）
-- 当前卡点：无；待用户验收后合并 `feat/m3-jd-input` → main（`fix/undo-merge` 已并入该分支，随之一起进 main），再决定 M3-2 是否开工
+- 任务：无进行中的开发任务。M3-1 与示例双按钮已合并 main（合并提交 9f168c5），main 上复跑 73 单测 / lint / build 全过；工作区干净
+- 涉及模块 / 文件：`src/lib/parser/`（dictionary + keywordParser + 单测）、`src/lib/job.ts`、`src/components/Modal.tsx`、`src/features/jd-input/`（JdInputModal / ParsedJobForm / TechTagPicker）、`src/lib/date.ts`（parseDeadline）、`src/lib/seed.ts`（addSamples）、`src/components/SampleBanner.tsx`（常驻双按钮）、`src/types.ts`、`src/App.tsx`
+- 完成标志：DESIGN §13 M3-1 行已达成，且用户浏览器验收通过（AGENTS §9 合并前置条件满足）
+- 当前卡点：无；等用户决定下一步（是否推送 + 部署公网 / 先做 M3-2 还是 M4 / 截图存放目录）
 
 ## 4. 下一步
-1. **用户在浏览器验收 M3-1 与示例双按钮**（http://localhost:5180/）：粘贴 JD → 解析 → 核对表单 → 加入看板 → 刷新持久化；六个异常分支；以及"添加示例 / 撤销示例"始终可见、只动示例不动自己粘贴的岗位
-2. 验收通过后合并 `feat/m3-jd-input` 到 main（是否随即部署公网由用户决定，需授权推送与部署）
-3. M3-2（可选）：大模型解析增强——先小实验验证延迟 / 成本 / 套餐支持再定实现路径（Function + 自带 key vs Qoder Cloud Agents），失败或超时降级到词典；需用户授权改动线上站点与配置密钥
-4. M4：技能勾选与差距分析（`lib/gap.ts` + `computeGap` + 单测）
+1. 由用户决定是否推送 main 并部署公网（需显式授权推送与 `prepare_site` / `publish_site`）；部署前 `npm run build` 已通过
+2. M3-2（可选）：大模型解析增强——先小实验验证延迟 / 成本 / 套餐支持再定实现路径（Function + 自带 key vs Qoder Cloud Agents），失败或超时降级到词典；需用户授权改动线上站点与配置密钥
+3. M4：技能勾选与差距分析（`lib/gap.ts` + `computeGap` + 单测）
+4. M6 素材：补 M1/M2/M3 视觉截图（需打开浏览器面板），截图存放目录待用户确认（拟 `docs/screenshots/`）
 
 ## 5. 已完成记录
+- 2026-11-30 M3-1 用户验收通过并合并 main（合并提交 9f168c5，`--no-ff`）：
+  - 用户确认效果后指示"合并进 main"，`feat/m3-jd-input`（含已并入的 `fix/undo-merge`）整体进入 main；19 文件、+1266/-71
+  - main 上复跑：73 单测 / lint / build 全过（dist 产物 221.90 kB JS / 22.69 kB CSS）
+  - **未推送 origin、未部署**：线上仍是 M2 版本，推送与发布需用户单独授权
 - 2026-11-30 示例数据改为常驻「添加示例 / 撤销示例」双按钮（用户明确要求，`feat/m3-jd-input`）：
   - 用户反馈"清空示例和撤销功能被取消了"——实为旧提示条在示例清空且刷新后 `banner` 为 null，两个入口永久消失，无法再加回示例。按用户要求改为看板上方**常驻**两个按钮，不再依赖提示条状态
   - `lib/seed.ts`：新增 `addSamples`（按 id 只补缺失的 6 个示例、截止日按今天重算、示例技能去重合并），删除已被取代的 `collectSamples` / `undoRemoveSamples` / `RemovedSamples`（快照撤销机制整体退役）；`removeSamples` 保留作"撤销示例"
@@ -39,7 +43,7 @@
   - 修法：`lib/seed.ts` 新增 `collectSamples`（只收集被移除的示例岗位 + 属于 `SAMPLE_SKILLS` 的标签）与 `undoRemoveSamples`（以当前数据为基准合并，示例卡追加末尾、技能按名去重）；`App.tsx` 的 `snapshotRef` 改存 `RemovedSamples`
   - 验证：新增 4 个单测（合并语义、技能去重、纯函数不改入参、collectSamples 只收示例），全量 73 单测 / lint / build 过；浏览器实测完整链路：清空示例（1 腾讯，技能 []）→ 粘贴星辰科技（2）→ 撤销（8：星辰科技 + 腾讯 + 6 示例，技能 Java/MySQL/React 回来，"共 8 个岗位"）→ 再清空（2）→ 再撤销（8），刷新持久化、控制台无报错
   - 说明：该缺陷只在使用粘贴入库后才可触发，线上 M2 版本无粘贴入口，暂不单独热修；随 M3-1 一起进 main
-- 2026-11-30 M3-1 JD 录入与词典解析（feat/m3-jd-input，**AI 侧验证全过，待用户浏览器验收**）：
+- 2026-11-30 M3-1 JD 录入与词典解析（feat/m3-jd-input，**用户验收通过，已合并 main**）：
   - 纯前端、零新依赖（用户确认方案与"不新增手动录入岗位"）；提交链 a549a7b（文档修订）→ 000c284（lib/parser）→ 109857c（features/jd-input UI）→ fix(parser) charCodeAt 判定 ASCII 别名
   - 解析层：`lib/parser/dictionary.ts`（约 90 个标签 / 8 类 + 37 城市，`matchTechTags` 字母数字边界匹配 + 长标签包含抑制，`suggestTags` 手动补标签候选）、`lib/parser/keywordParser.ts`（按行启发式抽公司/岗位/地点/截止/要求摘要，`createKeywordParser(today?)` 可注入基准日，实现 `JDParser` 接口便于 M3-2 替换）、`lib/date.ts` 新增 `parseDeadline`（中文/分隔符/8 位紧凑/无年份推断明年，非法日期返回 null）、`lib/job.ts`（`newJobId` / `createJobFromParsed` / `findDuplicateJob` 忽略大小写与空格）
   - 界面层：`components/Modal.tsx`（遮罩与 Esc 关闭、role=dialog）、`features/jd-input/JdInputModal.tsx`（粘贴 → 解析两态 + 未入库关闭二次确认）、`ParsedJobForm.tsx`（可编辑六字段 + 必填校验 + 重复岗位"再点一次" + 过期天数提示 + 原文折叠）、`TechTagPicker.tsx`（移除 chips、搜索、推荐 chips、无识别与无结果提示）；`App.tsx` 启用"＋ 粘贴 JD"，入库后切回看板并把看板页 `key` 随岗位数重置（手机单列视图回到"待投递"，新卡片不隐藏）
@@ -138,6 +142,7 @@
 - 2026-11-30：用户验收 M3-1 时发现"清空示例 → 撤销"会抹掉期间粘贴入库的岗位（M1-3 遗留缺陷）；按用户要求单拉 `fix/undo-merge`（基于 main，58b82c5）改为差集合并语义，并入 `feat/m3-jd-input`（ebc1dc9），全量 73 单测；DESIGN §8/§9 同步撤销契约。
 - 2026-11-30：用户要求"看板栏上方始终保留添加示例 / 撤销示例两个按钮"，取代会消失的提示条与快照撤销机制；`addSamples` 落地、`collectSamples`/`undoRemoveSamples` 退役，DESIGN §2/§8/§9 同步。
 - 2026-11-30：用户确认 M3 拆分为 M3-1（关键词词典解析，纯前端，先做）与 M3-2（大模型增强，可选后做），并授权按实际情况修订文档；同步 DESIGN §2/§4/§5/§10/§11/§13/§14 与 AGENTS §2/§3，PROGRESS §1/§2/§3/§4/§5/§6/§7 更新（无代码改动、未提交）。
+- 2026-11-30：用户浏览器验收 M3-1 与示例常驻双按钮通过后指示合并，`feat/m3-jd-input` 以 `--no-ff` 合并回 main（9f168c5）；main 复跑 73 单测 / lint / build 全过；未推送、未部署。
 
 ## 10. 下次会话的开场提示词
 ```
@@ -156,7 +161,7 @@
 - 效果 / 截图文件名：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
-### 2026-11-30 / M3-1（JD 录入与词典解析，待验收）
+### 2026-11-30 / M3-1（JD 录入与词典解析，用户验收通过并合并 main）
 - 给 Qoder 的关键 prompt："同意 M3-1 先做纯前端词典方案，文档之间 / 文档与代码的不一致你根据实际情况对文档进行修改"；"1可以 2暂时没有必须收录的标签 3二次确认 4，并入开发分支 5不新增，开始执行任务"；验收时"我粘贴了星辰科技这个异常样例后岗位加入了看板，但点击撤销再点击清空示例，这个岗位就消失了，先前添加的腾讯还在"；"先修改这个问题，单拉一个 fix 分支"；"你是直接给我把清空示例功能和撤销功能取消了啊现在，我现在需要你这样修改，在看板栏上方始终保留两个按钮'添加示例'和'撤销示例'，示例岗位就是那6个示例岗位"
 - 效果 / 截图文件名：本次浏览器面板可见，已截 3 张（粘贴 JD 弹窗、核对解析结果表单（8 个技术栈 chips + 推荐标签）、入库后看板"待投递"列首卡）；文件尚未落盘，存放目录待确认（拟 `docs/screenshots/`）
 - 遇到的问题与怎么让 Qoder 解决的：① 岗位解析成关键词本身（"岗位"）→ 定位到关键词正则自带捕获组、`matched[1]` 取错，改取最后一个捕获组；② 岗位名尾的"（Java 方向）"被截掉 → `clean()` 收窄为只剥标点与空白；③ 无关日期被当成截止日期 → 截止抽取限定在含"截止/截至/deadline/有效期"的行；④ ESLint `no-control-regex` 挡住 ASCII 判定正则 → 改 `charCodeAt` 逐字符判定；⑤ Go 命中 GitHub、Java 命中 JavaScript → 英文别名加字母数字前后界 + 长标签包含抑制（Spring Boot 吃掉 Spring）；⑥ 用户验收发现"清空示例 → 撤销"会抹掉期间粘贴的岗位（M1-3 遗留）→ 按用户要求单拉 `fix/undo-merge`，撤销改为"只合并被移除的示例"差集语义 + 4 个单测 + 完整链路浏览器复测
