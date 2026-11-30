@@ -5,7 +5,7 @@ import { TabBar, type TabId } from './components/TabBar'
 import { BoardPage } from './features/board/BoardPage'
 import { SkillsPage } from './features/skills/SkillsPage'
 import { GapPage } from './features/gap/GapPage'
-import { ensureSeed, removeSamples } from './lib/seed'
+import { collectSamples, ensureSeed, removeSamples, undoRemoveSamples, type RemovedSamples } from './lib/seed'
 import { moveJobStatus } from './lib/board'
 import { getLastLoadError, saveJobs, saveSkills } from './lib/storage'
 import type { InterviewStage, Job, SkillState, Status, StorageError } from './types'
@@ -27,7 +27,7 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(() =>
     storageNotice(seed.saveError ?? getLastLoadError()),
   )
-  const snapshotRef = useRef<{ jobs: Job[]; skills: SkillState } | null>(null)
+  const snapshotRef = useRef<RemovedSamples | null>(null)
 
   function persist(nextJobs: Job[], nextSkills: SkillState) {
     setJobs(nextJobs)
@@ -36,17 +36,18 @@ export default function App() {
   }
 
   function handleClear() {
-    snapshotRef.current = { jobs, skills }
+    snapshotRef.current = collectSamples(jobs, skills)
     const next = removeSamples(jobs, skills)
     persist(next.jobs, next.skills)
     setBanner('cleared')
   }
 
   function handleUndo() {
-    const snapshot = snapshotRef.current
-    if (!snapshot) return
+    const removed = snapshotRef.current
+    if (!removed) return
     snapshotRef.current = null
-    persist(snapshot.jobs, snapshot.skills)
+    const next = undoRemoveSamples(jobs, skills, removed)
+    persist(next.jobs, next.skills)
     setBanner('sample')
   }
 

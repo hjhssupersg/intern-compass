@@ -112,3 +112,32 @@ export function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; s
     },
   }
 }
+
+/** 清空示例会被移走的那部分数据，撤销时只合并这些回来 */
+export interface RemovedSamples {
+  jobs: Job[]
+  skills: string[]
+}
+
+export function collectSamples(jobs: Job[], skills: SkillState): RemovedSamples {
+  return {
+    jobs: jobs.filter((job) => job.isSample),
+    skills: skills.mastered.filter((tag) => SAMPLE_SKILLS.mastered.includes(tag)),
+  }
+}
+
+/**
+ * 撤销"清空示例"：以当前数据为基准合并回被移除的示例，
+ * 不能整体覆盖快照，否则清空期间新增的岗位与技能会静默丢失。
+ */
+export function undoRemoveSamples(
+  jobs: Job[],
+  skills: SkillState,
+  removed: RemovedSamples,
+): { jobs: Job[]; skills: SkillState } {
+  const mastered = [...skills.mastered]
+  for (const tag of removed.skills) {
+    if (!mastered.includes(tag)) mastered.push(tag)
+  }
+  return { jobs: [...jobs, ...removed.jobs], skills: { mastered } }
+}
