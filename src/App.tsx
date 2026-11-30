@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { CompassLogo } from './components/CompassLogo'
 import { SampleBanner } from './components/SampleBanner'
 import { TabBar, type TabId } from './components/TabBar'
 import { BoardPage } from './features/board/BoardPage'
+import { JdInputModal } from './features/jd-input/JdInputModal'
 import { SkillsPage } from './features/skills/SkillsPage'
 import { GapPage } from './features/gap/GapPage'
-import { ensureSeed, removeSamples } from './lib/seed'
+import { addSamples, ensureSeed, removeSamples } from './lib/seed'
 import { moveJobStatus } from './lib/board'
 import { getLastLoadError, saveJobs, saveSkills } from './lib/storage'
 import type { InterviewStage, Job, SkillState, Status, StorageError } from './types'
@@ -21,13 +22,10 @@ export default function App() {
   const [seed] = useState(ensureSeed)
   const [jobs, setJobs] = useState<Job[]>(seed.jobs)
   const [skills, setSkills] = useState<SkillState>(seed.skills)
-  const [banner, setBanner] = useState<'sample' | 'cleared' | null>(
-    seed.jobs.some((job) => job.isSample) ? 'sample' : null,
-  )
   const [notice, setNotice] = useState<string | null>(() =>
     storageNotice(seed.saveError ?? getLastLoadError()),
   )
-  const snapshotRef = useRef<{ jobs: Job[]; skills: SkillState } | null>(null)
+  const [jdOpen, setJdOpen] = useState(false)
 
   function persist(nextJobs: Job[], nextSkills: SkillState) {
     setJobs(nextJobs)
@@ -35,19 +33,14 @@ export default function App() {
     setNotice(storageNotice(saveJobs(nextJobs).error ?? saveSkills(nextSkills).error))
   }
 
-  function handleClear() {
-    snapshotRef.current = { jobs, skills }
-    const next = removeSamples(jobs, skills)
+  function handleAddSamples() {
+    const next = addSamples(jobs, skills)
     persist(next.jobs, next.skills)
-    setBanner('cleared')
   }
 
-  function handleUndo() {
-    const snapshot = snapshotRef.current
-    if (!snapshot) return
-    snapshotRef.current = null
-    persist(snapshot.jobs, snapshot.skills)
-    setBanner('sample')
+  function handleRemoveSamples() {
+    const next = removeSamples(jobs, skills)
+    persist(next.jobs, next.skills)
   }
 
   function handleStageChange(jobId: string, stage: InterviewStage) {
@@ -59,6 +52,12 @@ export default function App() {
 
   function handleStatusChange(jobId: string, status: Status) {
     persist(moveJobStatus(jobs, jobId, status), skills)
+  }
+
+  function handleAddJob(job: Job) {
+    persist([job, ...jobs], skills)
+    setJdOpen(false)
+    setTab('board')
   }
 
   return (
@@ -77,9 +76,8 @@ export default function App() {
           </div>
           <button
             type="button"
-            disabled
-            title="JD 粘贴与解析功能即将开放"
-            className="ml-auto min-h-[40px] shrink-0 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white shadow-card transition enabled:hover:bg-indigo-500 enabled:active:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
+            onClick={() => setJdOpen(true)}
+            className="ml-auto min-h-[40px] shrink-0 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white shadow-card transition hover:bg-indigo-500 active:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-5"
           >
             ＋ 粘贴 JD
           </button>
@@ -100,11 +98,19 @@ export default function App() {
               {notice}
             </div>
           )}
-          {banner && <SampleBanner mode={banner} onClear={handleClear} onUndo={handleUndo} />}
+          {tab === 'board' && (
+            <SampleBanner onAdd={handleAddSamples} onRemove={handleRemoveSamples} />
+          )}
         </div>
         <div key={tab} className={`animate-fade-up ${tab === 'board' ? '' : 'mx-auto max-w-6xl'}`}>
           {tab === 'board' && (
-            <BoardPage jobs={jobs} onStageChange={handleStageChange} onStatusChange={handleStatusChange} />
+            // 岗位数变化时重挂，手机单列视图会回到"待投递"，新卡片不会藏在别的列里看不见
+            <BoardPage
+              key={`board-${jobs.length}`}
+              jobs={jobs}
+              onStageChange={handleStageChange}
+              onStatusChange={handleStatusChange}
+            />
           )}
           {tab === 'skills' && <SkillsPage skills={skills} />}
           {tab === 'gap' && <GapPage />}
@@ -114,6 +120,8 @@ export default function App() {
       <footer className="border-t border-indigo-100/60 py-4 text-center text-xs text-slate-400">
         所有数据仅保存在本机浏览器，不会上传
       </footer>
+
+      {jdOpen && <JdInputModal jobs={jobs} onClose={() => setJdOpen(false)} onAdd={handleAddJob} />}
     </div>
   )
 }

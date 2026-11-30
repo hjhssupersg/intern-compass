@@ -112,3 +112,14 @@ export function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; s
     },
   }
 }
+
+/** 添加示例：只补当前缺的示例岗位（截止日按今天重算），示例技能标签按名去重合并 */
+export function addSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState } {
+  const existing = new Set(jobs.map((job) => job.id))
+  const missing = createSampleJobs().filter((job) => !existing.has(job.id))
+  const mastered = [...skills.mastered]
+  for (const tag of SAMPLE_SKILLS.mastered) {
+    if (!mastered.includes(tag)) mastered.push(tag)
+  }
+  return { jobs: [...jobs, ...missing], skills: { mastered } }
+}

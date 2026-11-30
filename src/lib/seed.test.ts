@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STATUS_ORDER } from '../types'
-import { addDays } from './date'
-import { createSampleJobs, ensureSeed, removeSamples, SAMPLE_SKILLS } from './seed'
+import { addDays, todayLocal } from './date'
+import { addSamples, createSampleJobs, ensureSeed, removeSamples, SAMPLE_SKILLS } from './seed'
 import { hasSeeded, loadJobs, saveJobs, saveSkills, STORAGE_KEYS } from './storage'
 
 function createStorageStub() {
@@ -101,5 +101,42 @@ describe('removeSamples', () => {
     const next = removeSamples(jobs, skills)
     expect(next.jobs).toEqual([userJob])
     expect(next.skills).toEqual({ mastered: ['Go'] })
+  })
+})
+
+describe('addSamples', () => {
+  function userJob() {
+    const sample = createSampleJobs('2026-11-24')[0]
+    return { ...sample, id: 'user-1', isSample: false, company: '星辰科技' }
+  }
+
+  it('没有示例时补齐 6 个示例岗位，用户岗位仍在前', () => {
+    const next = addSamples([userJob()], { mastered: ['Go'] })
+    expect(next.jobs).toHaveLength(7)
+    expect(next.jobs[0].id).toBe('user-1')
+    expect(next.jobs.filter((job) => job.isSample)).toHaveLength(6)
+    expect(next.skills.mastered).toEqual(['Go', ...SAMPLE_SKILLS.mastered])
+  })
+
+  it('已存在的示例不重复添加，只补缺失的', () => {
+    const sample = createSampleJobs()
+    const next = addSamples([sample[0], userJob()], { mastered: [] })
+    expect(next.jobs.filter((job) => job.isSample)).toHaveLength(6)
+    expect(new Set(next.jobs.map((job) => job.id)).size).toBe(7)
+  })
+
+  it('重复点击不产生重复数据，用户岗位与已勾选技能原样保留', () => {
+    const first = addSamples([userJob()], { mastered: ['Go', 'Java'] })
+    const second = addSamples(first.jobs, first.skills)
+    expect(second.jobs).toEqual(first.jobs)
+    expect(second.skills).toEqual(first.skills)
+    expect(second.jobs[0].company).toBe('星辰科技')
+  })
+
+  it('示例截止日按今天重算，撤销后再添加不带回过期日期', () => {
+    const stale = createSampleJobs('2020-01-01')
+    const cleared = removeSamples(stale, SAMPLE_SKILLS)
+    const next = addSamples(cleared.jobs, cleared.skills)
+    expect(next.jobs[0].deadline).toBe(addDays(todayLocal(), 2))
   })
 })
