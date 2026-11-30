@@ -3,6 +3,7 @@ import { CompassLogo } from './components/CompassLogo'
 import { SampleBanner } from './components/SampleBanner'
 import { TabBar, type TabId } from './components/TabBar'
 import { BoardPage } from './features/board/BoardPage'
+import { JdInputModal } from './features/jd-input/JdInputModal'
 import { SkillsPage } from './features/skills/SkillsPage'
 import { GapPage } from './features/gap/GapPage'
 import { ensureSeed, removeSamples } from './lib/seed'
@@ -27,6 +28,7 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(() =>
     storageNotice(seed.saveError ?? getLastLoadError()),
   )
+  const [jdOpen, setJdOpen] = useState(false)
   const snapshotRef = useRef<{ jobs: Job[]; skills: SkillState } | null>(null)
 
   function persist(nextJobs: Job[], nextSkills: SkillState) {
@@ -61,6 +63,12 @@ export default function App() {
     persist(moveJobStatus(jobs, jobId, status), skills)
   }
 
+  function handleAddJob(job: Job) {
+    persist([job, ...jobs], skills)
+    setJdOpen(false)
+    setTab('board')
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <div
@@ -77,9 +85,8 @@ export default function App() {
           </div>
           <button
             type="button"
-            disabled
-            title="JD 粘贴与解析功能即将开放"
-            className="ml-auto min-h-[40px] shrink-0 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white shadow-card transition enabled:hover:bg-indigo-500 enabled:active:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
+            onClick={() => setJdOpen(true)}
+            className="ml-auto min-h-[40px] shrink-0 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white shadow-card transition hover:bg-indigo-500 active:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 sm:px-5"
           >
             ＋ 粘贴 JD
           </button>
@@ -104,7 +111,13 @@ export default function App() {
         </div>
         <div key={tab} className={`animate-fade-up ${tab === 'board' ? '' : 'mx-auto max-w-6xl'}`}>
           {tab === 'board' && (
-            <BoardPage jobs={jobs} onStageChange={handleStageChange} onStatusChange={handleStatusChange} />
+            // 岗位数变化时重挂，手机单列视图会回到"待投递"，新卡片不会藏在别的列里看不见
+            <BoardPage
+              key={`board-${jobs.length}`}
+              jobs={jobs}
+              onStageChange={handleStageChange}
+              onStatusChange={handleStatusChange}
+            />
           )}
           {tab === 'skills' && <SkillsPage skills={skills} />}
           {tab === 'gap' && <GapPage />}
@@ -114,6 +127,8 @@ export default function App() {
       <footer className="border-t border-indigo-100/60 py-4 text-center text-xs text-slate-400">
         所有数据仅保存在本机浏览器，不会上传
       </footer>
+
+      {jdOpen && <JdInputModal jobs={jobs} onClose={() => setJdOpen(false)} onAdd={handleAddJob} />}
     </div>
   )
 }
