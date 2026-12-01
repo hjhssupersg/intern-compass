@@ -32,6 +32,7 @@
   - `lib/board.ts` 新增 `removeJob`（目标为 `isSample` 或未知 id 时原样返回引用）+ 4 单测；`JobCard.tsx` × 按钮仅非示例卡渲染，`onMouseDown/onTouchStart` 阻冒泡防长按误拖，`onClick` 阻冒泡防误开详情；面试轮次按钮 `onClick` 同样阻冒泡
   - `DraggableJobCard.tsx`：div 加 `onClick` 开详情，`wasDragging` ref 抑制"拖拽刚结束时的 click"（隐藏环境实测：mousedown 后等 1.6s 激活拖拽，释放后派发 click 不再开详情）；新建 `JobDetailModal.tsx`（只读展示岗位/公司/地点/状态含轮次/截止倒计时（≤3 天红）/技术栈/要求摘要/备注（条件显示）/添加时间/JD 原文 `<details>` 折叠，纯文本渲染）
   - `BoardPage.tsx`：删除二次确认弹窗（"确认删除「星辰科技 · 后端实习生」吗？删除后无法恢复。"，取消 / 删除）；`App.tsx` `handleDeleteJob` 走既有 `persist`（存储失败红条复用）
+  - 验收补充反馈（2026-12-01，已实现）：示例岗位不可删，故示例卡右上角显示"示例岗位"靛蓝标签替代 ×；可删除卡的 × 改为白底 + ring 描边 + 深灰图标（hover 变红）更醒目——浏览器验证 6 张示例卡只有标签、用户卡只有 ×（32×32），375px 无溢出、标签不越卡片边界
   - 验证：94 单测 / lint / build 全过；浏览器实测（面板隐藏，脚本验证）：8 卡中仅 2 张用户卡有 ×、取消不删、删除后 DOM 与 localStorage 同步（7 个、u1 不在）、刷新仍不在、详情弹窗全字段正确（含"面试 · 二面"、已过期标红、备注、原文折叠）、Esc 关闭、轮次按钮改状态持久化且不开详情、拖拽激活后 click 被抑制、375px 同源 iframe 无溢出且详情适配宽度、控制台无报错；测试岗位 u1/u2 已从 localStorage 清除
 - 2026-12-01 真实招聘网站 JD 解析加固（`feat/parser-hardening`，**用户验收通过，已合并 main e86da92**）：
   - 起因：用户反馈"只测过模板 JD，真实网站的 JD 格式不规范还能解析吗"，并提供两段真实 JD（卓望数码 AI 应用开发工程师、腾讯云智研发子公司 Java 后端）；另指出"12月20日前投递"解析不出截止日

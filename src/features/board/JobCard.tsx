@@ -38,7 +38,11 @@ export function JobCard({
             {job.title}
           </h3>
         </div>
-        {!job.isSample && (
+        {job.isSample ? (
+          <span className="mt-0.5 shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-500 ring-1 ring-indigo-100">
+            示例岗位
+          </span>
+        ) : (
           <button
             type="button"
             aria-label={`删除岗位 ${job.company} ${job.title}`}
@@ -49,7 +53,7 @@ export function JobCard({
               event.stopPropagation()
               onRequestDelete(job.id)
             }}
-            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base leading-none text-slate-300 transition hover:bg-red-50 hover:text-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-lg leading-none text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:bg-red-50 hover:text-red-600 hover:ring-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
           >
             ×
           </button>
