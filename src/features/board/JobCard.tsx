@@ -69,7 +69,11 @@ export function JobCard({
               key={stage}
               type="button"
               aria-pressed={job.interviewStage === stage}
-              onClick={() => onStageChange(job.id, stage)}
+              onClick={(event) => {
+                // 不冒泡到卡片点击（查看详情）
+                event.stopPropagation()
+                onStageChange(job.id, stage)
+              }}
               className={`min-h-[40px] rounded-full px-2.5 text-xs font-medium transition ${
                 job.interviewStage === stage
                   ? 'bg-violet-600 text-white'

@@ -9,11 +9,13 @@ export function BoardColumn({
   jobs,
   onStageChange,
   onRequestDelete,
+  onOpenDetail,
 }: {
   status: Status
   jobs: Job[]
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onRequestDelete: (jobId: string) => void
+  onOpenDetail: (jobId: string) => void
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column-${status}`, data: { status } })
 
@@ -36,6 +38,7 @@ export function BoardColumn({
             job={job}
             onStageChange={onStageChange}
             onRequestDelete={onRequestDelete}
+            onOpenDetail={onOpenDetail}
           />
         ))}
         {jobs.length === 0 && (

@@ -16,6 +16,7 @@ import type { InterviewStage, Job, Status } from '../../types'
 import { STATUS_LABELS, STATUS_ORDER } from '../../types'
 import { BoardColumn } from './BoardColumn'
 import { JobCard } from './JobCard'
+import { JobDetailModal } from './JobDetailModal'
 import { StatusChip } from './StatusChip'
 
 function BoardIcon() {
@@ -44,6 +45,8 @@ export function BoardPage({
   )
   const [activeJob, setActiveJob] = useState<Job | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null)
+  const [detailJobId, setDetailJobId] = useState<string | null>(null)
+  const detailJob = jobs.find((job) => job.id === detailJobId) ?? null
   const sensors = useSensors(
     // 鼠标与触摸统一长按 200ms 触发（2026-11-28 用户确认）；tolerance 允许按住时轻微手抖
     useSensor(MouseSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -135,6 +138,7 @@ export function BoardPage({
                 onRequestDelete={(jobId) =>
                   setDeleteTarget(jobs.find((job) => job.id === jobId) ?? null)
                 }
+                onOpenDetail={setDetailJobId}
               />
             </div>
           ))}
@@ -173,6 +177,7 @@ export function BoardPage({
           </div>
         </Modal>
       )}
+      {detailJob && <JobDetailModal job={detailJob} onClose={() => setDetailJobId(null)} />}
     </DndContext>
   )
 }
