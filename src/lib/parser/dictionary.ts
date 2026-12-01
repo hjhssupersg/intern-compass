@@ -1,3 +1,5 @@
+import { AI_TERMS } from './aiTerms'
+
 export interface TechTerm {
   /** 标准标签名，入库值 */
   name: string
@@ -9,7 +11,7 @@ function isAscii(value: string): boolean {
   return [...value].every((char) => char.charCodeAt(0) < 128)
 }
 
-export const TECH_TERMS: TechTerm[] = [
+const CORE_TERMS: TechTerm[] = [
   // 语言
   { name: 'Java', aliases: ['java'], category: '语言' },
   { name: 'Python', aliases: ['python'], category: '语言' },
@@ -86,17 +88,6 @@ export const TECH_TERMS: TechTerm[] = [
   { name: 'Terraform', aliases: ['terraform'], category: '运维与云' },
   { name: '阿里云', aliases: ['阿里云'], category: '运维与云' },
   { name: 'AWS', aliases: ['aws'], category: '运维与云' },
-  // 数据与 AI
-  { name: 'Hadoop', aliases: ['hadoop'], category: '数据与AI' },
-  { name: 'Spark', aliases: ['spark'], category: '数据与AI' },
-  { name: 'Flink', aliases: ['flink'], category: '数据与AI' },
-  { name: 'Hive', aliases: ['hive'], category: '数据与AI' },
-  { name: 'pandas', aliases: ['pandas'], category: '数据与AI' },
-  { name: 'NumPy', aliases: ['numpy'], category: '数据与AI' },
-  { name: 'PyTorch', aliases: ['pytorch'], category: '数据与AI' },
-  { name: 'TensorFlow', aliases: ['tensorflow'], category: '数据与AI' },
-  { name: '机器学习', aliases: ['机器学习'], category: '数据与AI' },
-  { name: '深度学习', aliases: ['深度学习'], category: '数据与AI' },
   // 计算机基础
   { name: '数据结构', aliases: ['数据结构'], category: '计算机基础' },
   { name: '算法', aliases: ['算法'], category: '计算机基础' },
@@ -107,6 +98,9 @@ export const TECH_TERMS: TechTerm[] = [
   { name: '高并发', aliases: ['高并发'], category: '计算机基础' },
   { name: '微服务', aliases: ['微服务'], category: '计算机基础' },
 ]
+
+/** 全量标签 = 语言/框架/数据库等核心方向 + 数据与 AI（含大模型生态） */
+export const TECH_TERMS: TechTerm[] = [...CORE_TERMS, ...AI_TERMS]
 
 export const CITY_NAMES = [
   '北京', '上海', '广州', '深圳', '杭州', '成都', '南京', '武汉', '西安', '苏州',

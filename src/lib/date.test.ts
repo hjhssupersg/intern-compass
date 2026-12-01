@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, daysUntil, parseDeadline, todayLocal } from './date'
+import { addDays, daysUntil, parseDeadline, parseDeadlineEnd, todayLocal } from './date'
 
 describe('todayLocal', () => {
   it('返回本地 YYYY-MM-DD，与本机日期一致', () => {
@@ -85,5 +85,26 @@ describe('parseDeadline', () => {
 
   it('行内多个日期取第一个', () => {
     expect(parseDeadline('截止 2026-12-31，面试 2027-01-05')).toBe('2026-12-31')
+  })
+})
+
+describe('parseDeadlineEnd', () => {
+  it('日期区间取最晚的一天作为截止', () => {
+    expect(parseDeadlineEnd('投递时间：2026.11.1-2026.12.20', '2026-11-30')).toBe('2026-12-20')
+    expect(parseDeadlineEnd('报名 2026年12月1日 至 2027年1月10日', '2026-11-30')).toBe('2027-01-10')
+  })
+
+  it('只有一个日期时与 parseDeadline 一致', () => {
+    expect(parseDeadlineEnd('截止 2026-12-31', '2026-11-30')).toBe('2026-12-31')
+    expect(parseDeadlineEnd('12月20日前投递', '2026-11-30')).toBe('2026-12-20')
+  })
+
+  it('无年份的区间按今年未过取今年折算', () => {
+    expect(parseDeadlineEnd('投递 12月1日-12月20日', '2026-11-30')).toBe('2026-12-20')
+  })
+
+  it('没有日期时返回 null', () => {
+    expect(parseDeadlineEnd('招满即止')).toBeNull()
+    expect(parseDeadlineEnd('')).toBeNull()
   })
 })
