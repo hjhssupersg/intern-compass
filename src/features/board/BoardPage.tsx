@@ -11,6 +11,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { EmptyState } from '../../components/EmptyState'
+import { Modal } from '../../components/Modal'
 import type { InterviewStage, Job, Status } from '../../types'
 import { STATUS_LABELS, STATUS_ORDER } from '../../types'
 import { BoardColumn } from './BoardColumn'
@@ -31,15 +32,18 @@ export function BoardPage({
   jobs,
   onStageChange,
   onStatusChange,
+  onDelete,
 }: {
   jobs: Job[]
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onStatusChange: (jobId: string, status: Status) => void
+  onDelete: (jobId: string) => void
 }) {
   const [mobileStatus, setMobileStatus] = useState<Status>(
     () => STATUS_ORDER.find((status) => jobs.some((job) => job.status === status)) ?? 'todo',
   )
   const [activeJob, setActiveJob] = useState<Job | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<Job | null>(null)
   const sensors = useSensors(
     // 鼠标与触摸统一长按 200ms 触发（2026-11-28 用户确认）；tolerance 允许按住时轻微手抖
     useSensor(MouseSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -128,6 +132,9 @@ export function BoardPage({
                 status={status}
                 jobs={jobs.filter((job) => job.status === status)}
                 onStageChange={onStageChange}
+                onRequestDelete={(jobId) =>
+                  setDeleteTarget(jobs.find((job) => job.id === jobId) ?? null)
+                }
               />
             </div>
           ))}
@@ -136,10 +143,36 @@ export function BoardPage({
       <DragOverlay>
         {activeJob && (
           <div className="rotate-2 drop-shadow-xl">
-            <JobCard job={activeJob} onStageChange={() => undefined} />
+            <JobCard job={activeJob} onStageChange={() => undefined} onRequestDelete={() => undefined} />
           </div>
         )}
       </DragOverlay>
+      {deleteTarget && (
+        <Modal title="删除岗位" onClose={() => setDeleteTarget(null)}>
+          <p className="text-sm text-slate-600">
+            确认删除「{deleteTarget.company} · {deleteTarget.title}」吗？删除后无法恢复。
+          </p>
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="min-h-[40px] rounded-full px-4 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onDelete(deleteTarget.id)
+                setDeleteTarget(null)
+              }}
+              className="min-h-[40px] rounded-full bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-500 active:bg-red-700"
+            >
+              删除
+            </button>
+          </div>
+        </Modal>
+      )}
     </DndContext>
   )
 }

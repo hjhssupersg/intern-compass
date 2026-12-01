@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Job } from '../types'
-import { moveJobStatus } from './board'
+import { moveJobStatus, removeJob } from './board'
 
 function makeJob(overrides: Partial<Job> = {}): Job {
   return {
@@ -47,5 +47,30 @@ describe('moveJobStatus', () => {
     const next = moveJobStatus(jobs, 'j1', 'closed')
     expect(next[0].status).toBe('closed')
     expect(next[0].interviewStage).toBe('hr')
+  })
+})
+
+describe('removeJob', () => {
+  it('删除目标岗位，其余原样', () => {
+    const jobs = [makeJob(), makeJob({ id: 'j2' })]
+    const next = removeJob(jobs, 'j1')
+    expect(next).toHaveLength(1)
+    expect(next[0].id).toBe('j2')
+  })
+
+  it('示例岗位不允许删除，原样返回', () => {
+    const jobs = [makeJob({ id: 'sample-1', isSample: true }), makeJob({ id: 'j2' })]
+    expect(removeJob(jobs, 'sample-1')).toBe(jobs)
+  })
+
+  it('未知 id 原样返回', () => {
+    const jobs = [makeJob()]
+    expect(removeJob(jobs, 'nope')).toBe(jobs)
+  })
+
+  it('不修改原数组', () => {
+    const jobs = [makeJob(), makeJob({ id: 'j2' })]
+    removeJob(jobs, 'j1')
+    expect(jobs).toHaveLength(2)
   })
 })

@@ -5,9 +5,11 @@ import { JobCard } from './JobCard'
 export function DraggableJobCard({
   job,
   onStageChange,
+  onRequestDelete,
 }: {
   job: Job
   onStageChange: (jobId: string, stage: InterviewStage) => void
+  onRequestDelete: (jobId: string) => void
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: job.id })
 
@@ -18,7 +20,7 @@ export function DraggableJobCard({
       {...attributes}
       className={`touch-manipulation cursor-grab active:cursor-grabbing ${isDragging ? 'opacity-40' : ''}`}
     >
-      <JobCard job={job} onStageChange={onStageChange} />
+      <JobCard job={job} onStageChange={onStageChange} onRequestDelete={onRequestDelete} />
     </div>
   )
 }

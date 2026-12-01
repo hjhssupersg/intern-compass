@@ -5,9 +5,11 @@ import { INTERVIEW_STAGE_LABELS, INTERVIEW_STAGES } from '../../types'
 export function JobCard({
   job,
   onStageChange,
+  onRequestDelete,
 }: {
   job: Job
   onStageChange: (jobId: string, stage: InterviewStage) => void
+  onRequestDelete: (jobId: string) => void
 }) {
   const closed = job.status === 'closed'
   let deadlineText: string | null = null
@@ -26,13 +28,33 @@ export function JobCard({
         closed ? 'bg-slate-50 opacity-70' : 'bg-white'
       }`}
     >
-      <p className="truncate text-xs font-medium text-slate-400" title={job.company}>
-        {job.company}
-        {job.location ? ` · ${job.location}` : ''}
-      </p>
-      <h3 className="mt-0.5 truncate text-sm font-semibold text-slate-900" title={job.title}>
-        {job.title}
-      </h3>
+      <div className="flex items-start gap-1">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-medium text-slate-400" title={job.company}>
+            {job.company}
+            {job.location ? ` · ${job.location}` : ''}
+          </p>
+          <h3 className="mt-0.5 truncate text-sm font-semibold text-slate-900" title={job.title}>
+            {job.title}
+          </h3>
+        </div>
+        {!job.isSample && (
+          <button
+            type="button"
+            aria-label={`删除岗位 ${job.company} ${job.title}`}
+            // 阻止冒泡到拖拽触发区，避免长按 × 变成拖卡片
+            onMouseDown={(event) => event.stopPropagation()}
+            onTouchStart={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              onRequestDelete(job.id)
+            }}
+            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base leading-none text-slate-300 transition hover:bg-red-50 hover:text-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          >
+            ×
+          </button>
+        )}
+      </div>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
         {job.techTags.map((tag) => (
           <span key={tag} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
