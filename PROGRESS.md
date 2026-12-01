@@ -1,9 +1,9 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M3-1（9f168c5）与解析加固（e86da92，2026-12-01 用户验收后合并 main）均已进 main；**当前在 `feat/job-delete-detail` 分支：卡片 × 删除（二次确认、示例不可删）与点击卡片查看详情（只读弹窗）已完成并通过 AI 自测，等用户验收**；用户已明确：这两个功能不属于 M3，M3-2（大模型增强）在其后开工
-- 整体进度：约 75%（**线上仍为 M2 看板版本**，M3-1、解析加固、删除/详情都只在本地、尚未推送与部署）
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，M2 版本）；本地 `npm run dev` 或 `npx vite --port 5180 --strictPort`
+- 当前里程碑：M3-1（9f168c5）、解析加固（e86da92）、卡片删除 + 详情（e2a83fd，用户验收通过）均已合并 main；正在推送 origin 并部署 Qoder Sites（用户 2026-12-01 授权）
+- 整体进度：约 75%（部署完成后线上升级为含 JD 录入 / 解析加固 / 卡片删除与详情的版本）
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，部署前仍为 M2 版本）；本地 `npm run dev` 或 `npx vite --port 5180 --strictPort`
 - 最后更新：2026-12-01
 
 ## 2. 里程碑清单
@@ -15,13 +15,12 @@
 - [ ] M6 作品帖素材
 
 ## 3. 当前任务
-- 任务：卡片删除 + 卡片详情（`feat/job-delete-detail`，基于 main e86da92）——代码、单测、浏览器 AI 自测已完成，**等用户验收**；验收通过后合并 main 并部署 Qoder Sites（用户已授权推送与发布）
-- 涉及模块 / 文件：`src/lib/board.ts` 新增 `removeJob`（示例岗位不可单删）+ 4 单测；`JobCard.tsx` 右上角 ×（仅非示例）与事件阻冒泡；`DraggableJobCard.tsx` 点击开详情 + 拖拽后 click 抑制；新建 `features/board/JobDetailModal.tsx`（只读详情）；`BoardColumn.tsx` / `BoardPage.tsx`（删除二次确认弹窗）/ `App.tsx`（`handleDeleteJob`）
-- 完成标志：用户验收通过（合并 main 与部署在其后）；AI 侧：94 单测 / lint / build 全过 + 浏览器实测（示例卡无 ×、取消/删除链路、持久化、详情字段全对、轮次按钮不误开详情、拖拽后不误触、375px 无溢出、控制台无报错）——已达成
-- 当前卡点：无；等用户验收
+- 任务：推送 main 并部署 Qoder Sites（用户已授权），部署后公网复验；`feat/job-delete-detail` 已验收合并 main（e2a83fd）
+- 完成标志：`publish_site` 成功，公网链接打开为新版（粘贴 JD / 删除 / 详情可用），电脑与手机复验无异常
+- 当前卡点：无
 
 ## 4. 下一步
-1. 用户在浏览器验收卡片删除 + 详情（dev server 5180 已在跑）；验收通过后：合并 `feat/job-delete-detail` 到 main → 推送 origin → 部署 Qoder Sites（用户 2026-12-01 已授权本次合并后的推送与发布，线上将升级为含 JD 录入 / 解析加固 / 删除 / 详情的版本）
+1. （进行中）推送 origin/main 并部署 Qoder Sites，部署后公网复验（用户 2026-12-01 授权）
 2. M3-2（可选，用户明确排在删除/详情之后）：大模型解析增强——先小实验验证延迟 / 成本 / 套餐支持再定实现路径（Function + 自带 key vs Qoder Cloud Agents），失败或超时降级到词典；需用户授权改动线上站点与配置密钥
 3. M4：技能勾选与差距分析（`lib/gap.ts` + `computeGap` + 单测）
 4. M6 素材：补 M1/M2/M3 视觉截图（需打开浏览器面板），截图存放目录待用户确认（拟 `docs/screenshots/`）
@@ -163,6 +162,7 @@
 - 2026-11-30：用户确认 M3 拆分为 M3-1（关键词词典解析，纯前端，先做）与 M3-2（大模型增强，可选后做），并授权按实际情况修订文档；同步 DESIGN §2/§4/§5/§10/§11/§13/§14 与 AGENTS §2/§3，PROGRESS §1/§2/§3/§4/§5/§6/§7 更新（无代码改动、未提交）。
 - 2026-11-30：用户浏览器验收 M3-1 与示例常驻双按钮通过后指示合并，`feat/m3-jd-input` 以 `--no-ff` 合并回 main（9f168c5）；main 复跑 73 单测 / lint / build 全过；未推送、未部署。
 - 2026-12-01：用户就 JD 解析提 4 个问题（当前解析靠什么 / 真实网站 JD 是否还准 / "12月20日前投递"抽不到截止日 / 需要岗位删除功能）；确认删除交互用方案 A（二次确认）。据用户提供的两段真实 JD 在 `feat/parser-hardening` 做解析加固：新增 `lib/parser/cleanup.ts` 与 `lib/parser/aiTerms.ts`，词典补 10 个大模型生态标签，截止触发词放宽 + 排除词，日期区间取最晚，要求摘要打分拼接；90 单测 / lint / build 全过，浏览器实测卓望数码 JD 全字段正确；未合并 main、未部署。岗位删除待下一步实现。
+- 2026-12-01：用户验收通过卡片删除 + 详情（含补充反馈：示例卡"示例岗位"标签、× 醒目化），`feat/job-delete-detail` 以 `--no-ff` 合并 main（e2a83fd），main 复跑 94 单测 / lint / build 全过；按用户指示推送 origin 并部署 Qoder Sites。
 - 2026-12-01：用户验收解析加固通过，`feat/parser-hardening` 以 `--no-ff` 合并 main（e86da92），main 复跑 90 单测 / lint / build 全过。用户同时明确后续顺序：卡片 × 删除（示例不可删）→ 卡片详情点击查看 → 用户验收 → 合并 main 并部署 Qoder Sites；删除与详情不属于 M3，M3-2 排其后。据此拉 `feat/job-delete-detail`（c50b930 删除 / 5d1874d 详情），94 单测 / lint / build 过，浏览器 AI 自测全链路通过，等用户验收；DESIGN §8/§9/§15 同步（"删除类操作提供撤销"改为"二次确认、不提供撤销"）。
 
 ## 10. 下次会话的开场提示词
