@@ -41,7 +41,7 @@ src/
   types.ts         全局类型定义（唯一的数据结构定义处）
   App.tsx          顶部标签切换与页面骨架
 ```
-- 目录现状（2026-11-30 M3-1 后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar）、`features/board|jd-input|skills|gap`（skills、gap 仍为占位页）、`lib/parser/`（dictionary、keywordParser）、`lib/`（board、date、job、seed、storage）。**尚未创建**：`lib/gap.ts`（M4）、`components/` 的 Button / Tag（按需补）。
+- 目录现状（2026-12-01 核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar）、`features/board|jd-input|skills|gap`（skills、gap 仍为占位页；board 含 JobDetailModal 详情弹窗）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup）、`lib/`（board、date、job、seed、storage）。**尚未创建**：`lib/gap.ts`（M4）、`components/` 的 Button / Tag（按需补）。
 - 新文件放置规则：业务界面放 `features/<模块>/`，纯逻辑放 `lib/`，通用控件放 `components/`。
 - 不确定放哪时先问，不要自行新建顶层目录。
 
@@ -114,6 +114,7 @@ src/
 - 清洗薪资的正则不能只写"数字-数字"：`2026-12-31`、`2026.11.1-2026.12.20` 会被一起吃掉。必须要求区间后半段带薪资单位（k/千/万/元），或形如 `3000 元/月`，日期才安全。（2026-12-01 踩坑）
 - 靠"关键词白名单"抽截止日期必然漏真实 JD 的写法（"12月20日前投递"没有"截止"二字）。改成宽触发词（投递/报名/申请/招满/有效期）后必须配排除词（入职/报到/成立/发布/更新/面试/出生），否则会把入职时间当截止日。（2026-12-01 踩坑）
 - 词典这类"只会变长"的数据文件很容易撞上 200 行上限：按类别拆出独立数据文件（如 `lib/parser/aiTerms.ts`）再在词典里组合，比压缩排版更可维护。（2026-12-01）
+- "点击卡片开详情 + 长按拖拽"共存时的三个坑：① 卡片内的 × 与轮次按钮必须 `onMouseDown/onTouchStart/onClick` 都阻冒泡，否则长按会变拖拽、点按钮连带开详情；② 拖拽刚结束时浏览器仍可能派发 click，需在拖拽 wrapper 用 ref 记录 `isDragging` 曾为 true、click 时消费该标志抑制；③ 隐藏面板下 MouseSensor 的 200ms delay 定时器同样被 Chrome 节流，脚本验证拖拽激活要在 mousedown 后按真实时间等 ≥1.5s，等待不足会误判"拖拽未激活、click 未被抑制"。（2026-12-01 踩坑）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定
