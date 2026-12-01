@@ -8,10 +8,14 @@ export function BoardColumn({
   status,
   jobs,
   onStageChange,
+  onRequestDelete,
+  onOpenDetail,
 }: {
   status: Status
   jobs: Job[]
   onStageChange: (jobId: string, stage: InterviewStage) => void
+  onRequestDelete: (jobId: string) => void
+  onOpenDetail: (jobId: string) => void
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column-${status}`, data: { status } })
 
@@ -29,7 +33,13 @@ export function BoardColumn({
       </header>
       <div className="space-y-2.5">
         {jobs.map((job) => (
-          <DraggableJobCard key={job.id} job={job} onStageChange={onStageChange} />
+          <DraggableJobCard
+            key={job.id}
+            job={job}
+            onStageChange={onStageChange}
+            onRequestDelete={onRequestDelete}
+            onOpenDetail={onOpenDetail}
+          />
         ))}
         {jobs.length === 0 && (
           <p className="rounded-xl border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-400">

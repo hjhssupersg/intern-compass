@@ -7,7 +7,7 @@ import { JdInputModal } from './features/jd-input/JdInputModal'
 import { SkillsPage } from './features/skills/SkillsPage'
 import { GapPage } from './features/gap/GapPage'
 import { addSamples, ensureSeed, removeSamples } from './lib/seed'
-import { moveJobStatus } from './lib/board'
+import { moveJobStatus, removeJob } from './lib/board'
 import { getLastLoadError, saveJobs, saveSkills } from './lib/storage'
 import type { InterviewStage, Job, SkillState, Status, StorageError } from './types'
 
@@ -52,6 +52,10 @@ export default function App() {
 
   function handleStatusChange(jobId: string, status: Status) {
     persist(moveJobStatus(jobs, jobId, status), skills)
+  }
+
+  function handleDeleteJob(jobId: string) {
+    persist(removeJob(jobs, jobId), skills)
   }
 
   function handleAddJob(job: Job) {
@@ -110,6 +114,7 @@ export default function App() {
               jobs={jobs}
               onStageChange={handleStageChange}
               onStatusChange={handleStatusChange}
+              onDelete={handleDeleteJob}
             />
           )}
           {tab === 'skills' && <SkillsPage skills={skills} />}
