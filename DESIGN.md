@@ -17,12 +17,12 @@
 - 我的技能清单（勾选已掌握的技术标签）
 - 差距分析（高频但未掌握的技术排行）
 - 首次打开自动载入示例数据，看板上方常驻"添加示例 / 撤销示例"按钮
+- 顶部"本周要处理"提醒条（7 天内截止的岗位，含已过期与 Offer）—— M5 已实现（2026-12-02），口径见 §8/§9
 
 **可以做（时间允许，按顺序，做完一项再做下一项）**：
-1. 顶部"本周要处理"提醒条（7 天内截止的岗位）
-2. 岗位匹配度（技能重合率）与一句话理由
-3. 面试复盘记录，汇总高频面试题
-4. 深色模式
+1. 岗位匹配度（技能重合率）与一句话理由
+2. 面试复盘记录，汇总高频面试题
+3. 深色模式
 
 **明确不做**：
 - 账号注册登录、多设备同步、后端存储（指业务数据存到服务端；§14 所述无状态的大模型解析调用不落库，不属于本条）
@@ -198,6 +198,20 @@ function removeSamples(jobs: Job[]): Job[];
 - 点击卡片（非 ×、非轮次按钮）打开只读详情弹窗 `features/board/JobDetailModal.tsx`：岗位、公司与地点、状态（含面试轮次）、截止日与倒计时（≤3 天标红）、技术栈、要求摘要、备注（有才显示）、添加时间、JD 原文（折叠区，纯文本）。拖拽刚结束时派发的 click 不视为查看详情（`DraggableJobCard` 用 isDragging 标志抑制）。
 - 本组功能不属于 M3 任务（用户 2026-12-01 明确），M3-2 在其后开工。
 
+**M5 提醒条与键盘拖拽（2026-12-02，`feat/m5-polish`）**：
+
+```ts
+// lib/upcoming.ts
+const UPCOMING_WINDOW_DAYS = 7
+interface UpcomingItem { job: Job; days: number }
+function collectUpcoming(jobs: Job[], today?: string, windowDays?: number): UpcomingItem[];
+function countdownText(days: number): string; // 已过期 N 天 / 今天截止 / N 天后截止
+```
+- `collectUpcoming` 为纯函数，`today` 与 `windowDays` 可注入便于单测；纳入条件为 `status !== 'closed'` 且 `deadline` 存在且 `daysUntil <= windowDays`——因此**已过期（天数为负）也进提醒条**，`offer` 状态同样计入（用户 2026-12-02 确认口径"都要"）。
+- 排序按剩余天数升序，同一天按"公司 岗位"小写比较，不用 `localeCompare`（避免依赖运行环境 ICU，与 `lib/gap.ts` 同口径）。
+- `countdownText` 由提醒条与 `JobDetailModal` 共用，倒计时文案只有一处定义。
+- 键盘拖拽的三个可注入项集中在 `features/board/keyboardDnd.ts`（BoardPage 受 200 行上限约束，故拆出）：`BOARD_KEYBOARD_CODES`（空格拾取/放下、Esc 取消、Tab 结束；**Enter 不列入触发键**，留给"回车打开详情"）、`BOARD_ANNOUNCEMENTS` + `BOARD_SCREEN_READER_INSTRUCTIONS`（中文播报与操作说明）、`boardKeyboardCoordinates`（左右方向键在可见放置区之间换列）、`useBoardCollisionDetection()`（鼠标/触摸用 `pointerWithin`，键盘拖动用 `closestCenter`）。
+
 ## 9. 核心业务流程
 **主链路 A：粘贴 JD 入库**
 1. 用户点击"＋ 粘贴 JD"，弹出输入框（`components/Modal`，Esc 与遮罩点击可关闭）。
@@ -224,7 +238,21 @@ function removeSamples(jobs: Job[]): Job[];
 
 卡片补充操作（2026-12-01，规则详见 §8）：点击卡片打开只读详情弹窗；非示例卡片右上角 × 删除（二次确认）；示例卡片无 ×。
 
-拖拽实现（2026-11-28 确认）：core droppable 模型——列与手机 chips 为放置区（`data.status` 标识），卡片 `useDraggable`，`DragOverlay` 跟手浮层，`pointerWithin` 碰撞；MouseSensor 与 TouchSensor 统一 delay 200ms / tolerance 8px 长按触发（电脑与手机手感一致，2026-11-28 用户确认），tolerance 允许按住时轻微手抖且不与滚动冲突；列高随内容（不拉伸对齐）；离开面试列保留 `interviewStage`；拖拽落列成功后手机单列视图自动切换到目标状态（避免卡片离开当前列后看似消失）。键盘拖拽留待 M5 可访问性处理。
+拖拽实现（2026-11-28 确认）：core droppable 模型——列与手机 chips 为放置区（`data.status` 标识），卡片 `useDraggable`，`DragOverlay` 跟手浮层，`pointerWithin` 碰撞；MouseSensor 与 TouchSensor 统一 delay 200ms / tolerance 8px 长按触发（电脑与手机手感一致，2026-11-28 用户确认），tolerance 允许按住时轻微手抖且不与滚动冲突；列高随内容（不拉伸对齐）；离开面试列保留 `interviewStage`；拖拽落列成功后手机单列视图自动切换到目标状态（避免卡片离开当前列后看似消失）。
+
+**主链路 B-2：键盘拖拽改状态**（M5 可访问性，2026-12-02 实现，用户选定方案 B1 = 真键盘拖拽）
+1. Tab 依次聚焦看板卡片（`role="button"` + `tabIndex 0` + `aria-roledescription="可拖动的岗位卡片"`），屏幕阅读器读出 §8 的中文操作说明。
+2. 空格拾起：卡片 `aria-pressed` 变 true、原位半透明，播报"「公司 · 岗位」当前位置：某状态"，焦点始终留在卡片上。
+3. 左/右方向键在六个状态之间移动，每换一列播报新位置；空格放下（同 `onStatusChange` 落库，与鼠标拖拽共用出口），Esc 取消并播报"保持原状态"。
+4. 回车 = 打开只读详情，不启动拖拽；焦点在卡片内 × 或轮次按钮上时空格/回车归按钮，不冒泡成拖。
+
+键盘拖拽的两个技术要点：dnd-kit 的 `pointerCoordinates` 在键盘触发时是"相对起点位移"而非屏幕坐标，`pointerWithin` 判不出目标，因此键盘路径改用 `closestCenter`（`useBoardCollisionDetection` 按 `activatorEvent.type === 'keydown'` 分流，鼠标/触摸仍保留"拖到列外回弹"）；`<1280px` 看板行是横向滚动容器，KeyboardSensor 会走"滚动容器但不更新坐标"的分支，故 `scrollBehavior: 'auto'` 让方向键用瞬时滚动把目标列移到卡片下方。隐藏的列与 chips 量出来是 0 尺寸，坐标计算里要滤掉，否则目标会跑到屏幕左上角。
+
+**提醒条"本周要处理"**（M5，2026-12-02，原 §2"可以做"第 1 项）
+1. 看板上方渲染 `collectUpcoming(jobs)`：标题"本周要处理 N 个"，副标题说明"7 天内截止的岗位，其中 N 个已过期"（无过期则不显示该从句）。
+2. 每个岗位一枚 pill：`公司 · 岗位` + `倒计时 · 状态名`；3 天内（含已过期）用玫红，其余用靛蓝；点击 pill 直接定位到该岗位所在列（窄屏横向滚动到视口内）并打开只读详情。
+3. 超过 8 条折叠，末尾提示"另有 N 个较晚截止的未显示"（列表按紧迫度升序，折叠掉的是较晚截止的）。
+4. 无符合条件的岗位时整条不渲染，看板回到 M4 形态。
 
 **面试轮次细分**：面试列卡片提供［一面］［二面］［HR面］三个切换按钮，点击更新 `interviewStage` 并立即持久化；其他列不显示该组按钮，字段值保留（2026-11-28 确认）。
 
@@ -278,7 +306,7 @@ function removeSamples(jobs: Job[]): Job[];
 | M3-1 JD 录入与词典解析 | 粘贴弹窗、`JDParser` 接口与关键词词典解析、确认表单、异常分支 | 示例 JD 能正确解析入库，所有异常分支有提示，解析有单元测试 |
 | M3-2 大模型解析增强（已搁置 2026-12-02） | 原计划先小实验验证延迟/成本，再接服务端 Function，失败自动降级到词典 | 实验结论已写入 §14；用户 2026-12-02 决定暂时搁置，是否启用后续再议 |
 | M4 技能与差距分析 | 技能勾选、`computeGap`、差距页 | 勾选技能后排行实时变化，有单元测试 |
-| M5 打磨 | 空状态、动效、响应式、可访问性、加分项 | 主流程在桌面和手机上流畅，无控制台报错 |
+| M5 打磨 | 空状态、动效、响应式、可访问性、加分项 | 主流程在桌面和手机上流畅，无控制台报错。**2026-12-02 前三项已实现待用户验收**：空状态与动效复查（含 `prefers-reduced-motion`）、键盘拖拽可访问性（方案 B1）、"本周要处理"提醒条（§2 原"可以做"第 1 项）；响应式复查与其余加分项未开工 |
 
 ## 14. 风险与待决问题
 - 【已确认 2026-11-25】Qoder Sites 支持服务端 Function、数据库与 Secret（密钥放服务端），具备安全调用大模型的条件。**用户已决策采用大模型解析（2026-11-25）**。
@@ -300,6 +328,9 @@ function removeSamples(jobs: Job[]): Job[];
 - 空状态：每个页面必须有引导文案（如看板为空提示"粘贴你的第一条 JD"）。
 - 反馈：所有操作有即时反馈；删除类操作采用二次确认，不提供撤销（2026-12-01 用户确认方案 A；示例岗位的移除走常驻"撤销示例"）。
 - 响应式：兼顾手机（375px 起）与桌面。
+- 可访问性（M5，2026-12-02）：三个顶部标签为标准 tablist（`aria-selected` + `aria-controls` + `tabpanel` 的 `aria-labelledby` 双向关联，仅选中标签可 Tab 聚焦，左右方向键在标签间循环并跟随焦点）；看板卡片可 Tab 聚焦、空格拖动、回车看详情；所有可点元素统一 `focus-visible` 靛蓝描边环（点击区 ≥40px）；拖拽状态用中文 live region 播报。
+- 动效：入场与过渡为轻量 fade-up；系统开启"减少动效"（`prefers-reduced-motion: reduce`）时 CSS 过渡/动画压到 0.01ms，拖拽浮层的落位动画（WAAPI，CSS 管不到）在 `BoardPage` 里读同一偏好后设 `duration: 0`（2026-12-02）。
+- 提醒条：白底卡片 + `aria-label="本周要处理"`；pill 玫红（≤3 天与已过期）/ 靛蓝（其余）两档，超 8 条折叠。
 - 技能与差距（2026-12-02 M4）：技能 chip 勾选态为靛蓝实心 + ✓、未勾选为白底 ring 描边 + ＋，右侧小字是进行中岗位数，点击区最小高 40px；差距排行行左侧竖色条与右侧徽章同色（high 玫红 / medium 琥珀 / low 中性灰），三档色值写成组件内静态类名字面量表，不做字符串拼接。
 - 参考：Notion / Linear 的看板气质（只参考风格，不复制）。
 

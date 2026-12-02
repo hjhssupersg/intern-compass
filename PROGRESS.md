@@ -1,9 +1,9 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M1、M2、M3、M4 均已完成并已上线（合并 6a8005f → 推送 5b76874 → 部署 action 786bbb36，2026-12-02）；**M5 打磨进行中**；M3-2（大模型增强）已暂时搁置
-- 整体进度：约 88%；后续为 M5 打磨（进行中）；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已含 M4**，资源指纹 `index-BMwE1uiA.js` 与本地 main 构建一致）；本地 `npm run dev`（5173），验证时用 `npx vite --port 5180 --strictPort` 避开遗留进程
+- 当前里程碑：M1、M2、M3、M4 均已完成并已上线（合并 6a8005f → 推送 5b76874 → 部署 action 786bbb36，2026-12-02）；**M5 前三项开发完成，等用户在浏览器验收**（分支 `feat/m5-polish`，未合并 main、未推送、未部署）；M3-2（大模型增强）已暂时搁置
+- 整体进度：约 92%；M5 前三项（提醒条、键盘拖拽可访问性、空状态与动效复查）已完成待验收，M5 剩余为响应式复查与"可以做"加分项取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上仍是 M4 版本**，资源指纹 `index-BMwE1uiA.js`；M5 改动只在本地分支）；本地 `npm run dev`（5173），验收 M5 时用 `npx vite --port 5190 --strictPort` 起分支代码，避开 main 的 5173/5180 遗留进程
 - 最后更新：2026-12-02
 
 ## 2. 里程碑清单
@@ -11,19 +11,29 @@
 - [x] M2 看板（2026-11-28 完成）
 - [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强实验结论已落 DESIGN §14，2026-12-02 决定暂时搁置）
 - [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
-- [ ] M5 打磨（进行中）
+- [ ] M5 打磨（前三项开发完成，2026-12-02 等用户验收：提醒条 / 键盘拖拽 / 空状态与动效）
 
 ## 3. 当前任务
-- 任务：M5 打磨（`feat/m5-polish`）——本轮做三项：顶部"本周要处理"提醒条、键盘拖拽可访问性、空状态与动效复查
-- 下一步：M5 验收合并后进入收尾；作品帖截图与发帖素材由用户自行准备（2026-12-02 决定，M6 任务已从计划中移除）
+- 任务：M5 打磨（`feat/m5-polish`，提交 64ed8e1 文档 → 181a8e3 提醒条 → 1c024ba 键盘拖拽 → da0c4a6 标签页与动效可访问性 → 22f67dc 键盘两处实测修复 → fd5937b 提醒条文案）——开发自测全部通过，**当前等待用户在浏览器验收效果**
+- 下一步：用户验收通过后按 AGENTS §9 合并 main；是否推送与部署由用户单独授权；之后按剩余时间取舍 M5 其余项与"可以做"加分项。作品帖截图与发帖素材由用户自行准备（2026-12-02 决定，M6 任务已从计划中移除）
 - 当前卡点：无
 
 ## 4. 下一步
-1. M5 打磨（本轮）："本周要处理"提醒条（含已过期与 Offer）、键盘拖拽可访问性（KeyboardSensor）、空状态与动效复查（含 `prefers-reduced-motion`）
-2. M5 之后按剩余时间取舍"可以做"项：岗位匹配度、面试复盘记录、深色模式（DESIGN §2）
+1. **用户浏览器验收 M5 前三项** → 通过后 `--no-ff` 合并 `feat/m5-polish` 进 main（AGENTS §9：合并条件是用户确认效果，AI 自测通过不算）；推送与部署需另行授权
+2. M5 剩余：响应式复查（四档宽度回归）、"可以做"项按时间取舍——岗位匹配度、面试复盘记录、深色模式（DESIGN §2）
 3. M3-2 已搁置（2026-12-02 用户决定）：实验结论留在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若日后启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
 
 ## 5. 已完成记录
+- 2026-12-02 M5 打磨前三项（`feat/m5-polish`，提交 64ed8e1 / 181a8e3 / 1c024ba / da0c4a6 / 22f67dc / fd5937b，**AI 自测通过，等用户验收，未合并未推送未部署**）：
+  - 用户决策（开工前确认）：本轮只做 M5 前三项；提醒条口径"都要"（含已过期、Offer 状态、点击定位并开详情）；键盘方案 **B1**（真键盘拖拽，不是"键盘点按钮改状态"）；M6 截图任务由用户自己完成，三份 md 中只删截图/发帖待办，保留历史 prompt 记录；M3-2 搁置写入 DESIGN §13/§14
+  - `181a8e3` 提醒条：新建 `lib/upcoming.ts`（`collectUpcoming` 纯函数，可注入 today 与 windowDays，7 天窗口含已过期、排除 closed 与无截止日，天数升序 + 同日按"公司 岗位"小写比较不依赖 ICU；`countdownText` 统一三种倒计时文案）+ 10 个单测；新建 `features/board/UpcomingBar.tsx`（>8 条折叠、≤3 天玫红/其余靛蓝、点击 pill 定位所在列并开详情，无命中整条不渲染）；`JobDetailModal` 改用 `countdownText` 去掉重复三元表达式
+  - `1c024ba` 键盘拖拽：新建 `features/board/keyboardDnd.ts`（`BOARD_KEYBOARD_CODES` 空格/Esc/Tab——**Enter 排除在外留给详情**、中文 `BOARD_ANNOUNCEMENTS` + `BOARD_SCREEN_READER_INSTRUCTIONS`、`boardKeyboardCoordinates` 左右换列、`useBoardCollisionDetection()` 键盘走 `closestCenter`／鼠标走原 `pointerWithin`）+ 5 个单测；`BoardPage` 接 KeyboardSensor 与 accessibility，`DraggableJobCard` 加 `role`/`aria-roledescription` 与 Enter→详情；为守 200 行上限拆出 `DeleteJobDialog.tsx`（× 二次确认弹窗原样搬移）
+  - `da0c4a6` 空状态与动效：新建 `components/tabs.ts`（`TabId`/`TABS`/`buttonId`/`panelId`，为解决 react-refresh 告警）；`TabBar` 补 tablist 语义（`aria-controls`、仅选中标签 `tabIndex 0`、左右方向键循环切换并跟随焦点）；`App` 面板补 `role="tabpanel"` + `aria-labelledby`；`index.css` 加全局 `prefers-reduced-motion` 规则 + `BoardPage` 读同一偏好把 DragOverlay `dropAnimation.duration` 设 0（CSS 管不到 WAAPI）；`JobTagSection` 空态改成与其他区块一致的卡片、`SkillsPage` 引导段落加 `leading-relaxed`
+  - `22f67dc` / `fd5937b` 实测暴露的修复：825px 下看板行是横向滚动容器，方向键走 dnd-kit"滚动容器不更新坐标"分支导致换列不生效 → KeyboardSensor 改 `scrollBehavior: 'auto'`；焦点在卡片内 × 或轮次按钮上按空格会误拾卡片 → `onKeyDown` 判 `event.target !== event.currentTarget` 直接返回；折叠项文案说反（列表升序，折掉的是较晚截止的）→ 改"另有 N 个较晚截止的未显示"
+  - 验证：120 单测（+26）/ lint 0 告警 / `tsc --noEmit` / build 全过（240.80 kB JS / 26.48 kB CSS）；浏览器（面板隐藏，5190 端口，脚本实测）：注入 11 岗位 → "本周要处理 10 个"、已过期排在最前且玫红、closed 与无截止日排除、8 pill + "另有 2 个较晚截止的未显示"、点 pill 开详情并让对应状态 chip `aria-pressed`；卡片 `role=button`/`tabIndex 0`/`aria-roledescription`/live region `role=status`；空格拾起→方向键两次（已投递→笔试）→空格落库 localStorage 生效并播报"已移动到笔试"；Esc 取消播报"保持原状态"且无 aria-pressed 残留；回车开详情不启动拖拽；× 上按空格不拖动、点 × 仍走二次确认；标签页方向键切换 `focusFollows` 正确、tabpanel 双向关联；matchMedia stub 下 fiber 里 `dropAnimation: {duration:0}`；375px 同源 iframe 看板/技能/差距三页 `scrollWidth == clientWidth` 无溢出、无元素越界（测量在 `iframe.remove()` 前完成）；控制台仅 vite 与 React DevTools 提示、无报错；首开状态已复位（6 示例 + `Java/MySQL/React`），提醒条在真实 seed 下显示"本周要处理 2 个"
+  - 已知遗留（记录不改）：`App.tsx` 面板 `key={tab}` 会让切页时焦点丢失，键盘用户从标签栏进入页面需重新 Tab；本轮未在 M5 范围内改动
+  - 截图仍未补：浏览器面板隐藏报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`，功能全部走脚本验证；截图按 2026-12-02 决定由用户自行准备
+
 - 2026-12-02 M4 技能勾选与差距分析（`feat/m4-skills-gap`，提交 44d7818 / 6391d13 / 39d7715 / 039955d，**用户指示合并 main 6a8005f**）：
   - 用户决策（本次开工前确认）：先做 M4、技能标签池选 **C 方案**（岗位并集置顶 + 词典搜索补充）；示例增删与技能**彻底解耦（C1）**——撤销示例只删岗位、添加示例也不并入示例技能，避免用户手动勾选被静默覆盖（与 11-30 撤销覆盖缺陷同类）；M3 认定达成、M3-2 转可选；11-30 那次大模型实验结论补记进 DESIGN §14
   - `44d7818`：`lib/seed.ts` 的 `addSamples(jobs)` / `removeSamples(jobs)` 去掉 `skills` 参数、只返回 `Job[]`，示例技能预置只保留在首次 `ensureSeed`；`App.tsx` 两个 handler 相应简化；`seed.test.ts` 改判（原断言"撤销会剔除示例标签"的用例换成"只删示例岗位"）
@@ -122,6 +132,8 @@
 | 问题 | 影响 | 计划处理时间 / 里程碑 |
 |---|---|---|
 | 示例数据截止日相对"首次载入当天"生成，本地与线上已有数据已过期 2 天 | 验收时易出现误红，误判为倒计时 bug | M3-1 验证时已清空本地示例并重载（日期相对 2026-11-30 生成）；线上 localStorage 属各访客本机，非代码缺陷 |
+| `App.tsx` 面板用 `key={tab}` 重挂载，切换标签后 DOM 焦点丢失（M5 新发现） | 键盘用户从标签栏按 Tab 进入页面内容需重新聚焦一次；鼠标用户无感 | 本轮判定超出 M5 前三项范围未改，记为已知问题；若后续要补可访问性再单独处理（改为保留挂载或切页后主动 focus 面板） |
+| M5 前三项的视觉截图仍未落盘（浏览器面板隐藏报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`） | 不影响功能；按 2026-12-02 决定截图由用户自行准备 | 用户验收时自行截取 |
 
 ## 7. 待我决策的问题
 - （已解决 2026-11-30：文档口径冲突——DESIGN §5/§4 与 AGENTS §2 的"纯前端、无后端"同 §14 的大模型 Function 决策矛盾；DESIGN §11"解析小于 100ms"与大模型秒级延迟矛盾。经用户授权按"业务数据只存本机、服务端调用无状态不落库；100ms 仅约束词典解析"改写，见 DESIGN §2/§4/§5/§10/§11/§13/§14）
@@ -152,8 +164,17 @@
 - 2026-12-01：日期正则的负向后顾会连带挡掉区间里的第二个日期——"12月1日-12月20日"只能解析出 12月1日，因为 `(?<![\d年月./-])` 把紧跟在 `-` 后面的"12"排除了；改为先按区间符号切段再逐段匹配（已入 AGENTS §8）。
 - 2026-12-01：清洗薪资的正则若只写"数字-数字"会把 `2026-12-31`、`2026.11.1-2026.12.20` 一起吃掉；必须要求区间后半段带薪资单位（k/千/万/元），日期才安全（已入 AGENTS §8）。
 - 2026-12-01：靠"关键词白名单"抽截止日期必然漏掉真实 JD 的写法（"12月20日前投递"没有"截止"二字）；改成"宽触发词 + 排除词"后同时要防误抓入职/面试/发布日期（已入 AGENTS §8）。
+- 2026-12-02：dnd-kit 的键盘拖拽**不能沿用 `pointerWithin`** —— `pointerCoordinates = 激活坐标 + 位移`，而键盘激活时 `getEventCoordinates(KeyboardEvent)` 拿到 `{x:0,y:0}`，碰撞结果恒为空、方向键换不了列。要为键盘单独切到 `closestCenter`（本轮按 `event.activatorEvent.type === 'keydown'` 分流，鼠标/触摸仍保留"拖到列外回弹"的原行为）。另：`context.droppableContainers` 是 Map 不是数组，取 rect 要 `droppableRects.values()`；dnd-kit 的 `ClientRect` 只有 `width/height/top/left/right/bottom`，没有 `x/y`。
+- 2026-12-02：`KeyboardSensor` 的 `keyboardCodes` 默认把 Enter 也当拾取/放下键，会把"回车开详情"吃掉；自定义为 `start:[Space] / cancel:[Esc] / end:[Space,Tab]`（Tab 必须留在 end，否则拖动中按 Tab 移走焦点却仍处于拖拽态）。
+- 2026-12-02：看板行 `<1280px` 时是横向滚动容器，dnd-kit 在目标坐标落到滚动祖先外会走"滚动容器、不更新坐标"的早退分支，方向键看似无效；`scrollBehavior` 改 `'auto'`（瞬时滚动）后稳定，且验证脚本要等"over 的列真的变了"而不是 `over.length > 0`（拾起瞬间就已非空，采样太早会误判"方向键没反应"）。
+- 2026-12-02：响应式隐藏的列（`hidden md:block`）与 chips（`md:hidden`）在 `droppableRects` 里量到 0 尺寸，参与最近中心计算会把目标拽到屏幕左上角；键盘坐标器要先滤掉 `width/height < 2` 的 rect。
+- 2026-12-02：卡片内嵌按钮 + 外层可拖 div 共存时，若没给 `useDraggable` 设 `activatorNode`，dnd-kit 的 `event.target !== activator` 守卫不生效，焦点落在 × 或轮次按钮上按空格会启动拖拽；得在 wrapper 的 `onKeyDown` 自行判 `event.target !== event.currentTarget` 直接返回。
+- 2026-12-02：CSS 的 `@media (prefers-reduced-motion)` 管不到 dnd-kit `DragOverlay` 的 WAAPI 落位动画，要在组件里读 `matchMedia('(prefers-reduced-motion: reduce)')` 后传 `dropAnimation: { duration: 0 }`；隐藏面板里 `matchMedia(...).matches` 无法真改（只有 getter），验证时用 stub 返回普通对象并从 React fiber 读 props 取证。
+- 2026-12-02：脚本里保留拖拽前的卡片 DOM 引用，落位后 React 已重渲染/移动节点，再读 `aria-pressed` 拿到的是游离节点的旧值，会误判"落位没生效"；断言要看 localStorage 与播报文本，或每次重新查询（同类问题 11-30 已记过一次，这次栽在另一个场景）。
 
 ## 9. 重要变更记录
+- 2026-12-02：M5 打磨前三项开发完成（`feat/m5-polish`：`181a8e3` 提醒条 / `1c024ba` 键盘拖拽 / `da0c4a6` 标签页与动效可访问性 / `22f67dc`+`fd5937b` 实测修复），"本周要处理"提醒条从 DESIGN §2 的"可以做"升为已实现并写进 §8/§9/§13；键盘拖拽按用户选定方案 B1 落地（空格拾取、左右换列、Esc 取消、中文 live region 播报），为此把 `keyboardDnd.ts`、`DeleteJobDialog.tsx`、`components/tabs.ts` 三个文件从 `BoardPage`/`TabBar` 拆出以守 AGENTS §4 的 200 行上限（非大范围重构，仅搬移）；`index.css` 增加全局 `prefers-reduced-motion` 规则。120 单测 / lint / tsc / build 全过，浏览器 5190 端口脚本实测通过。**按红线未合并 main、未推送、未部署**——AGENTS §9 要求合并前由用户在浏览器确认效果，现等用户验收。
+- 2026-12-02：用户临时调整计划——M6 作品帖任务从三份文档移除（只删截图/发帖待办，历史 prompt 过程记录保留），M3-2 大模型解析改为暂时搁置（DESIGN §13/§14 与 PROGRESS §1-§4 同步），M5 本轮只做前三项（提醒条 / 键盘拖拽 / 空状态与动效），提醒条口径确认"已过期 + Offer + 点击定位并开详情"都要，键盘方案选 B1。
 - 2026-12-02：按用户指示推送 origin/main（`1b59c1b..5b76874`，main 与 origin/main 一致）并部署 Qoder Sites：main 构建产物直接复用（`dist/index-BMwE1uiA.js`）→ `prepare_site`（action 786bbb36，webDirectory dist，spa true，复用 Project 01a2127d，`canPublish: true` 无 blocker）→ `publish_site` → `get_publish_status` 确认 `published: true` / `committed: true`。线上升级为含 M4 的最新版，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验技能勾选、差距分析三种空/异常态、C1 示例增删解耦、刷新持久化、375px 无溢出、控制台无报错全部通过；复验后已清空测试用的本机 localStorage 回首开状态。至此"粘贴 JD → 看板 → 技能 → 差距分析"完整闭环上线。
 - 2026-12-02：用户指示把 M4 合并进 main（`--no-ff` 合并提交 6a8005f，14 文件 +570/-106），main 上复跑 105 单测 / lint / build 全过，§2 勾选 M4、整体进度升到约 88%。按红线未推送、未部署——main 现领先 origin/main 5 个提交，推送与发布待用户单独授权；本地 dev server 仍在 5180 供验收比对。
 - 2026-12-02：用户决策 M4 优先于 M3-2、技能标签池采用 C 方案（岗位并集置顶 + 词典搜索），并确认 C1 解耦口径——「添加示例 / 撤销示例」一律不改动技能列表，示例技能预置只保留在首次载入；`addSamples` / `removeSamples` 签名去掉 `skills` 参数（DESIGN §6/§8/§9 同步）。同时认定 M3 达成 §13 完成标志（M3-2 转可选），把 2026-11-30 历史会话的大模型实验结论（Function+key 685ms / Cloud Agents 2.21s / JSON 100%）补记进 DESIGN §14 与 PROGRESS §4，并修复本文档 §4 的跳号。
@@ -199,6 +220,10 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
+### 2026-12-02 / M5 打磨前三项（feat/m5-polish，AI 自测通过待用户验收）
+- 给 Qoder 的关键 prompt："先做M5打磨（临时决定M6截图任务我自己来做，从三个md里面删除M6相关内容）；M5先做前三项；M3-2大模型解析先暂时搁置"；"只删截图/发帖待办；提醒条口径都要；键盘方案B1；按照你推荐的方案来；5、6都要"
+- 效果：看板顶部"本周要处理"提醒条（7 天窗口含已过期与 Offer，玫红/靛蓝两档，点 pill 定位所在列并开详情，超 8 条折叠）；卡片支持真键盘拖拽（Tab 聚焦 → 空格拾取 → 左右方向键换列 → 空格落库 / Esc 取消，全程中文 live region 播报）；三个顶部标签成为标准 tablist（方向键循环切换 + tabpanel 双向关联）；系统"减少动效"偏好同时作用于 CSS 过渡与拖拽落位动画；技能页空状态与其他区块观感统一
+- 遇到的问题与怎么让 Qoder 解决的：① 第一版把提醒条的"定位并开详情"做到 App 层，需要额外的 focusRequest 状态与 effect 消费，还和 `key={board-岗位数}` 的重挂载打架出现旧值重放——回退后改成在已持有 `detailJobId`/`mobileStatus` 的 `BoardPage` 内部渲染，零跨层状态；② 键盘拖拽首轮 ArrowRight 无效，读 dnd-kit 源码定位两因：键盘路径 `pointerCoordinates` 不可用（`pointerWithin` 判不出目标）与 `<1280px` 看板是横向滚动容器走了"滚动不更新坐标"的早退分支 → 键盘单独用 `closestCenter` + `scrollBehavior: 'auto'`；③ Enter 默认被 KeyboardSensor 当拾取键，会抢掉"回车开详情" → 自定义 keyboardCodes 排除 Enter；④ 焦点在 × 上按空格会启动拖拽 → `onKeyDown` 判 `event.target !== event.currentTarget`；⑤ 隐藏面板里 `matchMedia().matches` 只有 getter 无法直接改 → stub 返回普通对象并从 React fiber 读 `dropAnimation` 取证；⑥ 键盘逻辑、删除弹窗、tab id 三处为守 200 行上限拆出独立文件（`keyboardDnd.ts` / `DeleteJobDialog.tsx` / `tabs.ts`），顺带消掉一个 react-refresh 告警；⑦ 折叠项文案初写"更早的待处理"，实测发现列表按紧迫度升序、折掉的是较晚截止的 → 改"另有 N 个较晚截止的未显示"
 ### 2026-12-02 / M4 技能勾选与差距分析（feat/m4-skills-gap，AI 自测通过待验收）
 - 给 Qoder 的关键 prompt："同意先做M4，选C方案；.实习罗盘.qoder.site 的未提交改动需要单独提交一条 chore"；"选C1，撤销示例只删岗位保留技能，其他的都按照你的推荐来，记得推送刚才的chore提交到远程"
 - 效果：技能页三区（已掌握概览 / 岗位标签并集带岗位数徽标 / 词典搜索补充）可点选即持久化；差距页按 `computeGap` 输出 high/medium/low 排行与"建议先补 X、Y、Z"；主链路"粘贴 JD → 看板 → 差距分析"闭环（浏览器面板隐藏，功能用脚本验证）
