@@ -34,13 +34,11 @@ export default function App() {
   }
 
   function handleAddSamples() {
-    const next = addSamples(jobs, skills)
-    persist(next.jobs, next.skills)
+    persist(addSamples(jobs), skills)
   }
 
   function handleRemoveSamples() {
-    const next = removeSamples(jobs, skills)
-    persist(next.jobs, next.skills)
+    persist(removeSamples(jobs), skills)
   }
 
   function handleStageChange(jobId: string, stage: InterviewStage) {

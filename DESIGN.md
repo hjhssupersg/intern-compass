@@ -161,13 +161,14 @@ function markSeeded(): { ok: boolean; error?: StorageError };
 
 // lib/seed.ts
 function ensureSeed(): { jobs: Job[]; skills: SkillState; didSeed: boolean; saveError?: StorageError };
-function addSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState };
-function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState };
+function addSamples(jobs: Job[]): Job[];
+function removeSamples(jobs: Job[]): Job[];
 ```
 - 统一错误类型：`StorageError = 'unavailable' | 'quota' | 'corrupted'`
-- 示例数据是**显式双向操作**（2026-11-30 用户要求）：看板上方常驻"添加示例 / 撤销示例"两个按钮。`addSamples` 只补当前缺失的示例岗位（id `sample-1..6`，截止日按今天重算）并去重合并示例技能标签，重复点击不产生重复数据；`removeSamples` 只删 `isSample` 岗位与示例带入的技能标签。两者都以当前数据为基准增删，绝不整体覆盖，用户粘贴的岗位与勾选的技能不受影响。
+- 示例数据是**显式双向操作**（2026-11-30 用户要求）：看板上方常驻"添加示例 / 撤销示例"两个按钮。`addSamples` 只补当前缺失的示例岗位（id `sample-1..6`，截止日按今天重算），重复点击不产生重复数据；`removeSamples` 只删 `isSample` 岗位。两者都以当前岗位列表为基准增删，绝不整体覆盖，用户粘贴的岗位不受影响。
+- 示例的增删**一律不碰技能**（2026-12-02 用户确认 C1）：`SkillState` 从 M4 起由用户在"我的技能"页自行勾选，是用户资产而非示例内容，因此 `addSamples` / `removeSamples` 的签名里没有 `skills`——否则会出现"用户取消勾选 Java 后点添加示例它又回来"这类静默覆盖，与 2026-11-30 修掉的撤销覆盖缺陷同类。示例技能的预置只发生在首次打开的 `ensureSeed`（写入 `SAMPLE_SKILLS`）。
 - load 系列保持"永远返回可用数据"的签名；加载失败（不可用 / 损坏）通过 `getLastLoadError` 暴露给界面层，由 UI 负责提示（2026-11-24 确认）。
-- `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入；`removeSamples` 只删 `isSample` 岗位与示例带入的技能标签。
+- `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入。
 - 解析错误：`parse` 对无法识别的字段返回 `undefined`，不抛异常；输入为空或过短（少于 30 字符）由调用方在界面层拦截并提示。
 - `computeGap` 规则：只统计 `status !== 'closed'` 的岗位；只返回未掌握的标签；按 `jobCount` 降序，相同则按标签名排序；`jobCount >= 3` 为 high，`2` 为 medium，`1` 为 low。
 
@@ -227,7 +228,7 @@ function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: 
 
 异常分支：没有任何岗位时展示空状态并引导粘贴 JD；没有勾选任何技能时，所有标签都视为未掌握，并提示"先去勾选你已掌握的技术，结果会更准"。
 
-**首次打开**：检测 `seeded` 标记，不存在则载入 5～6 条示例岗位（标记 `isSample`）和若干已掌握技能。看板上方**常驻**"添加示例 / 撤销示例"两个按钮（2026-11-30 用户要求，取代原先会消失的"清空示例/撤销"提示条）：添加示例补齐 6 个示例岗位与示例技能，撤销示例只移除示例，用户自己粘贴的岗位与勾选的技能始终保留；刷新后按钮仍在，示例为 0 时也能一键加回。
+**首次打开**：检测 `seeded` 标记，不存在则载入 5～6 条示例岗位（标记 `isSample`）和若干已掌握技能。看板上方**常驻**"添加示例 / 撤销示例"两个按钮（2026-11-30 用户要求，取代原先会消失的"清空示例/撤销"提示条）：添加示例补齐 6 个示例岗位，撤销示例只移除示例岗位；两者都不改动技能列表（2026-12-02 确认），用户自己粘贴的岗位与在技能页勾选的技术始终保留；刷新后按钮仍在，示例为 0 时也能一键加回。
 
 ## 10. 关键技术决策及理由
 | 决策 | 理由 | 备选方案及放弃原因 |
