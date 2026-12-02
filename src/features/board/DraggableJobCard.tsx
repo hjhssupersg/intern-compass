@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import type { InterviewStage, Job } from '../../types'
 import { JobCard } from './JobCard'
@@ -14,7 +14,14 @@ export function DraggableJobCard({
   onRequestDelete: (jobId: string) => void
   onOpenDetail: (jobId: string) => void
 }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: job.id })
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: job.id,
+    data: { job },
+    attributes: { roleDescription: '可拖动的岗位卡片' },
+  })
+  const sensorKeyDown = listeners?.onKeyDown as
+    | ((event: ReactKeyboardEvent<HTMLDivElement>) => void)
+    | undefined
   // 拖拽结束瞬间若浏览器仍派发 click，不应当成"点击查看详情"
   const wasDragging = useRef(false)
   useEffect(() => {
@@ -33,7 +40,18 @@ export function DraggableJobCard({
         }
         onOpenDetail(job.id)
       }}
-      className={`touch-manipulation cursor-grab active:cursor-grabbing ${isDragging ? 'opacity-40' : ''}`}
+      onKeyDown={(event) => {
+        // Enter 不在键盘拖拽的触发键里，回车 = 打开详情（div 上的回车不会自动派发 click）
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          onOpenDetail(job.id)
+          return
+        }
+        sensorKeyDown?.(event)
+      }}
+      className={`touch-manipulation cursor-grab rounded-xl active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+        isDragging ? 'opacity-40' : ''
+      }`}
     >
       <JobCard job={job} onStageChange={onStageChange} onRequestDelete={onRequestDelete} />
     </div>
