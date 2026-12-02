@@ -55,7 +55,7 @@ export function UpcomingBar({ jobs, onFocusJob }: UpcomingBarProps) {
         ))}
         {items.length > visible.length && (
           <li className="flex min-h-[40px] items-center px-1 text-xs text-slate-400">
-            还有 {items.length - visible.length} 个更早的待处理
+            另有 {items.length - visible.length} 个较晚截止的未显示
           </li>
         )}
       </ul>
