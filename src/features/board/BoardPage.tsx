@@ -62,9 +62,11 @@ export function BoardPage({
     useSensor(MouseSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     // 键盘：焦点落在卡片上按空格拾取，左右方向键换列（M5 可访问性）
+    // scrollBehavior 用 auto：窄屏看板是横向滚动容器，方向键靠瞬时滚动把目标列移到卡片下方
     useSensor(KeyboardSensor, {
       keyboardCodes: BOARD_KEYBOARD_CODES,
       coordinateGetter: boardKeyboardCoordinates,
+      scrollBehavior: 'auto',
     }),
   )
   const { collisionDetection, markKeyboardDrag, resetKeyboardDrag } = useBoardCollisionDetection()

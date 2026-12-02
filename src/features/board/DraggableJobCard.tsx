@@ -41,6 +41,8 @@ export function DraggableJobCard({
         onOpenDetail(job.id)
       }}
       onKeyDown={(event) => {
+        // 焦点在卡片内的 × 或轮次按钮上时，空格/回车归按钮自己用，不启动拖拽
+        if (event.target !== event.currentTarget) return
         // Enter 不在键盘拖拽的触发键里，回车 = 打开详情（div 上的回车不会自动派发 click）
         if (event.key === 'Enter') {
           event.preventDefault()
