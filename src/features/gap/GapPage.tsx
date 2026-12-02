@@ -1,4 +1,12 @@
+import { computeGap } from '../../lib/gap'
 import { EmptyState } from '../../components/EmptyState'
+import type { GapPriority, Job } from '../../types'
+
+const PRIORITY_META: Record<GapPriority, { label: string; chip: string; bar: string }> = {
+  high: { label: '优先补', chip: 'bg-rose-50 text-rose-600 ring-rose-100', bar: 'bg-rose-500' },
+  medium: { label: '建议补', chip: 'bg-amber-50 text-amber-600 ring-amber-100', bar: 'bg-amber-400' },
+  low: { label: '可以看看', chip: 'bg-slate-100 text-slate-500 ring-slate-200', bar: 'bg-slate-300' },
+}
 
 function GapIcon() {
   return (
@@ -9,12 +17,82 @@ function GapIcon() {
   )
 }
 
-export function GapPage() {
+interface GapPageProps {
+  jobs: Job[]
+  mastered: string[]
+  onOpenSkills: () => void
+}
+
+export function GapPage({ jobs, mastered, onOpenSkills }: GapPageProps) {
+  if (jobs.length === 0) {
+    return (
+      <EmptyState
+        icon={<GapIcon />}
+        title="还没有岗位可以分析"
+        description="点右上角「＋ 粘贴 JD」录入岗位，这里会统计进行中的岗位反复要求、而你还没掌握的技术。"
+      />
+    )
+  }
+
+  const gap = computeGap(jobs, mastered)
+  const activeTotal = jobs.filter((job) => job.status !== 'closed').length
+  const top = gap.slice(0, 3).map((item) => item.tag)
+
   return (
-    <EmptyState
-      icon={<GapIcon />}
-      title="暂无差距分析"
-      description="有了岗位数据后，这里会统计进行中岗位的高频技术要求，按出现次数排出你最该先补的技能清单。"
-    />
+    <div className="space-y-4">
+      <section className="rounded-2xl bg-white/70 p-5 shadow-card ring-1 ring-indigo-100/80">
+        <h2 className="text-base font-semibold text-slate-900">
+          {gap.length === 0 ? '没有待补的技术' : `还有 ${gap.length} 项技术待补`}
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          依据 {activeTotal} 个进行中的岗位（已结束的不计入）里出现、但你尚未勾选的技术统计。
+          {top.length > 0 && <> 建议先补 {top.join('、')}。</>}
+        </p>
+        {mastered.length === 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-700 ring-1 ring-amber-100">
+            <span>你还没有勾选任何技能，下面把全部技术要求都算成了待补，先去勾选结果会更准。</span>
+            <button
+              type="button"
+              onClick={onOpenSkills}
+              className="min-h-[40px] rounded-lg bg-amber-500 px-3 font-semibold text-white transition hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+            >
+              去勾选技能
+            </button>
+          </div>
+        )}
+      </section>
+
+      {gap.length === 0 ? (
+        <EmptyState
+          icon={<GapIcon />}
+          title="进行中的岗位你都已经会了"
+          description="要么是把技术要求都勾选了，要么剩下的岗位都已结束。粘贴新的 JD 后会重新统计。"
+        />
+      ) : (
+        <ol className="space-y-2">
+          {gap.map((item, index) => {
+            const meta = PRIORITY_META[item.priority]
+            return (
+              <li
+                key={item.tag}
+                className="flex items-center gap-3 rounded-xl bg-white/70 px-4 py-3 shadow-card ring-1 ring-indigo-100/80"
+              >
+                <span className={`h-9 w-1 shrink-0 rounded-full ${meta.bar}`} aria-hidden="true" />
+                <span className="w-6 shrink-0 text-center text-sm font-semibold text-slate-400">
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-slate-900">{item.tag}</p>
+                  <p className="text-xs text-slate-500">出现在 {item.jobCount} 个进行中的岗位</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${meta.chip}`}>
+                  {meta.label}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </div>
   )
 }

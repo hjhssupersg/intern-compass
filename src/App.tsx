@@ -48,6 +48,13 @@ export default function App() {
     )
   }
 
+  function handleToggleSkill(tag: string) {
+    const mastered = skills.mastered.includes(tag)
+      ? skills.mastered.filter((item) => item !== tag)
+      : [...skills.mastered, tag]
+    persist(jobs, { mastered })
+  }
+
   function handleStatusChange(jobId: string, status: Status) {
     persist(moveJobStatus(jobs, jobId, status), skills)
   }
@@ -115,8 +122,17 @@ export default function App() {
               onDelete={handleDeleteJob}
             />
           )}
-          {tab === 'skills' && <SkillsPage skills={skills} />}
-          {tab === 'gap' && <GapPage />}
+          {tab === 'skills' && (
+            <SkillsPage
+              jobs={jobs}
+              skills={skills}
+              onToggle={handleToggleSkill}
+              onOpenGap={() => setTab('gap')}
+            />
+          )}
+          {tab === 'gap' && (
+            <GapPage jobs={jobs} mastered={skills.mastered} onOpenSkills={() => setTab('skills')} />
+          )}
         </div>
       </main>
 
