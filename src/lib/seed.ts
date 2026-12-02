@@ -104,22 +104,14 @@ export function ensureSeed(): SeedResult {
   return { jobs: sampleJobs, skills: SAMPLE_SKILLS, didSeed: true, saveError }
 }
 
-export function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState } {
-  return {
-    jobs: jobs.filter((job) => !job.isSample),
-    skills: {
-      mastered: skills.mastered.filter((tag) => !SAMPLE_SKILLS.mastered.includes(tag)),
-    },
-  }
+// 技能是用户在技能页自己的资产，示例的增删一律不碰（2026-12-02 确认 C1）
+export function removeSamples(jobs: Job[]): Job[] {
+  return jobs.filter((job) => !job.isSample)
 }
 
-/** 添加示例：只补当前缺的示例岗位（截止日按今天重算），示例技能标签按名去重合并 */
-export function addSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState } {
+/** 添加示例：只补当前缺的示例岗位，截止日按今天重算 */
+export function addSamples(jobs: Job[]): Job[] {
   const existing = new Set(jobs.map((job) => job.id))
   const missing = createSampleJobs().filter((job) => !existing.has(job.id))
-  const mastered = [...skills.mastered]
-  for (const tag of SAMPLE_SKILLS.mastered) {
-    if (!mastered.includes(tag)) mastered.push(tag)
-  }
-  return { jobs: [...jobs, ...missing], skills: { mastered } }
+  return [...jobs, ...missing]
 }

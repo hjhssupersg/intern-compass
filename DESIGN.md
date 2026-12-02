@@ -71,7 +71,7 @@
 |---|---|---|
 | `features/jd-input` | 粘贴 JD、展示解析结果、让用户修改并确认保存 | `lib/parser`、`lib/storage` |
 | `features/board` | 6 列看板、卡片、拖拽改状态、截止倒计时 | `lib/storage`、`lib/date` |
-| `features/skills` | 技术标签池，切换"已掌握" | `lib/storage`、词典 |
+| `features/skills` | 技术标签池，切换"已掌握" | `lib/gap`（岗位标签并集）、`lib/storage`、词典 |
 | `features/gap` | 展示差距分析结果 | `lib/gap`、`lib/storage` |
 | `lib/parser` | JD 文本 → 结构化字段 | 技术标签词典 |
 | `lib/job.ts` | 由解析结果生成 `Job`、生成 id、重复岗位判定 | `lib/date`、`types` |
@@ -146,8 +146,13 @@ interface JDParser {
   parse(text: string): Promise<ParsedJD>;
 }
 
+// types.ts（数据结构唯一定义处）
+type GapPriority = 'high' | 'medium' | 'low'
+interface GapItem { tag: string; jobCount: number; priority: GapPriority }
+
 // lib/gap.ts
-interface GapItem { tag: string; jobCount: number; priority: 'high' | 'medium' | 'low' }
+interface TagCount { tag: string; activeCount: number }
+function collectJobTags(jobs: Job[]): TagCount[];
 function computeGap(jobs: Job[], mastered: string[]): GapItem[];
 
 // lib/storage.ts
@@ -161,15 +166,17 @@ function markSeeded(): { ok: boolean; error?: StorageError };
 
 // lib/seed.ts
 function ensureSeed(): { jobs: Job[]; skills: SkillState; didSeed: boolean; saveError?: StorageError };
-function addSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState };
-function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: SkillState };
+function addSamples(jobs: Job[]): Job[];
+function removeSamples(jobs: Job[]): Job[];
 ```
 - 统一错误类型：`StorageError = 'unavailable' | 'quota' | 'corrupted'`
-- 示例数据是**显式双向操作**（2026-11-30 用户要求）：看板上方常驻"添加示例 / 撤销示例"两个按钮。`addSamples` 只补当前缺失的示例岗位（id `sample-1..6`，截止日按今天重算）并去重合并示例技能标签，重复点击不产生重复数据；`removeSamples` 只删 `isSample` 岗位与示例带入的技能标签。两者都以当前数据为基准增删，绝不整体覆盖，用户粘贴的岗位与勾选的技能不受影响。
+- 示例数据是**显式双向操作**（2026-11-30 用户要求）：看板上方常驻"添加示例 / 撤销示例"两个按钮。`addSamples` 只补当前缺失的示例岗位（id `sample-1..6`，截止日按今天重算），重复点击不产生重复数据；`removeSamples` 只删 `isSample` 岗位。两者都以当前岗位列表为基准增删，绝不整体覆盖，用户粘贴的岗位不受影响。
+- 示例的增删**一律不碰技能**（2026-12-02 用户确认 C1）：`SkillState` 从 M4 起由用户在"我的技能"页自行勾选，是用户资产而非示例内容，因此 `addSamples` / `removeSamples` 的签名里没有 `skills`——否则会出现"用户取消勾选 Java 后点添加示例它又回来"这类静默覆盖，与 2026-11-30 修掉的撤销覆盖缺陷同类。示例技能的预置只发生在首次打开的 `ensureSeed`（写入 `SAMPLE_SKILLS`）。
 - load 系列保持"永远返回可用数据"的签名；加载失败（不可用 / 损坏）通过 `getLastLoadError` 暴露给界面层，由 UI 负责提示（2026-11-24 确认）。
-- `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入；`removeSamples` 只删 `isSample` 岗位与示例带入的技能标签。
+- `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入。
 - 解析错误：`parse` 对无法识别的字段返回 `undefined`，不抛异常；输入为空或过短（少于 30 字符）由调用方在界面层拦截并提示。
 - `computeGap` 规则：只统计 `status !== 'closed'` 的岗位；只返回未掌握的标签；按 `jobCount` 降序，相同则按标签名排序；`jobCount >= 3` 为 high，`2` 为 medium，`1` 为 low。
+- `collectJobTags` 与计数口径（M4 补充）：同一岗位里的重复标签只计一个岗位；`activeCount` 只累加进行中岗位；并集仍包含只在已结束岗位出现的标签（`activeCount: 0`，排在末尾），供技能页作为标签池来源；排序按标签名忽略大小写，避免依赖运行环境 ICU。`computeGap` 在 `collectJobTags` 之上过滤掉 `activeCount === 0` 与已掌握标签，两个页面共用同一条计数路径，不会出现"技能页显示 2、差距页显示 3"的口径分裂。
 
 **M3-1 词典解析的实际落点（2026-11-30 实现后同步）**：
 - `ParsedJD`、`JDParser` 定义在 `types.ts`（数据结构唯一定义处）；`lib/parser/keywordParser.ts` 导出 `createKeywordParser(today?)` 与默认实例 `keywordParser`，注入 `today` 便于单测固定"年份缺失"的推断基准；M3-2 的大模型解析器实现同一 `JDParser` 接口即可替换，界面层不改。
@@ -221,13 +228,19 @@ function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: 
 
 **面试轮次细分**：面试列卡片提供［一面］［二面］［HR面］三个切换按钮，点击更新 `interviewStage` 并立即持久化；其他列不显示该组按钮，字段值保留（2026-11-28 确认）。
 
-**主链路 C：差距分析**
-1. 用户在"我的技能"勾选已掌握技术。
-2. 切换到"差距分析"，`computeGap` 统计结果并展示排行。
+**主链路 C：技能勾选与差距分析**（M4，2026-12-02 实现）
+1. "我的技能"页分三块：顶部已掌握概览（chip 点一下即取消勾选）、"你的岗位里出现的技术"（`collectJobTags` 的并集，chip 带进行中岗位数徽标，超过 12 个折叠为"展开全部 N 个标签"）、"从技术词典补充勾选"（默认收起，展开后是搜索框，无输入时给 10 个常用推荐，有输入时按关键词过滤全部 98 个词典标签）。
+2. 点 chip 切换"已掌握"，立即写存储；岗位区已列出的标签不在词典区重复出现，若搜索命中的正是岗位区标签，提示到上方勾选。
+3. 已掌握概览区在存在未掌握的进行中标签时显示"看差距分析（待补 N 项）"，点击直接切到差距页。
+4. "差距分析"页渲染 `computeGap` 排行：序号、标签名、"出现在 N 个进行中的岗位"、优先级徽章（high=优先补、medium=建议补、low=可以看看），行左侧同色色条；标题显示"还有 N 项技术待补"、统计口径说明与 top 3 建议。
 
-异常分支：没有任何岗位时展示空状态并引导粘贴 JD；没有勾选任何技能时，所有标签都视为未掌握，并提示"先去勾选你已掌握的技术，结果会更准"。
+异常分支（均已实现并自测）：
+- 没有任何岗位：差距页空状态"还没有岗位可以分析"并引导粘贴 JD；技能页岗位区提示"你的岗位里还没有出现技术标签……"，词典区仍可单独勾选技能。
+- 未勾选任何技能：所有进行中标签都算待补，差距页顶部琥珀色提示"你还没有勾选任何技能，下面把全部技术要求都算成了待补，先去勾选结果会更准"，附"去勾选技能"按钮直接切页。
+- 全部已掌握（或仅剩已结束岗位的技术）：标题改为"没有待补的技术"，列表换为空状态"进行中的岗位你都已经会了"。
+- 存储失败：沿用顶部红色提示条（与看板共用 `persist` 出口）。
 
-**首次打开**：检测 `seeded` 标记，不存在则载入 5～6 条示例岗位（标记 `isSample`）和若干已掌握技能。看板上方**常驻**"添加示例 / 撤销示例"两个按钮（2026-11-30 用户要求，取代原先会消失的"清空示例/撤销"提示条）：添加示例补齐 6 个示例岗位与示例技能，撤销示例只移除示例，用户自己粘贴的岗位与勾选的技能始终保留；刷新后按钮仍在，示例为 0 时也能一键加回。
+**首次打开**：检测 `seeded` 标记，不存在则载入 5～6 条示例岗位（标记 `isSample`）和若干已掌握技能。看板上方**常驻**"添加示例 / 撤销示例"两个按钮（2026-11-30 用户要求，取代原先会消失的"清空示例/撤销"提示条）：添加示例补齐 6 个示例岗位，撤销示例只移除示例岗位；两者都不改动技能列表（2026-12-02 确认），用户自己粘贴的岗位与在技能页勾选的技术始终保留；刷新后按钮仍在，示例为 0 时也能一键加回。
 
 ## 10. 关键技术决策及理由
 | 决策 | 理由 | 备选方案及放弃原因 |
@@ -271,6 +284,7 @@ function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: 
 ## 14. 风险与待决问题
 - 【已确认 2026-11-25】Qoder Sites 支持服务端 Function、数据库与 Secret（密钥放服务端），具备安全调用大模型的条件。**用户已决策采用大模型解析（2026-11-25）**。
 - 【已确认 2026-11-30】M3 拆为 **M3-1（关键词词典解析，纯前端，先做）** 与 **M3-2（大模型解析增强，后做，可选）**：M3-1 即可满足 §13 的 M3 完成标志且不引入任何后端依赖；M3-2 开工前先做小实验验证延迟 / 成本 / 套餐支持，实现路径（自带 key 的 Function vs Qoder Cloud Agents）据实验结果再定。**降级策略**：大模型不可用、超时或失败时自动回退词典解析并在界面提示，词典因此永久保留（§10 已同步）。本条所述服务端调用为无状态解析，不涉及后端存储与账号，仍在 §2"明确不做"范围之外。
+- 【实验已做，2026-12-02 补记文档】M3-2 的实现路径小实验早在 2026-11-30 的一次会话中已完成（当时未写入本文档）：搭建临时私有站点部署解析 Function 并配置 Secret，两种方案各跑 3 轮，**Function + 自带 key 平均 685ms、Qoder Cloud Agents 平均 2.21s，JSON 解析成功率均为 100%**，结论倾向 Function 方案，实验资源已清理；踩坑是模型名配置值含空格会导致调用失效，需 `trim()`。该组数据按用户确认补记，本次会话未复现。M3-2 本身仍未开工，是否启用待用户决策，词典解析按上条永久保留作降级路径。
 - 【已确认 2026-11-25】Qoder Sites 不代跑构建：本地 `npm run build` 后将 `dist/` 作为产物目录上传（`prepare_site` 的 `webDirectory: "dist"`）；开启 `spa: true` 后刷新回退到 index.html，公网实测刷新不 404。
 - 【已确认 2026-11-25】localStorage 在站点域名（*.qoder.zone）下读写正常：示例载入、清空、刷新不重塞均公网实测通过。
 - 【已确认】产品正式名称为"实习罗盘"，主色为靛蓝（2026-11-23 确认）。
@@ -287,6 +301,7 @@ function removeSamples(jobs: Job[], skills: SkillState): { jobs: Job[]; skills: 
 - 空状态：每个页面必须有引导文案（如看板为空提示"粘贴你的第一条 JD"）。
 - 反馈：所有操作有即时反馈；删除类操作采用二次确认，不提供撤销（2026-12-01 用户确认方案 A；示例岗位的移除走常驻"撤销示例"）。
 - 响应式：兼顾手机（375px 起）与桌面。
+- 技能与差距（2026-12-02 M4）：技能 chip 勾选态为靛蓝实心 + ✓、未勾选为白底 ring 描边 + ＋，右侧小字是进行中岗位数，点击区最小高 40px；差距排行行左侧竖色条与右侧徽章同色（high 玫红 / medium 琥珀 / low 中性灰），三档色值写成组件内静态类名字面量表，不做字符串拼接。
 - 参考：Notion / Linear 的看板气质（只参考风格，不复制）。
 
 ## 16. 术语表

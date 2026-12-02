@@ -1,39 +1,56 @@
-import { EmptyState } from '../../components/EmptyState'
-import type { SkillState } from '../../types'
+import { collectJobTags } from '../../lib/gap'
+import type { Job, SkillState } from '../../types'
+import { DictTagSearch } from './DictTagSearch'
+import { JobTagSection } from './JobTagSection'
+import { SkillChip } from './SkillChip'
 
-function SkillsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-8 w-8" aria-hidden="true">
-      <path d="M9 12.5l2 2 4-4.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="12" cy="12" r="8.5" />
-    </svg>
-  )
+interface SkillsPageProps {
+  jobs: Job[]
+  skills: SkillState
+  onToggle: (tag: string) => void
+  onOpenGap: () => void
 }
 
-export function SkillsPage({ skills }: { skills: SkillState }) {
-  if (skills.mastered.length > 0) {
-    return (
-      <section className="rounded-2xl bg-white/70 p-6 shadow-card ring-1 ring-indigo-100/80">
-        <h2 className="text-sm font-semibold text-slate-900">已掌握的技术</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {skills.mastered.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-600"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-slate-400">技能勾选与编辑功能即将开放，届时差距分析会据此计算。</p>
-      </section>
-    )
-  }
+export function SkillsPage({ jobs, skills, onToggle, onOpenGap }: SkillsPageProps) {
+  const stats = collectJobTags(jobs)
+  const pending = stats.filter((stat) => stat.activeCount > 0 && !skills.mastered.includes(stat.tag))
+
   return (
-    <EmptyState
-      icon={<SkillsIcon />}
-      title="还没有勾选技能"
-      description="这里会汇总岗位中出现的技术标签，比如 Redis、Docker、Spring Boot。勾选你已掌握的技术，差距分析才能算出你还差什么。"
-    />
+    <div className="space-y-4">
+      <section className="rounded-2xl bg-indigo-50/70 p-5 ring-1 ring-indigo-100">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-sm font-semibold text-slate-900">
+            已掌握 {skills.mastered.length} 项
+          </h2>
+          {pending.length > 0 && (
+            <button
+              type="button"
+              onClick={onOpenGap}
+              className="min-h-[40px] rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            >
+              看差距分析（待补 {pending.length} 项）
+            </button>
+          )}
+        </div>
+        {skills.mastered.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {skills.mastered.map((tag) => (
+              <SkillChip key={tag} tag={tag} checked onToggle={onToggle} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">
+            还没有勾选任何技术。在下方点一下你已经在用的技术，差距分析就会把它们从待补清单里去掉。
+          </p>
+        )}
+      </section>
+
+      <JobTagSection stats={stats} mastered={skills.mastered} onToggle={onToggle} />
+      <DictTagSearch
+        mastered={skills.mastered}
+        jobTags={stats.map((stat) => stat.tag)}
+        onToggle={onToggle}
+      />
+    </div>
   )
 }
