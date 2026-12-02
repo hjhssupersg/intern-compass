@@ -1,29 +1,28 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M1、M2、M3、**M4 技能与差距分析（合并 6a8005f）** 均已完成；M3-2（大模型增强）为可选附加项待决策；**main 领先 origin/main 5 个提交，尚未推送、尚未部署**——线上仍是 12-01 的 M3+删除/详情版本，无差距分析
+- 当前里程碑：M1、M2、M3、**M4 技能与差距分析** 均已完成并已上线（合并 6a8005f → 推送 5b76874 → 部署 action 786bbb36，2026-12-02）；M3-2（大模型增强）为可选附加项待决策
 - 整体进度：约 88%；后续为 M5 打磨 + M6 作品帖素材，M3-2 可选
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**尚无 M4**）；本地 `npm run dev`（5173），验证时用 `npx vite --port 5180 --strictPort` 避开遗留进程
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已含 M4**，资源指纹 `index-BMwE1uiA.js` 与本地 main 构建一致）；本地 `npm run dev`（5173），验证时用 `npx vite --port 5180 --strictPort` 避开遗留进程
 - 最后更新：2026-12-02
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
 - [x] M2 看板（2026-11-28 完成）
 - [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强为可选附加项，实验结论已落 DESIGN §14，是否启用待决策）
-- [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过）
+- [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
 - [ ] M5 打磨
 - [ ] M6 作品帖素材
 
 ## 3. 当前任务
-- 任务：无进行中任务（M4 已合并 main 并在 main 上复验通过）
-- 下一步：等用户授权推送 origin/main 与部署 Qoder Sites（M4 上线后线上才形成"粘贴 JD → 看板 → 差距分析"完整闭环）；随后进入 M5 打磨
+- 任务：无进行中任务（M4 已合并 main、已推送 origin、已部署 Qoder Sites 并完成公网复验）
+- 下一步：进入 M5 打磨；M6 作品帖素材与截图落盘；M3-2 仍为可选待决策
 - 当前卡点：无
 
 ## 4. 下一步
-1. 推送 origin/main（本地领先 5 个提交）并把当前状态部署 Qoder Sites——两项都需用户单独授权；部署后需公网复验技能勾选与差距分析
-2. M5 打磨：空状态与动效复查、键盘拖拽可访问性（DESIGN §9 遗留）、"本周要处理"提醒条等"可以做"项按优先级取舍
-3. M6 素材：补 M1/M2/M3/M4 视觉截图（需打开浏览器面板），存放目录仍待用户确认（拟 `docs/screenshots/`）
-4. M3-2（可选，已被用户排在 M4 之后）：大模型解析增强——实验结论已在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
+1. M5 打磨：空状态与动效复查、键盘拖拽可访问性（DESIGN §9 遗留）、"本周要处理"提醒条等"可以做"项按优先级取舍
+2. M6 素材：补 M1/M2/M3/M4 视觉截图（需打开浏览器面板），存放目录仍待用户确认（拟 `docs/screenshots/`）
+3. M3-2（可选，已被用户排在 M4 之后）：大模型解析增强——实验结论已在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
 
 ## 5. 已完成记录
 - 2026-12-02 M4 技能勾选与差距分析（`feat/m4-skills-gap`，提交 44d7818 / 6391d13 / 39d7715 / 039955d，**用户指示合并 main 6a8005f**）：
@@ -33,7 +32,13 @@
   - UI：新建 `features/skills/SkillChip.tsx`（勾选态 chip，`aria-pressed`，40px 点击区，徽标显示岗位数）、`JobTagSection.tsx`（>12 折叠为"展开全部 N 个标签"）、`DictTagSearch.tsx`（默认收起，`ALL_TAG_NAMES` 搜索 + `COMMON_TAGS` 推荐，岗位区已有标签不重复展示并提示到上方勾选）、重写 `SkillsPage.tsx`（已掌握概览 + "看差距分析（待补 N 项）"）、`GapPage.tsx`（排行 + 三档优先级徽章/色条 + 三种空/异常态）；`App.tsx` 新增 `handleToggleSkill` 走既有 `persist` 并把 `jobs`/`skills` 下传两页
   - 验证：105 单测 / lint / `tsc --noEmit` / build 全过（235.23 kB JS / 25.71 kB CSS）；浏览器（面板隐藏，5180 端口，脚本验证）实测：首开技能页计数正确（Docker/MySQL/React/Redis/TypeScript=2、Go/Java/Python/Spring Boot=1、只在已结束岗位的 Kubernetes=0 排末位）、勾选与取消双向联动 localStorage 与"已掌握 N 项"、词典区展开后常用推荐自动排除岗位区标签、搜索 'ang'→Django/Angular/LangChain、无命中与"在上方"两种提示、勾掉 Docker 后差距页实时从 6 项变 5 项且排序正确、"去勾选技能/看差距分析"两个切页按钮生效、未勾选技能时琥珀提示 + 9 项全列、全部掌握时"没有待补的技术"空状态、无岗位时两页各自引导文案、撤销示例（6→0 岗位，技能仍 `['Vue']`）与添加示例（0→6 岗位，技能不被并入 Java/MySQL/React）双向验证、刷新后勾选持久化、18 个标签时折叠与展开全部生效、375px 同源 iframe（看板/技能/词典展开/差距四态）`scrollWidth == clientWidth` 无溢出、控制台仅 vite 与 React DevTools 提示无报错；测试岗位 wide-1 与 localStorage 已清空回首开状态
   - 合并：用户在 AI 自测汇报后直接指示合并，`--no-ff` 合并 main（6a8005f，14 文件 +570/-106）；main 上复跑 105 单测 / lint / build 全过（dist 235.23 kB JS / 25.71 kB CSS）
-  - 未完成：视觉截图（面板隐藏报 NATIVE_BROWSER_VIEWPORT_UNAVAILABLE）；**未推送 origin、未部署 Qoder Sites**（main 领先 origin/main 5 个提交），需用户单独授权
+  - 未完成：视觉截图（面板隐藏报 NATIVE_BROWSER_VIEWPORT_UNAVAILABLE）——仍待补，见 §6
+  - 上线：2026-12-02 按用户指示推送 origin/main（`1b59c1b..5b76874`）并部署 Qoder Sites（action 786bbb36，`published: true`），公网复验通过，详见下方"2026-12-02 推送与部署"
+- 2026-12-02 推送与部署（用户授权"推送并部署到 Qoder Sites"）：
+  - 推送：`git push origin main` → `1b59c1b..5b76874`，`origin/main` == `main` == `5b76874`
+  - 部署前置：确认 `dist/` 是合并后 main 的构建产物（`index-BMwE1uiA.js` 229.7 kB / `index-oJCscRrz.css`，含"看差距分析 / 从技术词典补充勾选 / 出现在"等 M4 文案、无 source map）；`prepare_site`（新 action `786bbb36-a627-48d3-8f63-8f8f57f954e1`，projectRoot 项目根、webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）→ `canPublish: true` 无 blocker → `publish_site` → `published: true`、operation `succeeded` / `committed: true`；站点仍公开，地址不变 https://intern-compass-aqhthz2hyy7.qoder.zone
+  - 公网复验（真实站点，非本地）：加载资源为 `index-BMwE1uiA.js` + `index-oJCscRrz.css` 确认新版生效；首开自动载入 6 个示例与 `Java/MySQL/React` 三项技能；技能页岗位标签计数与 §8 口径一致（Redis/Docker/MySQL/React/TypeScript=2、Go/Java/Python/Spring Boot=1、Kubernetes=0 只在已结束岗位）；勾选 Docker → "已掌握 4 项" + localStorage 同步 + 差距页从 6 项降到 5 项且排序为 Redis(2)、TypeScript(2)、Go、Python、Spring Boot（同值按名）；刷新后勾选仍在；撤销示例（6→0 岗位、技能 4 项不变）与添加示例（0→6 岗位、6 个唯一 id、技能不被覆盖）验证 C1 解耦；词典区展开搜索 `ang` 出候选、`zzz` 出无命中提示；三个空/异常分支文案正确（待补为空 →"没有待补的技术 / 进行中的岗位你都已经会了"、未勾选技能 → 琥珀提示 + "去勾选技能" + 9 项全列）；375px 同源 iframe 下看板/技能/差距三页 `scrollWidth` 不超 `clientWidth` 且无元素越界；控制台无报错
+  - 复验后把站点 localStorage 清空回首开状态（6 示例 + 3 技能），测试用的勾选未残留
 - 2026-12-01 卡片删除 + 卡片详情（`feat/job-delete-detail`，提交 c50b930 / 5d1874d / 07b1b3a，**用户验收通过，已合并 main e2a83fd 并部署**）：
   - 需求（用户确认）：删除入口为卡片右上角 ×；示例岗位不允许单删（已有"撤销示例"）；详情为点击查看（只读）；两功能不属于 M3，M3-2 排在其后
   - `lib/board.ts` 新增 `removeJob`（目标为 `isSample` 或未知 id 时原样返回引用）+ 4 单测；`JobCard.tsx` × 按钮仅非示例卡渲染，`onMouseDown/onTouchStart` 阻冒泡防长按误拖，`onClick` 阻冒泡防误开详情；面试轮次按钮 `onClick` 同样阻冒泡
@@ -152,6 +157,7 @@
 - 2026-12-01：靠"关键词白名单"抽截止日期必然漏掉真实 JD 的写法（"12月20日前投递"没有"截止"二字）；改成"宽触发词 + 排除词"后同时要防误抓入职/面试/发布日期（已入 AGENTS §8）。
 
 ## 9. 重要变更记录
+- 2026-12-02：按用户指示推送 origin/main（`1b59c1b..5b76874`，main 与 origin/main 一致）并部署 Qoder Sites：main 构建产物直接复用（`dist/index-BMwE1uiA.js`）→ `prepare_site`（action 786bbb36，webDirectory dist，spa true，复用 Project 01a2127d，`canPublish: true` 无 blocker）→ `publish_site` → `get_publish_status` 确认 `published: true` / `committed: true`。线上升级为含 M4 的最新版，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验技能勾选、差距分析三种空/异常态、C1 示例增删解耦、刷新持久化、375px 无溢出、控制台无报错全部通过；复验后已清空测试用的本机 localStorage 回首开状态。至此"粘贴 JD → 看板 → 技能 → 差距分析"完整闭环上线。
 - 2026-12-02：用户指示把 M4 合并进 main（`--no-ff` 合并提交 6a8005f，14 文件 +570/-106），main 上复跑 105 单测 / lint / build 全过，§2 勾选 M4、整体进度升到约 88%。按红线未推送、未部署——main 现领先 origin/main 5 个提交，推送与发布待用户单独授权；本地 dev server 仍在 5180 供验收比对。
 - 2026-12-02：用户决策 M4 优先于 M3-2、技能标签池采用 C 方案（岗位并集置顶 + 词典搜索），并确认 C1 解耦口径——「添加示例 / 撤销示例」一律不改动技能列表，示例技能预置只保留在首次载入；`addSamples` / `removeSamples` 签名去掉 `skills` 参数（DESIGN §6/§8/§9 同步）。同时认定 M3 达成 §13 完成标志（M3-2 转可选），把 2026-11-30 历史会话的大模型实验结论（Function+key 685ms / Cloud Agents 2.21s / JSON 100%）补记进 DESIGN §14 与 PROGRESS §4，并修复本文档 §4 的跳号。
 - 2026-12-02：提交 `1b59c1b chore(site)` 补上 12-01 部署漏提交的站点描述文件，按用户指示推送 origin/main（`1faa3b8..1b59c1b`）。
