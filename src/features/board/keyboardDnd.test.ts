@@ -11,8 +11,6 @@ function rect(left: number, width: number): ClientRect {
     left,
     right: left + width,
     bottom: 500,
-    x: left,
-    y: 100,
   }
 }
 

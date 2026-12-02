@@ -121,6 +121,9 @@ export function BoardPage({
     )
   }
 
+  // CSS 的 prefers-reduced-motion 管不到 WAAPI，落位动画单独关掉
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
   return (
     <DndContext
       accessibility={BOARD_ACCESSIBILITY}
@@ -173,7 +176,7 @@ export function BoardPage({
           ))}
         </div>
       </section>
-      <DragOverlay>
+      <DragOverlay dropAnimation={reduceMotion ? { duration: 0 } : undefined}>
         {activeJob && (
           <div className="rotate-2 drop-shadow-xl">
             <JobCard job={activeJob} onStageChange={() => undefined} onRequestDelete={() => undefined} />

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { CompassLogo } from './components/CompassLogo'
 import { SampleBanner } from './components/SampleBanner'
-import { TabBar, type TabId } from './components/TabBar'
+import { TabBar } from './components/TabBar'
+import { buttonId, panelId, type TabId } from './components/tabs'
 import { BoardPage } from './features/board/BoardPage'
 import { JdInputModal } from './features/jd-input/JdInputModal'
 import { SkillsPage } from './features/skills/SkillsPage'
@@ -111,7 +112,13 @@ export default function App() {
             <SampleBanner onAdd={handleAddSamples} onRemove={handleRemoveSamples} />
           )}
         </div>
-        <div key={tab} className={`animate-fade-up ${tab === 'board' ? '' : 'mx-auto max-w-6xl'}`}>
+        <div
+          key={tab}
+          role="tabpanel"
+          id={panelId(tab)}
+          aria-labelledby={buttonId(tab)}
+          className={`animate-fade-up ${tab === 'board' ? '' : 'mx-auto max-w-6xl'}`}
+        >
           {tab === 'board' && (
             // 岗位数变化时重挂，手机单列视图会回到"待投递"，新卡片不会藏在别的列里看不见
             <BoardPage
