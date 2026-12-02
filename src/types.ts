@@ -42,6 +42,15 @@ export interface SkillState {
   mastered: string[]
 }
 
+export type GapPriority = 'high' | 'medium' | 'low'
+
+/** 差距分析的一条排行项：某个未掌握标签在进行中岗位里出现的岗位数 */
+export interface GapItem {
+  tag: string
+  jobCount: number
+  priority: GapPriority
+}
+
 /** JD 解析结果，未经用户确认不得直接入库 */
 export interface ParsedJD {
   company?: string

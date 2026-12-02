@@ -71,7 +71,7 @@
 |---|---|---|
 | `features/jd-input` | 粘贴 JD、展示解析结果、让用户修改并确认保存 | `lib/parser`、`lib/storage` |
 | `features/board` | 6 列看板、卡片、拖拽改状态、截止倒计时 | `lib/storage`、`lib/date` |
-| `features/skills` | 技术标签池，切换"已掌握" | `lib/storage`、词典 |
+| `features/skills` | 技术标签池，切换"已掌握" | `lib/gap`（岗位标签并集）、`lib/storage`、词典 |
 | `features/gap` | 展示差距分析结果 | `lib/gap`、`lib/storage` |
 | `lib/parser` | JD 文本 → 结构化字段 | 技术标签词典 |
 | `lib/job.ts` | 由解析结果生成 `Job`、生成 id、重复岗位判定 | `lib/date`、`types` |
@@ -146,8 +146,13 @@ interface JDParser {
   parse(text: string): Promise<ParsedJD>;
 }
 
+// types.ts（数据结构唯一定义处）
+type GapPriority = 'high' | 'medium' | 'low'
+interface GapItem { tag: string; jobCount: number; priority: GapPriority }
+
 // lib/gap.ts
-interface GapItem { tag: string; jobCount: number; priority: 'high' | 'medium' | 'low' }
+interface TagCount { tag: string; activeCount: number }
+function collectJobTags(jobs: Job[]): TagCount[];
 function computeGap(jobs: Job[], mastered: string[]): GapItem[];
 
 // lib/storage.ts
@@ -171,6 +176,7 @@ function removeSamples(jobs: Job[]): Job[];
 - `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入。
 - 解析错误：`parse` 对无法识别的字段返回 `undefined`，不抛异常；输入为空或过短（少于 30 字符）由调用方在界面层拦截并提示。
 - `computeGap` 规则：只统计 `status !== 'closed'` 的岗位；只返回未掌握的标签；按 `jobCount` 降序，相同则按标签名排序；`jobCount >= 3` 为 high，`2` 为 medium，`1` 为 low。
+- `collectJobTags` 与计数口径（M4 补充）：同一岗位里的重复标签只计一个岗位；`activeCount` 只累加进行中岗位；并集仍包含只在已结束岗位出现的标签（`activeCount: 0`，排在末尾），供技能页作为标签池来源；排序按标签名忽略大小写，避免依赖运行环境 ICU。`computeGap` 在 `collectJobTags` 之上过滤掉 `activeCount === 0` 与已掌握标签，两个页面共用同一条计数路径，不会出现"技能页显示 2、差距页显示 3"的口径分裂。
 
 **M3-1 词典解析的实际落点（2026-11-30 实现后同步）**：
 - `ParsedJD`、`JDParser` 定义在 `types.ts`（数据结构唯一定义处）；`lib/parser/keywordParser.ts` 导出 `createKeywordParser(today?)` 与默认实例 `keywordParser`，注入 `today` 便于单测固定"年份缺失"的推断基准；M3-2 的大模型解析器实现同一 `JDParser` 接口即可替换，界面层不改。
