@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -18,6 +18,7 @@ import { BoardColumn } from './BoardColumn'
 import { JobCard } from './JobCard'
 import { JobDetailModal } from './JobDetailModal'
 import { StatusChip } from './StatusChip'
+import { UpcomingBar } from './UpcomingBar'
 
 function BoardIcon() {
   return (
@@ -47,6 +48,14 @@ export function BoardPage({
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null)
   const [detailJobId, setDetailJobId] = useState<string | null>(null)
   const detailJob = jobs.find((job) => job.id === detailJobId) ?? null
+  // 窄屏看板是横向滚动容器，提醒条定位时需要把目标列滚进视口
+  const columnRefs = useRef<Partial<Record<Status, HTMLDivElement | null>>>({})
+
+  function handleFocusJob(job: Job) {
+    setDetailJobId(job.id)
+    setMobileStatus(job.status)
+    columnRefs.current[job.status]?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }
   const sensors = useSensors(
     // 鼠标与触摸统一长按 200ms 触发（2026-11-28 用户确认）；tolerance 允许按住时轻微手抖
     useSensor(MouseSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -112,6 +121,7 @@ export function BoardPage({
       onDragCancel={() => setActiveJob(null)}
     >
       <section>
+        <UpcomingBar jobs={jobs} onFocusJob={handleFocusJob} />
         <p className="mb-2 text-sm text-slate-500">共 {jobs.length} 个岗位 · 长按卡片拖到目标列改状态</p>
         <p className="mb-3 text-xs text-slate-400 md:hidden">长按卡片拖到下方状态标签即可改状态</p>
         <div className="mb-4 flex gap-2.5 overflow-x-auto md:hidden">
@@ -129,6 +139,9 @@ export function BoardPage({
           {STATUS_ORDER.map((status) => (
             <div
               key={status}
+              ref={(node) => {
+                columnRefs.current[status] = node
+              }}
               className={`${mobileStatus === status ? '' : 'hidden'} md:block md:w-60 md:shrink-0 xl:w-auto`}
             >
               <BoardColumn
