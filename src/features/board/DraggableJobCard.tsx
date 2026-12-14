@@ -1,15 +1,17 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useDraggable } from '@dnd-kit/core'
-import type { InterviewStage, Job } from '../../types'
+import type { InterviewStage, Job, JobMatch } from '../../types'
 import { JobCard } from './JobCard'
 
 export function DraggableJobCard({
   job,
+  match,
   onStageChange,
   onRequestDelete,
   onOpenDetail,
 }: {
   job: Job
+  match?: JobMatch | null
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onRequestDelete: (jobId: string) => void
   onOpenDetail: (jobId: string) => void
@@ -55,7 +57,7 @@ export function DraggableJobCard({
         isDragging ? 'opacity-40' : ''
       }`}
     >
-      <JobCard job={job} onStageChange={onStageChange} onRequestDelete={onRequestDelete} />
+      <JobCard job={job} match={match} onStageChange={onStageChange} onRequestDelete={onRequestDelete} />
     </div>
   )
 }

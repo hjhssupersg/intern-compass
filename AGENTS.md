@@ -26,7 +26,7 @@
 src/
   components/      通用 UI 组件（Button、Modal、Tag、EmptyState 等），不含业务逻辑
   features/
-    board/         看板：列、卡片、拖拽
+    board/         看板：列、卡片、拖拽（含键盘拖拽）、提醒条、匹配度徽章、详情与删除确认
     jd-input/      粘贴 JD、解析结果确认表单
     skills/        我的技能清单
     gap/           差距分析
@@ -34,6 +34,7 @@ src/
     parser/        JDParser 接口实现（keywordParser）、技术标签词典
     storage.ts     localStorage 封装（唯一允许读写 localStorage 的文件）
     gap.ts         差距分析的纯函数
+    match.ts       单岗位技能重合率与一句话理由的纯函数
     upcoming.ts    "本周要处理"提醒条的筛选/排序与倒计时文案
     job.ts         由解析结果生成 Job、id、重复岗位判定
     board.ts       看板状态变更的纯函数
@@ -42,8 +43,8 @@ src/
   types.ts         全局类型定义（唯一的数据结构定义处）
   App.tsx          顶部标签切换与页面骨架
 ```
-- 目录现状（2026-12-02 M5 后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar、tabs）、`features/board/`（BoardColumn、BoardPage、DraggableJobCard、JobCard、JobDetailModal、DeleteJobDialog、UpcomingBar、keyboardDnd、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup）、`lib/`（board、date、gap、job、seed、storage、upcoming）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
-- 单文件超 200 行时的拆法（M5 实践）：把纯逻辑与子弹窗平移到同目录新文件（`keyboardDnd.ts` 收键盘拖拽的键位/播报/坐标器，`DeleteJobDialog.tsx` 收删除确认弹窗，`tabs.ts` 收 tab id 生成函数），只做搬移不改行为，避免为凑行数做大范围重构。
+- 目录现状（2026-12-14 匹配度与响应式复查后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar、tabs）、`features/board/`（BoardColumn、BoardPage、BoardEmptyState、DraggableJobCard、JobCard、JobDetailModal、DeleteJobDialog、MatchBadge、UpcomingBar、keyboardDnd、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup）、`lib/`（board、date、gap、job、match、seed、storage、upcoming）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
+- 单文件超 200 行时的拆法（M5 实践）：把纯逻辑与子弹窗平移到同目录新文件（`keyboardDnd.ts` 收键盘拖拽的键位/播报/坐标器，`DeleteJobDialog.tsx` 收删除确认弹窗，`tabs.ts` 收 tab id 生成函数，`BoardEmptyState.tsx` 收空看板与状态一览，`MatchBadge.tsx` 收匹配度徽章与三档静态类名表），只做搬移不改行为，避免为凑行数做大范围重构。
 - 新文件放置规则：业务界面放 `features/<模块>/`，纯逻辑放 `lib/`，通用控件放 `components/`。
 - 不确定放哪时先问，不要自行新建顶层目录。
 
@@ -84,7 +85,7 @@ src/
 
 ## 7. 测试要求
 - 技术栈：Vitest。界面不强制写自动化测试，但必须在浏览器里手动点过主流程。
-- 必须有单元测试的改动：JD 解析（`lib/parser`）、差距分析（`lib/gap.ts`）、日期工具（`lib/date.ts`）、存储封装（`lib/storage.ts`）。
+- 必须有单元测试的改动：JD 解析（`lib/parser`）、差距分析（`lib/gap.ts`）、匹配度（`lib/match.ts`）、提醒条筛选（`lib/upcoming.ts`）、日期工具（`lib/date.ts`）、存储封装（`lib/storage.ts`）。
 - 必须覆盖的场景：正常输入 + 典型异常（空文本、过短文本、无技术标签、日期格式多样、日期已过期、localStorage 不可用、存储内容损坏的 JSON）。
 - 修复 Bug 时先补一个能复现问题的测试，再修。
 - 提交前 `npm run test`、`npm run lint`、`npm run build` 必须全部通过。
@@ -124,6 +125,10 @@ src/
 - CSS 的 `@media (prefers-reduced-motion: reduce)` 管不到 dnd-kit `DragOverlay` 的 WAAPI 落位动画，要在组件里读同一 `matchMedia` 偏好后传 `dropAnimation: { duration: 0 }`；隐藏面板里 `MediaQueryList.matches` 只有 getter，直接 `Object.assign` 覆盖会抛 TypeError，验证时 stub 一个普通对象返回并从 React fiber 读 props 取证。（2026-12-02 踩坑）
 - 隐藏环境里验证键盘拖拽，等待条件不能写"over 非空"——拾起瞬间就已非空，采样太早会误判"方向键没反应"；要等"over 的列名真的变了"。另外落位后别再用拖拽前存的 DOM 引用读 `aria-*`，React 已重渲染，读到的是游离节点旧值。（2026-12-02 踩坑）
 - 隐藏面板下顶层 `window.innerWidth` 为 0，页面按 0 宽布局、`droppableRects` 全为 0 尺寸，键盘拖拽的坐标器会因"滤掉 <2px 的 rect"而找不到任何候选列，表现为"空格能拾起但方向键无反应"；验证键盘链路必须把页面装进指定宽度（如 1280px）的同源 iframe，别在顶层隐藏页面下判定成 bug。（2026-12-14 踩坑）
+- `max-w-full` 是相对父容器的百分比约束，拦不住由内容撑开的 flex 项：375px 下提醒条的 `li`（只写了 `max-w-full` + `flex-wrap`）里的 pill 长到 537px，整页 `scrollWidth` 超出视口 209px，提醒条高 466px 把首张卡片推到 y=921（视口 667），手机首屏看不到看板。修法是给列表项一个**绝对**上限（`li max-w-[300px]`）、按钮保留 `max-w-full`、内部文案 `truncate` 三级收口，并把窄屏列表从换行改成 `overflow-x-auto` 单行横滚（与状态 chips 同一交互语言），`md` 以上再 `flex-wrap`。折叠提示"另有 N 个"要留在滚动区之外，否则横滚时才看得见。（2026-12-14 踩坑）
+- 派生数据"算不出"时要让它整体缺席，而不是给一个 0 值：匹配度在 `techTags` 为空时返回 `null`、一个技能都没勾时返回空 Map，卡片徽章不渲染、详情给引导文案。若退化成 0%，六张卡全红"匹配 0%"会把"你还没勾选技能"误读成"你什么都不匹配"，是产品语义错误而非显示错误。（2026-12-14）
+- 逐步编辑时 HMR 会把中间态组件推给旧版父组件（如 `BoardColumn` 新增必填 `matches` 后、`BoardPage` 尚未传值），控制台留下一串 `The above error occurred in the <BoardColumn> component`；这不是当前代码的缺陷——判据是编辑结束后**全新 reload**（或新加载的同源 iframe）再取控制台，本次末次加载后 error/warn 为 0。（2026-12-14 踩坑）
+- 在顶层页面操作过（拖拽、改状态）之后，页面内存里的旧 `jobs` 会在下一次 `persist` 时整体写回 localStorage，覆盖掉脚本刚注入的测试数据，表现为"注入的岗位莫名消失"。注入后要立即 reload 顶层页面，让 React 状态与存储同源。（2026-12-14 复现，12-02 已记过同类）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定

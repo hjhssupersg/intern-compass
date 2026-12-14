@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useMemo } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -10,10 +10,11 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { EmptyState } from '../../components/EmptyState'
-import type { InterviewStage, Job, Status } from '../../types'
-import { STATUS_LABELS, STATUS_ORDER } from '../../types'
+import { computeMatches } from '../../lib/match'
+import type { InterviewStage, Job, JobMatch, Status } from '../../types'
+import { STATUS_ORDER } from '../../types'
 import { BoardColumn } from './BoardColumn'
+import { BoardEmptyState } from './BoardEmptyState'
 import { DeleteJobDialog } from './DeleteJobDialog'
 import { JobCard } from './JobCard'
 import { JobDetailModal } from './JobDetailModal'
@@ -21,23 +22,18 @@ import { BOARD_ACCESSIBILITY, BOARD_KEYBOARD_CODES, boardKeyboardCoordinates, us
 import { StatusChip } from './StatusChip'
 import { UpcomingBar } from './UpcomingBar'
 
-function BoardIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-8 w-8" aria-hidden="true">
-      <rect x="3" y="4" width="5" height="16" rx="1.5" />
-      <rect x="10" y="4" width="5" height="11" rx="1.5" />
-      <rect x="17" y="4" width="5" height="7" rx="1.5" />
-    </svg>
-  )
-}
+const EMPTY_MATCHES = new Map<string, JobMatch>()
 
 export function BoardPage({
   jobs,
+  mastered,
   onStageChange,
   onStatusChange,
   onDelete,
 }: {
   jobs: Job[]
+  /** 已掌握技能，用于算岗位匹配度 */
+  mastered: string[]
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onStatusChange: (jobId: string, status: Status) => void
   onDelete: (jobId: string) => void
@@ -70,6 +66,12 @@ export function BoardPage({
     }),
   )
   const { collisionDetection, markKeyboardDrag, resetKeyboardDrag } = useBoardCollisionDetection()
+  // 匹配度在卡片与详情弹窗共用同一份计算结果，技能勾选变化后自动重算
+  // 一个技能都没勾时整体不显示，避免出现 6 张卡全是 0% 的误导（详情里给引导文案）
+  const matches = useMemo(
+    () => (mastered.length === 0 ? EMPTY_MATCHES : computeMatches(jobs, mastered)),
+    [jobs, mastered],
+  )
 
   function handleDragStart(event: DragStartEvent) {
     markKeyboardDrag(event.activatorEvent)
@@ -89,38 +91,7 @@ export function BoardPage({
   }
 
   if (jobs.length === 0) {
-    return (
-      <EmptyState
-        icon={<BoardIcon />}
-        title="看板还是空的"
-        description="粘贴你的第一条 JD，解析确认后就会出现在这里。六个状态列之间可以自由拖拽，临近截止的岗位会标红提醒。"
-      >
-        <div className="mt-8 w-full rounded-2xl bg-white/70 p-4 shadow-card ring-1 ring-indigo-100/80">
-          <p className="text-xs font-medium text-slate-400">投递状态一览</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2">
-            {STATUS_ORDER.map((status, index) => (
-              <span key={status} className="flex items-center gap-1.5">
-                {index > 0 && (
-                  <span className="text-xs text-indigo-300" aria-hidden="true">
-                    →
-                  </span>
-                )}
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                    status === 'closed'
-                      ? 'bg-slate-100 text-slate-500'
-                      : 'bg-indigo-50 text-indigo-600'
-                  }`}
-                >
-                  {STATUS_LABELS[status]}
-                </span>
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-slate-400">实际投递不一定线性，任意两列之间都能拖动</p>
-        </div>
-      </EmptyState>
-    )
+    return <BoardEmptyState />
   }
 
   // CSS 的 prefers-reduced-motion 管不到 WAAPI，落位动画单独关掉
@@ -138,7 +109,8 @@ export function BoardPage({
         setActiveJob(null)
       }}
     >
-      <section>
+      {/* 超宽屏封顶，避免看板列宽脱离页头节奏（1440 及以下不受影响） */}
+      <section className="mx-auto max-w-[1400px]">
         <UpcomingBar jobs={jobs} onFocusJob={handleFocusJob} />
         <p className="mb-2 text-sm text-slate-500">
           共 {jobs.length} 个岗位 · 长按卡片拖到目标列改状态
@@ -168,6 +140,7 @@ export function BoardPage({
               <BoardColumn
                 status={status}
                 jobs={jobs.filter((job) => job.status === status)}
+                matches={matches}
                 onStageChange={onStageChange}
                 onRequestDelete={(jobId) =>
                   setDeleteTarget(jobs.find((job) => job.id === jobId) ?? null)
@@ -181,7 +154,7 @@ export function BoardPage({
       <DragOverlay dropAnimation={reduceMotion ? { duration: 0 } : undefined}>
         {activeJob && (
           <div className="rotate-2 drop-shadow-xl">
-            <JobCard job={activeJob} onStageChange={() => undefined} onRequestDelete={() => undefined} />
+            <JobCard job={activeJob} match={matches.get(activeJob.id)} onStageChange={() => undefined} onRequestDelete={() => undefined} />
           </div>
         )}
       </DragOverlay>
@@ -195,7 +168,14 @@ export function BoardPage({
           }}
         />
       )}
-      {detailJob && <JobDetailModal job={detailJob} onClose={() => setDetailJobId(null)} />}
+      {detailJob && (
+        <JobDetailModal
+          job={detailJob}
+          match={matches.get(detailJob.id)}
+          masteredCount={mastered.length}
+          onClose={() => setDetailJobId(null)}
+        />
+      )}
     </DndContext>
   )
 }

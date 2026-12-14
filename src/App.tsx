@@ -124,6 +124,7 @@ export default function App() {
             <BoardPage
               key={`board-${jobs.length}`}
               jobs={jobs}
+              mastered={skills.mastered}
               onStageChange={handleStageChange}
               onStatusChange={handleStatusChange}
               onDelete={handleDeleteJob}

@@ -1,13 +1,17 @@
 import { daysUntil } from '../../lib/date'
-import type { InterviewStage, Job } from '../../types'
+import type { InterviewStage, Job, JobMatch } from '../../types'
 import { INTERVIEW_STAGE_LABELS, INTERVIEW_STAGES } from '../../types'
+import { MatchBadge } from './MatchBadge'
 
 export function JobCard({
   job,
+  match,
   onStageChange,
   onRequestDelete,
 }: {
   job: Job
+  /** 未勾选技能或岗位无技术要求时为空，此时不显示匹配度 */
+  match?: JobMatch | null
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onRequestDelete: (jobId: string) => void
 }) {
@@ -89,15 +93,22 @@ export function JobCard({
           ))}
         </div>
       )}
-      {deadlineText && (
-        <p
-          className={`mt-3 text-xs font-medium ${
-            closed ? 'text-slate-400' : urgent ? 'text-red-600' : 'text-slate-500'
-          }`}
-        >
-          {job.deadline && !closed ? `${job.deadline} · ` : ''}
-          {deadlineText}
-        </p>
+      {(deadlineText || match) && (
+        <div className="mt-3 flex items-center justify-between gap-2">
+          {deadlineText ? (
+            <p
+              className={`min-w-0 truncate text-xs font-medium ${
+                closed ? 'text-slate-400' : urgent ? 'text-red-600' : 'text-slate-500'
+              }`}
+            >
+              {job.deadline && !closed ? `${job.deadline} · ` : ''}
+              {deadlineText}
+            </p>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+          {match && <MatchBadge match={match} />}
+        </div>
       )}
     </article>
   )
