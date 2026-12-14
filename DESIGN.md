@@ -369,7 +369,7 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 - 响应式：兼顾手机（375px 起）与桌面。
 - 可访问性（M5，2026-12-02）：三个顶部标签为标准 tablist（`aria-selected` + `aria-controls` + `tabpanel` 的 `aria-labelledby` 双向关联，仅选中标签可 Tab 聚焦，左右方向键在标签间循环并跟随焦点）；看板卡片可 Tab 聚焦、空格拖动、回车看详情；所有可点元素统一 `focus-visible` 靛蓝描边环（点击区 ≥40px）；拖拽状态用中文 live region 播报。
 - 动效：入场与过渡为轻量 fade-up；系统开启"减少动效"（`prefers-reduced-motion: reduce`）时 CSS 过渡/动画压到 0.01ms，拖拽浮层的落位动画（WAAPI，CSS 管不到）在 `BoardPage` 里读同一偏好后设 `duration: 0`（2026-12-02）。
-- 提醒条：白底卡片 + `aria-label="本周要处理"`；pill 玫红（≤3 天与已过期）/ 靛蓝（其余）两档，超 8 条折叠。pill 上限 `max-w-[300px]` 并截断文本——注意上限必须落在有背景/边框的 pill 本身，落在 `li` 上会被内容宽度顶开（2026-12-14 修复：375px 下单条 pill 曾撑到 537px 使整页横向溢出 209px）；窄屏 `<md` 为 `overflow-x-auto` 单行横滚，`md` 以上 `flex-wrap` 换行不滚动（实测 375 高 155px / 768 高 238px / 1024 高 190px / 1280 高 164px，375 首屏可见第一张卡片）。
+- 提醒条：白底卡片 + `aria-label="本周要处理"`；pill 玫红（≤3 天与已过期）/ 靛蓝（其余）两档，超 8 条折叠。pill 宽度用**绝对上限** `li` 上 `max-w-[300px]` + 按钮 `max-w-full` + 文案 `truncate` 三级收口（2026-12-14 修复：原先只有 `li max-w-full`，而 `max-w-full` 是相对父容器的百分比约束，拦不住由内容撑开的 flex 项，375px 下单条 pill 撑到 537px 使整页横向溢出 209px）；窄屏 `<md` 为 `overflow-x-auto` 单行横滚，`md` 以上 `flex-wrap` 换行不滚动（实测 375 高 133–155px / 768 高 238px / 1024 高 190px / 1280 高 142–164px，375 首屏可见第一张卡片，折叠提示始终在滚动区之外）。
 - 匹配度（2026-12-14）：卡片徽章为 `text-[10px]` 圆角胶囊 + ring 描边，三档静态类名（strong 靛蓝 / partial 琥珀 / weak 中性灰，写成 `MatchBadge` 内的字面量表，不做字符串拼接），`shrink-0` 保证与倒计时同行不被挤掉；详情页进度条高 1.5（`h-1.5`）用同档色填充，宽度按 `ratio` 内联百分比（数值而非类名，不属于 Tailwind 动态类名问题）；技术栈 chips 三色与徽章同档，chip 底色与文字色成对定义。
 - 技能与差距（2026-12-02 M4）：技能 chip 勾选态为靛蓝实心 + ✓、未勾选为白底 ring 描边 + ＋，右侧小字是进行中岗位数，点击区最小高 40px；差距排行行左侧竖色条与右侧徽章同色（high 玫红 / medium 琥珀 / low 中性灰），三档色值写成组件内静态类名字面量表，不做字符串拼接。
 - 参考：Notion / Linear 的看板气质（只参考风格，不复制）。
