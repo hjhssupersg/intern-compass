@@ -34,9 +34,10 @@ export function UpcomingBar({ jobs, onFocusJob }: UpcomingBarProps) {
           7 天内截止的岗位{expired > 0 ? `，其中 ${expired} 个已过期` : ''}，点一下直接看详情
         </p>
       </div>
-      <ul className="mt-2.5 flex flex-wrap gap-2">
+      {/* 窄屏走横向单行滚动，与看板状态 chips 同一交互语言，避免提醒条占满首屏 */}
+      <ul className="mt-2.5 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-x-visible md:pb-0">
         {visible.map(({ job, days }) => (
-          <li key={job.id}>
+          <li key={job.id} className="max-w-[300px] shrink-0">
             <button
               type="button"
               onClick={() => onFocusJob(job)}
@@ -53,12 +54,12 @@ export function UpcomingBar({ jobs, onFocusJob }: UpcomingBarProps) {
             </button>
           </li>
         ))}
-        {items.length > visible.length && (
-          <li className="flex min-h-[40px] items-center px-1 text-xs text-slate-400">
-            另有 {items.length - visible.length} 个较晚截止的未显示
-          </li>
-        )}
       </ul>
+      {items.length > visible.length && (
+        <p className="mt-1.5 text-xs text-slate-400">
+          另有 {items.length - visible.length} 个较晚截止的未显示
+        </p>
+      )}
     </section>
   )
 }

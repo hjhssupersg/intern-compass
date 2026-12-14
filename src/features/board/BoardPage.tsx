@@ -109,7 +109,8 @@ export function BoardPage({
         setActiveJob(null)
       }}
     >
-      <section>
+      {/* 超宽屏封顶，避免看板列宽脱离页头节奏（1440 及以下不受影响） */}
+      <section className="mx-auto max-w-[1400px]">
         <UpcomingBar jobs={jobs} onFocusJob={handleFocusJob} />
         <p className="mb-2 text-sm text-slate-500">
           共 {jobs.length} 个岗位 · 长按卡片拖到目标列改状态
