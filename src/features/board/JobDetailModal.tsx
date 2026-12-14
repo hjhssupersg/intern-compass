@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import { Modal } from '../../components/Modal'
 import { daysUntil } from '../../lib/date'
+import { matchReason } from '../../lib/match'
 import { countdownText } from '../../lib/upcoming'
-import type { Job } from '../../types'
+import type { Job, JobMatch } from '../../types'
 import { INTERVIEW_STAGE_LABELS, STATUS_LABELS } from '../../types'
+import { MatchBadge } from './MatchBadge'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -14,8 +16,27 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function JobDetailModal({ job, onClose }: { job: Job; onClose: () => void }) {
+const TAG_TONE = {
+  mastered: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200',
+  gap: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
+  neutral: 'bg-slate-100 text-slate-600',
+}
+
+export function JobDetailModal({
+  job,
+  match,
+  masteredCount,
+  onClose,
+}: {
+  job: Job
+  /** 算不出匹配度时为空（岗位无技术要求或尚未勾选任何技能） */
+  match?: JobMatch
+  masteredCount: number
+  onClose: () => void
+}) {
   const closed = job.status === 'closed'
+  // 缺口标签按小写索引，与技术栈列表里的大小写差异不影响上色
+  const missing = new Set((match?.missing ?? []).map((tag) => tag.toLowerCase()))
   let deadlineText: string | null = null
   let urgent = false
   if (job.deadline) {
@@ -62,15 +83,53 @@ export function JobDetailModal({ job, onClose }: { job: Job; onClose: () => void
           <Field label="添加时间">{job.createdAt.slice(0, 10)}</Field>
         </div>
 
+        <Field label="岗位匹配度">
+          {match ? (
+            <div>
+              <div className="flex items-center gap-3">
+                <MatchBadge match={match} showLabel />
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-indigo-500"
+                    style={{ width: `${match.ratio}%` }}
+                  />
+                </div>
+                <span className="text-sm font-semibold text-slate-700">{match.ratio}%</span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                {matchReason(match, masteredCount)}
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm leading-relaxed text-slate-500">{matchReason(match, masteredCount)}</p>
+          )}
+        </Field>
+
         <Field label="技术栈">
           {job.techTags.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {job.techTags.map((tag) => (
-                <span key={tag} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <>
+              <div className="flex flex-wrap gap-1.5">
+                {job.techTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className={`rounded-md px-2 py-0.5 text-xs ${
+                      missing.has(tag.toLowerCase())
+                        ? TAG_TONE.gap
+                        : match
+                          ? TAG_TONE.mastered
+                          : TAG_TONE.neutral
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              {match && (
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  靛蓝是你已掌握的 {match.matched.length} 项，琥珀是还差的 {match.missing.length} 项
+                </p>
+              )}
+            </>
           ) : (
             '未识别到技术栈'
           )}

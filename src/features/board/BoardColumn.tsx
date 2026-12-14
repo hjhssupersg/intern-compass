@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core'
-import type { InterviewStage, Job, Status } from '../../types'
+import type { InterviewStage, Job, JobMatch, Status } from '../../types'
 import { STATUS_LABELS } from '../../types'
 import { COLUMN_COUNT_STYLES, COLUMN_HEADER_STYLES, COLUMN_STYLES, DROP_OVER_STYLE } from './columnStyles'
 import { DraggableJobCard } from './DraggableJobCard'
@@ -7,12 +7,15 @@ import { DraggableJobCard } from './DraggableJobCard'
 export function BoardColumn({
   status,
   jobs,
+  matches,
   onStageChange,
   onRequestDelete,
   onOpenDetail,
 }: {
   status: Status
   jobs: Job[]
+  /** 岗位 id → 技能重合结果，由 BoardPage 一次算完共用 */
+  matches: Map<string, JobMatch>
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onRequestDelete: (jobId: string) => void
   onOpenDetail: (jobId: string) => void
@@ -36,6 +39,7 @@ export function BoardColumn({
           <DraggableJobCard
             key={job.id}
             job={job}
+            match={matches.get(job.id)}
             onStageChange={onStageChange}
             onRequestDelete={onRequestDelete}
             onOpenDetail={onOpenDetail}
