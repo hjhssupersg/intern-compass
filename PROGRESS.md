@@ -1,9 +1,9 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M1、M2、M3、M4 均已完成并已上线；M5 前三项已验收合并 main（`652403f`）、推送 origin 并部署（action `5da38c41`，2026-12-14）；**M5 收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 在 `feat/m5-responsive-match` 完成开发与 AI 自测，等用户浏览器验收，未合并、未推送、未部署**；M3-2（大模型增强）已暂时搁置
-- 整体进度：约 96%；DESIGN §2"必须"全部上线，"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式按时间取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上仍是 M5 前三项版本**，资源指纹 `index-BP6Czd1f.js` / `index-BixYxdtS.css`，由 `652403f` 构建；匹配度与响应式修复只在开发分支）；本地 `npm run dev` 在 5173（PID 17896，本轮自测用的 dev server 仍开着，验收后按需关闭）
+- 当前里程碑：**M1–M5 全部完成并上线**。M5 收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过，`--no-ff` 合并 main（`c7225a6`）、推送 origin 并部署 Qoder Sites（action `938b5a43`）；M3-2（大模型增强）已暂时搁置
+- 整体进度：约 98%；DESIGN §2"必须"全部上线，"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含匹配度与响应式修复的最新版**，资源指纹 `index-CIaP9Mql.js` / `index-B_aFG551.css`，由 main `c7225a6` 构建，公网复验通过）；本地 `npm run dev` 在 5173（PID 17896，可按需关闭）
 - 最后更新：2026-12-14
 
 ## 2. 里程碑清单
@@ -11,21 +11,28 @@
 - [x] M2 看板（2026-11-28 完成）
 - [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强实验结论已落 DESIGN §14，2026-12-02 决定暂时搁置）
 - [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
-- [ ] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；响应式复查 + 加分项"岗位匹配度"已在 `feat/m5-responsive-match` 完成并 AI 自测通过，**等用户验收后合并部署**；剩余加分项：面试复盘记录、深色模式）
+- [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
 
 ## 3. 当前任务
-- 任务：M5 收尾两项开发完成（`feat/m5-responsive-match`，自 main `aae7b80` 拉出，3 个提交 `b267c9e` / `81e79a4` / `276dbd9`）——① 响应式复查：修掉 375px 提醒条 pill 撑破页面的真缺陷 + 看板超宽屏封顶；② 加分项"岗位匹配度"：`lib/match.ts` 纯函数 + 卡片徽章 + 详情进度条与一句话理由。137 单测 / lint / tsc / build 全过，浏览器脚本实测通过
-- 下一步：等用户在浏览器验收效果 → 按 AGENTS §9 `--no-ff` 合并 main → 复跑校验 → 按用户指示推送 origin 并部署 Qoder Sites → 公网复验。作品帖截图与发帖素材由用户自行准备（2026-12-02 决定）
-- 当前卡点：内置浏览器面板本轮实测仍处于隐藏状态（`window.innerWidth` 为 0、截图报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`），功能与布局验证全部走同源 iframe 脚本；**视觉观感与截图需用户打开浏览器面板后自行确认**
+- 任务：M5 收尾两项已验收上线——用户 2026-12-14 确认"验收通过，走合并推送部署"，`feat/m5-responsive-match`（`b267c9e` / `81e79a4` / `276dbd9` / `6f1f850` / `2afe0c9`）以 `--no-ff` 合并 main（`c7225a6`，15 文件 +557/-100），main 复跑 137 单测 / lint / tsc / build 全过，推送 origin（`aae7b80..c7225a6`）并部署 Qoder Sites（action `938b5a43`，operation `01a272ed`）
+- 下一步：M1–M5 全部收尾，剩余为可选加分项（面试复盘记录、深色模式）与作品帖素材（用户自行准备）；若继续做加分项，从 main 拉新分支并按同一流程验收后合并部署
+- 当前卡点：无（内置浏览器面板仍处隐藏状态，截图与视觉观感由用户在真机/真浏览器确认）
 
 ## 4. 下一步
-1. 用户验收 `feat/m5-responsive-match`（本地 5173 或 `npm run dev` 自起）：卡片"匹配 N%"徽章、详情页匹配度进度条与理由、技能勾选联动、375px 提醒条与看板观感；通过后合并 main、推送、部署
-2. 剩余"可以做"加分项按时间取舍——面试复盘记录、深色模式（DESIGN §2；岗位匹配度已完成）
-3. `feat/m5-polish` 与 `feat/m5-responsive-match` 两个分支合并后再删；13 个已合并的历史本地分支按用户 2026-12-14 指示保留，项目全部收尾后统一清理
+1. 可选加分项按时间取舍——面试复盘记录、深色模式（DESIGN §2；岗位匹配度已完成并上线）
+2. `feat/m5-polish` 与 `feat/m5-responsive-match` 均已合并但按用户 2026-12-14 指示保留，连同其余 13 个已合并本地分支在项目全部收尾后统一删除
+3. 本地 5173 dev server（PID 17896）不再需要时可关；`npm run dev` 重新起即可
 4. M3-2 已搁置（2026-12-02 用户决定）：实验结论留在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若日后启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
 
 ## 5. 已完成记录
-- 2026-12-14 M5 收尾：响应式复查 + 岗位匹配度（`feat/m5-responsive-match`，自 main `aae7b80`，提交 `b267c9e` 匹配纯函数与单测 / `81e79a4` 卡片与详情展示 / `276dbd9` 提醒条与看板响应式修复，**AI 自测通过，等用户验收，未合并未推送未部署**）：
+- 2026-12-14 M5 收尾两项用户验收通过 → 合并、推送、部署、公网复验（用户指令"验收通过，走合并推送部署"）：
+  - 合并：`feat/m5-responsive-match`（自 main `aae7b80`，5 个提交 `b267c9e` / `81e79a4` / `276dbd9` / `6f1f850` / `2afe0c9`）以 `--no-ff` 合并 main，合并提交 `c7225a6`（15 文件 +557/-100）；开发分支保留未删
+  - main 复跑：137 单测 / lint 0 告警 / `tsc --noEmit` 干净 / build 通过，产物指纹与分支一致（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB）
+  - 推送：`git push origin main` 完成 `aae7b80..c7225a6`，当前 main == origin/main == `c7225a6`
+  - 部署：`prepare_site`（action `938b5a43-56e4-4913-900c-a66e2586071b`，projectRoot 项目根、webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）首次返回 `descriptorStatus: pending`，`get_publish_status` 显示 `artifactReady/dependenciesReady` 均 true、`canPublish: true`、blockers 空 → 同 action 重试到 `descriptorStatus: written` → `publish_site`（operation `01a272ed-7f3c-781e-855a-ca6858af9571`）→ `published: true` / `succeeded` / `committed: true` / readiness `publication_completed`；站点仍公开、地址不变
+  - 公网复验（真实站点）：资源指纹为新版本；首开 6 张示例卡带 6 个匹配度徽章（50/50/0/33/50/33%，`title` "部分匹配 · 已掌握 2/4 项技术要求"）；详情页"岗位匹配度"进度条 `style.width` 与百分比同值、理由"2/4 项技术要求已掌握，还差 Spring Boot、Redis"、chips 图例与 Esc 关闭正常；375px 与 1280px 同源 iframe 页面级横向溢出均为 0（提醒条 133/94px、首卡 top 603/425、1920 档 `max-w-[1400px]` 生效、无 pill 宽于视口）；键盘链路：空格拾起 `aria-pressed=true` + 中文播报 → 方向键换列 → 空格落库（`todo`→`written`，播报"已移动到笔试"）→ Esc 取消"保持原状态"且存储不变 → Enter 开详情；控制台 error/warn 为 0
+  - 复验后 `localStorage.clear()` + reload 复位首开状态（6 示例 todo/applied/written/interview/offer/closed，截止日 12-16 / 12-19 / 12-23 / 12-28 / - / 12-13，技能 `Java/MySQL/React`、`seeded=1`），测试期间改动的"字节跳动 → 笔试"已随之清除，临时 iframe 全部移除
+- 2026-12-14 M5 收尾：响应式复查 + 岗位匹配度（`feat/m5-responsive-match`，自 main `aae7b80`，提交 `b267c9e` 匹配纯函数与单测 / `81e79a4` 卡片与详情展示 / `276dbd9` 提醒条与看板响应式修复 / `6f1f850`+`2afe0c9` 文档同步，**已验收、已合并 `c7225a6`、已推送、已部署**）：
   - 用户决策（开工前确认）：本轮只做响应式复查收尾 + 加分项仅"岗位匹配度"；不做 `App.tsx` 的 `key={tab}` 焦点丢失修复；M3-2 继续搁置；授权修改三份文档；流程为"提交到 feat 分支 + AI 自测 → 用户浏览器验收 → 才合并/推送/部署"；13 个已合并分支留到项目收尾统一删除
   - 匹配度：新建 `lib/match.ts`——`computeJobMatch(job, mastered)`（`ratio = |mastered ∩ techTags| / |去重 techTags|` 四舍五入，忽略大小写与首尾空白，`techTags` 空 → `null` 不产出假 0%，`closed` 岗位照算）+ `computeMatches(jobs, mastered)` 返回 id 索引 + `matchReason(match, masteredCount)` 五档分支文案（未勾选技能 / 无技术要求 / 全掌握 / 全不掌握 / 部分）；阈值常量 `MATCH_STRONG_AT=70`、`MATCH_PARTIAL_AT=40` 与 `MATCH_TONE_LABELS` 集中在 `lib/match.ts`，`JobMatch` / `MatchTone` 落在 `types.ts`（AGENTS §4）；17 个单测覆盖阈值边界（10/7、7/5、10/6、10/4、10/3）、取整（3/2→67、3/1→33、7/5→71）、去重与空白标签、`closed` 计入、`computeMatches` 跳过无标签岗位、四种理由文案、纯函数不改入参
   - UI：新建 `MatchBadge.tsx`（`text-[10px]` 胶囊 + 三档静态类名表 strong 靛蓝 / partial 琥珀 / weak 中性灰，`shrink-0` + `title` 档位与"已掌握 X/N 项"）；`JobCard` 页脚改为"倒计时 + 徽章"一行（deadline `min-w-0 truncate`），`DraggableJobCard` / `BoardColumn` 透传 `match` / `matches`（`Map<string, JobMatch>` 由 `BoardPage` `useMemo` 一次算完，卡片、`DragOverlay` 浮层、详情共用，`mastered` 为空时用 `EMPTY_MATCHES` 常量整体隐藏）；`JobDetailModal` 新增"岗位匹配度"字段（徽章 + `h-1.5` 进度条按 `ratio` 内联宽度 + `matchReason`）并把技术栈 chips 按 已掌握/还差/无法判定 三色上色，附一行色值说明；`App.tsx` 给 `BoardPage` 传 `mastered={skills.mastered}`
@@ -203,7 +210,8 @@
 - 2026-12-14：逐步给子组件加必填 prop（`BoardColumn` 先要 `matches`、`BoardPage` 后传值）时，HMR 把新版子组件热插到旧版父组件上，控制台留下成串 `<BoardColumn> component` 崩溃信息，属编辑期中间态噪声；判据是全部编辑结束后**全新 reload** 再读控制台（本轮末次 reload 后 error/warn 为 0）。同轮再次踩到"顶层页面的旧内存状态在下次 persist 时写回，抹掉脚本刚注入的测试岗位"——注入后必须 reload 顶层页面。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
-- 2026-12-14：M5 收尾开发完成（`feat/m5-responsive-match`，3 个提交 `b267c9e` / `81e79a4` / `276dbd9`）——响应式复查（375/768/1024/1280/1440/1920 六档实测，修掉提醒条 pill 撑破 375px 页面的真缺陷、看板加 `max-w-[1400px]` 居中封顶）与"可以做"加分项第 1 项岗位匹配度（`lib/match.ts` 重合率 + 卡片徽章 + 详情进度条与一句话理由，阈值 70/40 三档）。为此把空看板拆到 `BoardEmptyState.tsx`、徽章拆到 `MatchBadge.tsx` 以守 200 行上限（`BoardPage` 180 行，仅搬移）。137 单测（+17）/ lint / tsc / build 全过，浏览器脚本实测通过。**按 AGENTS §9 红线未合并 main、未推送、未部署**，等用户在浏览器验收。
+- 2026-12-14：用户验收 M5 收尾两项通过后指示"走合并推送部署"——`feat/m5-responsive-match` 以 `--no-ff` 合并 main（`c7225a6`，15 文件 +557/-100），main 复跑 137 单测 / lint / `tsc --noEmit` / build 全过（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB），`git push origin main` 完成 `aae7b80..c7225a6`（当前 main == origin/main == `c7225a6`），并部署 Qoder Sites（`prepare_site` action `938b5a43` → `publish_site` operation `01a272ed-7f3c-781e-855a-ca6858af9571` → `published: true` / `committed: true`）。线上升级为含匹配度与响应式修复的最新版，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验匹配度徽章与详情进度条/理由、375 与 1280 无溢出与 `max-w-[1400px]` 封顶、键盘拖拽全链路（拾起→换列→落库→Esc 取消→Enter 详情）、控制台零 error/warn 全部通过；复验后已清空本机测试数据回首开状态。**至此 M1–M5 全部完成并上线**，剩余为可选加分项（面试复盘记录、深色模式）。开发分支保留未删。
+- 2026-12-14：M5 收尾开发完成（`feat/m5-responsive-match`，5 个提交 `b267c9e` / `81e79a4` / `276dbd9` + `6f1f850` / `2afe0c9` 文档）——响应式复查（375/768/1024/1280/1440/1920 六档实测，修掉提醒条 pill 撑破 375px 页面的真缺陷、看板加 `max-w-[1400px]` 居中封顶）与"可以做"加分项第 1 项岗位匹配度（`lib/match.ts` 重合率 + 卡片徽章 + 详情进度条与一句话理由，阈值 70/40 三档）。为此把空看板拆到 `BoardEmptyState.tsx`、徽章拆到 `MatchBadge.tsx` 以守 200 行上限（`BoardPage` 180 行，仅搬移）。137 单测（+17）/ lint / tsc / build 全过，浏览器脚本实测通过。当次按 AGENTS §9 红线只停在 feat 分支等用户验收，同日验收通过后合并 `c7225a6` 并推送部署（见本节日第一条）。
 - 2026-12-14：用户确认本轮范围与流程——只做响应式复查 + 岗位匹配度，不改 `App.tsx` 的 `key={tab}` 焦点丢失，M3-2 继续搁置，授权修改三份文档；改完只提交 feat 分支并自测，验收后才合并/推送/部署；13 个已合并的历史本地分支保留，等项目全部收尾再统一删除。
 - 2026-12-14：按用户指示把 M5 部署到 Qoder Sites（`prepare_site` action `5da38c41` → `publish_site` operation `01a2727b-46a9-7ace-8b90-4d6beb74ced3` → `published: true` / `committed: true`）。线上从 M4 升级为 M5 最新版（`index-BP6Czd1f.js`），地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验提醒条排除口径、键盘拖拽全链路（1280px iframe）、标签栏方向键、375px 无溢出、控制台无消息全部通过；复验后已清空本机测试数据回首开状态。至此 M1→M5 前三项全部上线。
 - 2026-12-14：用户验收 M5 前三项通过后指示合并与推送——`feat/m5-polish` 以 `--no-ff` 合并 main（`652403f`，18 文件 +707/-100），main 复跑 120 单测 / lint / `tsc --noEmit` / build 全过（`index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB），`git push origin main` 完成 `2d47fb9..652403f`，当前 main == origin/main。开发分支保留未删。合并推送当次未部署，随后在同一天按用户指示部署上线（见上一条）。
@@ -254,8 +262,8 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
-### 2026-12-14 / M5 收尾：响应式复查 + 岗位匹配度（feat/m5-responsive-match，AI 自测通过待用户验收）
-- 给 Qoder 的关键 prompt："本轮任务做'响应式复查'收尾，加分项只做岗位匹配度；内置浏览器面板可以打开；不做（App.tsx 焦点修复）；M3-2 本轮不做；授权修改文档；确认（验收后才合并部署）；13 个已合并分支先不管，等项目完成全部合并 main 后再删"；"接下来给我要完成的任务的方案，不要写代码，方案需包含：完成什么 / 文件清单 / 思路与备选 / 验证与提交；我确认之后你再动手"；"可以，开始执行方案"
+### 2026-12-14 / M5 收尾：响应式复查 + 岗位匹配度（feat/m5-responsive-match，用户验收通过后合并 `c7225a6` 并部署上线）
+- 给 Qoder 的关键 prompt："本轮任务做'响应式复查'收尾，加分项只做岗位匹配度；内置浏览器面板可以打开；不做（App.tsx 焦点修复）；M3-2 本轮不做；授权修改文档；确认（验收后才合并部署）；13 个已合并分支先不管，等项目完成全部合并 main 后再删"；"接下来给我要完成的任务的方案，不要写代码，方案需包含：完成什么 / 文件清单 / 思路与备选 / 验证与提交；我确认之后你再动手"；"可以，开始执行方案"；"验收通过，走合并推送部署"
 - 效果：看板卡片右下角出现"匹配 N%"三档徽章（靛蓝/琥珀/中性灰），点进详情看到匹配度进度条 + 一句话理由（"5/7 项技术要求已掌握，还差 Redis、Docker"），技术栈 chips 同步按已掌握/还差上色；没勾技能或岗位没解析出技术栈时徽章整体缺席并在详情给引导，不出现误导性 0%。手机侧修掉一个真缺陷：375px 下提醒条 pill 把页面撑出 209px 横向溢出、看板被推出首屏，现在 pill 单行横滚、首屏可见卡片；1920 宽屏看板封顶 1400px 居中，列宽不再无限拉伸
 - 遇到的问题与怎么让 Qoder 解决的：① 方案阶段把"响应式复查"当成纯验证，脚本量化后才确认 pill 是真缺陷并当场定修法（宽度上限从 `li` 挪到 pill + 窄屏横滚），说明复查要有数据不能靠眼看；② 匹配度初版考虑"没勾技能显示 0%"，推演后发现会传递错误信息，改为 `null` + 空 Map 的整体缺席；③ `BoardPage` 加 `matches` 后超 200 行 → 按 AGENTS 拆法把空看板搬到 `BoardEmptyState.tsx`、徽章搬到 `MatchBadge.tsx`；④ `useMemo` 放在 `jobs.length === 0` 早退之后触发 hooks 数量报错，移到早退前；⑤ 逐步改 prop 期间 HMR 把新 `BoardColumn` 热插旧 `BoardPage`，控制台堆了一串崩溃日志，末次全新 reload 后为 0 才作为结论；⑥ 脚本注入的测试岗位中途消失，是顶层页面旧内存 state 在下次 persist 时写回覆盖，改为注入后立即 reload；⑦ 单测初版自造数据写错（`masteredOf` 与标签数不匹配）导致阈值断言失真，重写 helper 后按 7/10、6/10、4/10、3/10 边界重测
 ### 2026-12-02 / M5 打磨前三项（feat/m5-polish，2026-12-14 用户验收通过并合并部署）
