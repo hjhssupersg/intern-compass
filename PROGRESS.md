@@ -1,29 +1,35 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M1、M2、M3、M4 均已完成并已上线（合并 6a8005f → 推送 5b76874 → 部署 action 786bbb36，2026-12-02）；**M5 前三项开发完成，等用户在浏览器验收**（分支 `feat/m5-polish`，未合并 main、未推送、未部署）；M3-2（大模型增强）已暂时搁置
-- 整体进度：约 92%；M5 前三项（提醒条、键盘拖拽可访问性、空状态与动效复查）已完成待验收，M5 剩余为响应式复查与"可以做"加分项取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上仍是 M4 版本**，资源指纹 `index-BMwE1uiA.js`；M5 改动只在本地分支）；本地 `npm run dev`（5173），验收 M5 时用 `npx vite --port 5190 --strictPort` 起分支代码，避开 main 的 5173/5180 遗留进程
-- 最后更新：2026-12-02
+- 当前里程碑：M1、M2、M3、M4 均已完成并已上线；**M5 前三项用户验收通过，已 `--no-ff` 合并 main（`652403f`）并推送 origin/main（2d47fb9..652403f，2026-12-14）**；**Qoder Sites 尚未部署，线上仍是 M4 版本**（部署需另行授权）；M3-2（大模型增强）已暂时搁置
+- 整体进度：约 92%；M5 前三项（提醒条、键盘拖拽可访问性、空状态与动效复查）已验收合并，M5 剩余为响应式复查与"可以做"加分项取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上仍是 M4 版本**，资源指纹 `index-BMwE1uiA.js`；M5 已在本地 main，构建产物指纹 `index-BP6Czd1f.js`）；本地 `npm run dev`（5173），验收 M5 时用的 5190 端口 dev server 仍在跑分支代码，可按需关闭
+- 最后更新：2026-12-14
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
 - [x] M2 看板（2026-11-28 完成）
 - [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强实验结论已落 DESIGN §14，2026-12-02 决定暂时搁置）
 - [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
-- [ ] M5 打磨（前三项开发完成，2026-12-02 等用户验收：提醒条 / 键盘拖拽 / 空状态与动效）
+- [ ] M5 打磨（前三项 2026-12-14 用户验收通过并合并 main 652403f、推送 origin；剩余：响应式复查 + "可以做"加分项取舍；**未部署**）
 
 ## 3. 当前任务
-- 任务：M5 打磨（`feat/m5-polish`，提交 64ed8e1 文档 → 181a8e3 提醒条 → 1c024ba 键盘拖拽 → da0c4a6 标签页与动效可访问性 → 22f67dc 键盘两处实测修复 → fd5937b 提醒条文案）——开发自测全部通过，**当前等待用户在浏览器验收效果**
-- 下一步：用户验收通过后按 AGENTS §9 合并 main；是否推送与部署由用户单独授权；之后按剩余时间取舍 M5 其余项与"可以做"加分项。作品帖截图与发帖素材由用户自行准备（2026-12-02 决定，M6 任务已从计划中移除）
+- 任务：M5 前三项已收尾（`feat/m5-polish` 7 个提交 64ed8e1 → 181a8e3 → 1c024ba → da0c4a6 → 22f67dc → fd5937b → 87b5a28，用户验收后 `--no-ff` 合并 main `652403f` 并推送 origin/main）
+- 下一步：是否部署到 Qoder Sites 由用户另行授权；之后按剩余时间取舍 M5 其余项（响应式复查）与"可以做"加分项。作品帖截图与发帖素材由用户自行准备（2026-12-02 决定，M6 任务已从计划中移除）
 - 当前卡点：无
 
 ## 4. 下一步
-1. **用户浏览器验收 M5 前三项** → 通过后 `--no-ff` 合并 `feat/m5-polish` 进 main（AGENTS §9：合并条件是用户确认效果，AI 自测通过不算）；推送与部署需另行授权
+1. **部署 M5 到 Qoder Sites（待用户授权）**：main 已构建（`dist/index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB），`prepare_site` → `publish_site` → 公网复验提醒条、键盘拖拽、375px 无溢出
 2. M5 剩余：响应式复查（四档宽度回归）、"可以做"项按时间取舍——岗位匹配度、面试复盘记录、深色模式（DESIGN §2）
 3. M3-2 已搁置（2026-12-02 用户决定）：实验结论留在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若日后启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
 
 ## 5. 已完成记录
+- 2026-12-14 M5 前三项用户验收通过并合并推送：
+  - 用户在浏览器验收提醒条、键盘拖拽、空状态与动效后指示"将 feat/m5-polish 分支合并进 main 并推送至 origin/main"
+  - 合并：`--no-ff` 合并提交 `652403f`（18 文件 +707/-100，新增 7 个文件：`lib/upcoming.ts` 与测试、`features/board/UpcomingBar.tsx`、`keyboardDnd.ts` 与测试、`DeleteJobDialog.tsx`、`components/tabs.ts`）
+  - main 复跑：120 单测 / lint 0 告警 / `tsc --noEmit` / build 全过，产物指纹与分支一致（`index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB）
+  - 推送：`git push origin main` → `2d47fb9..652403f`，当前 main == origin/main == `652403f`；`feat/m5-polish` 分支保留未删
+  - **未部署**：用户本次只授权合并与推送，Qoder Sites 线上仍是 M4（`index-BMwE1uiA.js`），部署需另行授权
 - 2026-12-02 M5 打磨前三项（`feat/m5-polish`，提交 64ed8e1 / 181a8e3 / 1c024ba / da0c4a6 / 22f67dc / fd5937b，**AI 自测通过，等用户验收，未合并未推送未部署**）：
   - 用户决策（开工前确认）：本轮只做 M5 前三项；提醒条口径"都要"（含已过期、Offer 状态、点击定位并开详情）；键盘方案 **B1**（真键盘拖拽，不是"键盘点按钮改状态"）；M6 截图任务由用户自己完成，三份 md 中只删截图/发帖待办，保留历史 prompt 记录；M3-2 搁置写入 DESIGN §13/§14
   - `181a8e3` 提醒条：新建 `lib/upcoming.ts`（`collectUpcoming` 纯函数，可注入 today 与 windowDays，7 天窗口含已过期、排除 closed 与无截止日，天数升序 + 同日按"公司 岗位"小写比较不依赖 ICU；`countdownText` 统一三种倒计时文案）+ 10 个单测；新建 `features/board/UpcomingBar.tsx`（>8 条折叠、≤3 天玫红/其余靛蓝、点击 pill 定位所在列并开详情，无命中整条不渲染）；`JobDetailModal` 改用 `countdownText` 去掉重复三元表达式
@@ -173,6 +179,7 @@
 - 2026-12-02：脚本里保留拖拽前的卡片 DOM 引用，落位后 React 已重渲染/移动节点，再读 `aria-pressed` 拿到的是游离节点的旧值，会误判"落位没生效"；断言要看 localStorage 与播报文本，或每次重新查询（同类问题 11-30 已记过一次，这次栽在另一个场景）。
 
 ## 9. 重要变更记录
+- 2026-12-14：用户验收 M5 前三项通过后指示合并与推送——`feat/m5-polish` 以 `--no-ff` 合并 main（`652403f`，18 文件 +707/-100），main 复跑 120 单测 / lint / `tsc --noEmit` / build 全过（`index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB），`git push origin main` 完成 `2d47fb9..652403f`，当前 main == origin/main。开发分支保留未删。**本次未部署**：Qoder Sites 线上仍是 M4 版本，部署需用户另行授权。
 - 2026-12-02：M5 打磨前三项开发完成（`feat/m5-polish`：`181a8e3` 提醒条 / `1c024ba` 键盘拖拽 / `da0c4a6` 标签页与动效可访问性 / `22f67dc`+`fd5937b` 实测修复），"本周要处理"提醒条从 DESIGN §2 的"可以做"升为已实现并写进 §8/§9/§13；键盘拖拽按用户选定方案 B1 落地（空格拾取、左右换列、Esc 取消、中文 live region 播报），为此把 `keyboardDnd.ts`、`DeleteJobDialog.tsx`、`components/tabs.ts` 三个文件从 `BoardPage`/`TabBar` 拆出以守 AGENTS §4 的 200 行上限（非大范围重构，仅搬移）；`index.css` 增加全局 `prefers-reduced-motion` 规则。120 单测 / lint / tsc / build 全过，浏览器 5190 端口脚本实测通过。**按红线未合并 main、未推送、未部署**——AGENTS §9 要求合并前由用户在浏览器确认效果，现等用户验收。
 - 2026-12-02：用户临时调整计划——M6 作品帖任务从三份文档移除（只删截图/发帖待办，历史 prompt 过程记录保留），M3-2 大模型解析改为暂时搁置（DESIGN §13/§14 与 PROGRESS §1-§4 同步），M5 本轮只做前三项（提醒条 / 键盘拖拽 / 空状态与动效），提醒条口径确认"已过期 + Offer + 点击定位并开详情"都要，键盘方案选 B1。
 - 2026-12-02：按用户指示推送 origin/main（`1b59c1b..5b76874`，main 与 origin/main 一致）并部署 Qoder Sites：main 构建产物直接复用（`dist/index-BMwE1uiA.js`）→ `prepare_site`（action 786bbb36，webDirectory dist，spa true，复用 Project 01a2127d，`canPublish: true` 无 blocker）→ `publish_site` → `get_publish_status` 确认 `published: true` / `committed: true`。线上升级为含 M4 的最新版，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验技能勾选、差距分析三种空/异常态、C1 示例增删解耦、刷新持久化、375px 无溢出、控制台无报错全部通过；复验后已清空测试用的本机 localStorage 回首开状态。至此"粘贴 JD → 看板 → 技能 → 差距分析"完整闭环上线。
