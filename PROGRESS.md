@@ -28,7 +28,7 @@
 - 2026-12-14 M5 收尾两项用户验收通过 → 合并、推送、部署、公网复验（用户指令"验收通过，走合并推送部署"）：
   - 合并：`feat/m5-responsive-match`（自 main `aae7b80`，5 个提交 `b267c9e` / `81e79a4` / `276dbd9` / `6f1f850` / `2afe0c9`）以 `--no-ff` 合并 main，合并提交 `c7225a6`（15 文件 +557/-100）；开发分支保留未删
   - main 复跑：137 单测 / lint 0 告警 / `tsc --noEmit` 干净 / build 通过，产物指纹与分支一致（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB）
-  - 推送：`git push origin main` 完成 `aae7b80..c7225a6`，当前 main == origin/main == `c7225a6`
+  - 推送：`git push origin main` 完成 `aae7b80..c7225a6`；部署与复验后的两条记录提交 `0e75c9a chore(site)`、`6c759c4 docs` 同日推送，当前 main == origin/main == `6c759c4`（线上产物仍由 `c7225a6` 构建）
   - 部署：`prepare_site`（action `938b5a43-56e4-4913-900c-a66e2586071b`，projectRoot 项目根、webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）首次返回 `descriptorStatus: pending`，`get_publish_status` 显示 `artifactReady/dependenciesReady` 均 true、`canPublish: true`、blockers 空 → 同 action 重试到 `descriptorStatus: written` → `publish_site`（operation `01a272ed-7f3c-781e-855a-ca6858af9571`）→ `published: true` / `succeeded` / `committed: true` / readiness `publication_completed`；站点仍公开、地址不变
   - 公网复验（真实站点）：资源指纹为新版本；首开 6 张示例卡带 6 个匹配度徽章（50/50/0/33/50/33%，`title` "部分匹配 · 已掌握 2/4 项技术要求"）；详情页"岗位匹配度"进度条 `style.width` 与百分比同值、理由"2/4 项技术要求已掌握，还差 Spring Boot、Redis"、chips 图例与 Esc 关闭正常；375px 与 1280px 同源 iframe 页面级横向溢出均为 0（提醒条 133/94px、首卡 top 603/425、1920 档 `max-w-[1400px]` 生效、无 pill 宽于视口）；键盘链路：空格拾起 `aria-pressed=true` + 中文播报 → 方向键换列 → 空格落库（`todo`→`written`，播报"已移动到笔试"）→ Esc 取消"保持原状态"且存储不变 → Enter 开详情；控制台 error/warn 为 0
   - 复验后 `localStorage.clear()` + reload 复位首开状态（6 示例 todo/applied/written/interview/offer/closed，截止日 12-16 / 12-19 / 12-23 / 12-28 / - / 12-13，技能 `Java/MySQL/React`、`seeded=1`），测试期间改动的"字节跳动 → 笔试"已随之清除，临时 iframe 全部移除
