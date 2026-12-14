@@ -123,6 +123,7 @@ src/
 - 卡片内嵌按钮 + 外层可拖 div 共存时，若没给 `useDraggable` 设 `activatorNode`，dnd-kit 内部的 `event.target !== activator` 守卫不生效，焦点在 × 或轮次按钮上按空格会启动拖拽；得在 wrapper 的 `onKeyDown` 自行判 `event.target !== event.currentTarget` 返回。（2026-12-02 踩坑）
 - CSS 的 `@media (prefers-reduced-motion: reduce)` 管不到 dnd-kit `DragOverlay` 的 WAAPI 落位动画，要在组件里读同一 `matchMedia` 偏好后传 `dropAnimation: { duration: 0 }`；隐藏面板里 `MediaQueryList.matches` 只有 getter，直接 `Object.assign` 覆盖会抛 TypeError，验证时 stub 一个普通对象返回并从 React fiber 读 props 取证。（2026-12-02 踩坑）
 - 隐藏环境里验证键盘拖拽，等待条件不能写"over 非空"——拾起瞬间就已非空，采样太早会误判"方向键没反应"；要等"over 的列名真的变了"。另外落位后别再用拖拽前存的 DOM 引用读 `aria-*`，React 已重渲染，读到的是游离节点旧值。（2026-12-02 踩坑）
+- 隐藏面板下顶层 `window.innerWidth` 为 0，页面按 0 宽布局、`droppableRects` 全为 0 尺寸，键盘拖拽的坐标器会因"滤掉 <2px 的 rect"而找不到任何候选列，表现为"空格能拾起但方向键无反应"；验证键盘链路必须把页面装进指定宽度（如 1280px）的同源 iframe，别在顶层隐藏页面下判定成 bug。（2026-12-14 踩坑）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定
