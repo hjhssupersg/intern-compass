@@ -1,9 +1,9 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：M1、M2、M3、M4 均已完成并已上线；**M5 前三项用户验收通过，已 `--no-ff` 合并 main（`652403f`）、推送 origin 并部署 Qoder Sites（action `5da38c41`，2026-12-14）**；M3-2（大模型增强）已暂时搁置
-- 整体进度：约 92%；M5 前三项（提醒条、键盘拖拽可访问性、空状态与动效复查）已上线，M5 剩余为响应式复查与"可以做"加分项取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含 M5 的最新版**，资源指纹 `index-BP6Czd1f.js` / `index-BixYxdtS.css`，由 `652403f` 的代码构建；其后至 `aac3c45` 仅为文档与站点描述文件提交）；本地 `npm run dev`（5173），验收 M5 用的 5190 端口 dev server 已停
+- 当前里程碑：M1、M2、M3、M4 均已完成并已上线；M5 前三项已验收合并 main（`652403f`）、推送 origin 并部署（action `5da38c41`，2026-12-14）；**M5 收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 在 `feat/m5-responsive-match` 完成开发与 AI 自测，等用户浏览器验收，未合并、未推送、未部署**；M3-2（大模型增强）已暂时搁置
+- 整体进度：约 96%；DESIGN §2"必须"全部上线，"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式按时间取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上仍是 M5 前三项版本**，资源指纹 `index-BP6Czd1f.js` / `index-BixYxdtS.css`，由 `652403f` 构建；匹配度与响应式修复只在开发分支）；本地 `npm run dev` 在 5173（PID 17896，本轮自测用的 dev server 仍开着，验收后按需关闭）
 - 最后更新：2026-12-14
 
 ## 2. 里程碑清单
@@ -11,19 +11,30 @@
 - [x] M2 看板（2026-11-28 完成）
 - [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强实验结论已落 DESIGN §14，2026-12-02 决定暂时搁置）
 - [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
-- [ ] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；剩余：响应式复查 + "可以做"加分项取舍）
+- [ ] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；响应式复查 + 加分项"岗位匹配度"已在 `feat/m5-responsive-match` 完成并 AI 自测通过，**等用户验收后合并部署**；剩余加分项：面试复盘记录、深色模式）
 
 ## 3. 当前任务
-- 任务：M5 前三项已收尾并上线（`feat/m5-polish` 7 个提交 → 合并 main `652403f` → 推送 → 部署 action `5da38c41`，公网复验通过）
-- 下一步：按剩余时间取舍 M5 其余项（响应式复查四档宽度回归）与"可以做"加分项（岗位匹配度 / 面试复盘 / 深色模式）。作品帖截图与发帖素材由用户自行准备（2026-12-02 决定，M6 任务已从计划中移除）
-- 当前卡点：无
+- 任务：M5 收尾两项开发完成（`feat/m5-responsive-match`，自 main `aae7b80` 拉出，3 个提交 `b267c9e` / `81e79a4` / `276dbd9`）——① 响应式复查：修掉 375px 提醒条 pill 撑破页面的真缺陷 + 看板超宽屏封顶；② 加分项"岗位匹配度"：`lib/match.ts` 纯函数 + 卡片徽章 + 详情进度条与一句话理由。137 单测 / lint / tsc / build 全过，浏览器脚本实测通过
+- 下一步：等用户在浏览器验收效果 → 按 AGENTS §9 `--no-ff` 合并 main → 复跑校验 → 按用户指示推送 origin 并部署 Qoder Sites → 公网复验。作品帖截图与发帖素材由用户自行准备（2026-12-02 决定）
+- 当前卡点：内置浏览器面板本轮实测仍处于隐藏状态（`window.innerWidth` 为 0、截图报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`），功能与布局验证全部走同源 iframe 脚本；**视觉观感与截图需用户打开浏览器面板后自行确认**
 
 ## 4. 下一步
-1. M5 剩余：响应式复查（1440 / 1280 / 1024 / 375 四档回归，重点看新增提醒条 pill 在 768–1024px 的换行与折叠）、"可以做"项按时间取舍——岗位匹配度、面试复盘记录、深色模式（DESIGN §2）
-2. `feat/m5-polish` 分支已合并但未删除，下次开工从 main 拉新分支即可
-3. M3-2 已搁置（2026-12-02 用户决定）：实验结论留在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若日后启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
+1. 用户验收 `feat/m5-responsive-match`（本地 5173 或 `npm run dev` 自起）：卡片"匹配 N%"徽章、详情页匹配度进度条与理由、技能勾选联动、375px 提醒条与看板观感；通过后合并 main、推送、部署
+2. 剩余"可以做"加分项按时间取舍——面试复盘记录、深色模式（DESIGN §2；岗位匹配度已完成）
+3. `feat/m5-polish` 与 `feat/m5-responsive-match` 两个分支合并后再删；13 个已合并的历史本地分支按用户 2026-12-14 指示保留，项目全部收尾后统一清理
+4. M3-2 已搁置（2026-12-02 用户决定）：实验结论留在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若日后启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
 
 ## 5. 已完成记录
+- 2026-12-14 M5 收尾：响应式复查 + 岗位匹配度（`feat/m5-responsive-match`，自 main `aae7b80`，提交 `b267c9e` 匹配纯函数与单测 / `81e79a4` 卡片与详情展示 / `276dbd9` 提醒条与看板响应式修复，**AI 自测通过，等用户验收，未合并未推送未部署**）：
+  - 用户决策（开工前确认）：本轮只做响应式复查收尾 + 加分项仅"岗位匹配度"；不做 `App.tsx` 的 `key={tab}` 焦点丢失修复；M3-2 继续搁置；授权修改三份文档；流程为"提交到 feat 分支 + AI 自测 → 用户浏览器验收 → 才合并/推送/部署"；13 个已合并分支留到项目收尾统一删除
+  - 匹配度：新建 `lib/match.ts`——`computeJobMatch(job, mastered)`（`ratio = |mastered ∩ techTags| / |去重 techTags|` 四舍五入，忽略大小写与首尾空白，`techTags` 空 → `null` 不产出假 0%，`closed` 岗位照算）+ `computeMatches(jobs, mastered)` 返回 id 索引 + `matchReason(match, masteredCount)` 五档分支文案（未勾选技能 / 无技术要求 / 全掌握 / 全不掌握 / 部分）；阈值常量 `MATCH_STRONG_AT=70`、`MATCH_PARTIAL_AT=40` 与 `MATCH_TONE_LABELS` 集中在 `lib/match.ts`，`JobMatch` / `MatchTone` 落在 `types.ts`（AGENTS §4）；17 个单测覆盖阈值边界（10/7、7/5、10/6、10/4、10/3）、取整（3/2→67、3/1→33、7/5→71）、去重与空白标签、`closed` 计入、`computeMatches` 跳过无标签岗位、四种理由文案、纯函数不改入参
+  - UI：新建 `MatchBadge.tsx`（`text-[10px]` 胶囊 + 三档静态类名表 strong 靛蓝 / partial 琥珀 / weak 中性灰，`shrink-0` + `title` 档位与"已掌握 X/N 项"）；`JobCard` 页脚改为"倒计时 + 徽章"一行（deadline `min-w-0 truncate`），`DraggableJobCard` / `BoardColumn` 透传 `match` / `matches`（`Map<string, JobMatch>` 由 `BoardPage` `useMemo` 一次算完，卡片、`DragOverlay` 浮层、详情共用，`mastered` 为空时用 `EMPTY_MATCHES` 常量整体隐藏）；`JobDetailModal` 新增"岗位匹配度"字段（徽章 + `h-1.5` 进度条按 `ratio` 内联宽度 + `matchReason`）并把技术栈 chips 按 已掌握/还差/无法判定 三色上色，附一行色值说明；`App.tsx` 给 `BoardPage` 传 `mastered={skills.mastered}`
+  - 响应式复查发现并修复 1 个真缺陷：375px 下提醒条 pill 宽 537px（`max-w-full` 写在 `flex-wrap` 的 `li` 上不生效），整页横向溢出 209px 且提醒条高 466px 把首张卡片推到 y=921（视口 667）——手机首屏看不到看板。改为 pill 自身 `max-w-[300px]` + 文本截断、窄屏 `overflow-x-auto` 单行横滚（与看板状态 chips 同一交互语言）、`md` 以上恢复换行，折叠提示"另有 N 个"移出滚动区；另给看板容器加 `mx-auto max-w-[1400px]` 封顶
+  - 顺带把空看板（含"投递状态一览"）拆到 `BoardEmptyState.tsx` 以守 `BoardPage` 200 行上限（搬移不改行为，最终 180 行；`JobDetailModal` 161 行）
+  - 验证：137 单测（+17）/ lint 0 告警 / `tsc --noEmit` 干净 / build 通过（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB）；单文件行数全部 ≤200（最大 `BoardPage` 180）
+  - 浏览器实测（内置面板仍隐藏，`innerWidth` 为 0，全部走同源 iframe 指定宽度）：六档 375/768/1024/1280/1440/1920 页面级横向溢出均为 0；提醒条高度 375=133–155px、768=238px、1024=190px、1280=142–164px，375 首张卡片 top 588（视口 667 内可见）、pill 无一条宽于视口、窄屏滚动区可横滚而宽屏不滚；注入到 10 条待处理时正确折叠为 8 pill + "另有 2 个较晚截止的未显示"且提示位于滚动区之外；看板 1920 封顶 1400px 居中、列宽 223px 与 1440 档一致（1280 档 193px）；匹配度链路实测：注入 6 个带标签岗位并勾选 Redis 后 12 张卡徽章全部出现且随勾选实时从 18% 变 27%、刷新持久化；未勾任何技能时徽章数为 0、详情显示"先去「我的技能」勾选…"；无技术栈岗位不出徽章、详情显示"这个岗位没解析出技术要求…"；`title` 为"匹配度高 · 已掌握 7/7 项技术要求"；详情页进度条 `style.width` 与百分比文本同值、chips 靛蓝 2 / 琥珀 3；回归 M5 前三项：键盘拖拽空格拾起（`aria-pressed`）→ 方向键换列 → 落库与中文播报、Esc 取消不留 `aria-pressed`（注意断言前重新查询 DOM，旧引用会读到游离节点）、标签页方向键切换、JD 录入弹窗、技能页与差距页 375px 无溢出
+  - 收尾：浏览器 localStorage 已复位首开状态（6 示例，截止日 12-16 / 12-19 / 12-23 / 12-28 / - / 12-13 + 技能 `Java/MySQL/React`、`seeded=1`），临时 iframe 全部移除，全新 reload 后控制台 error/warn 为 0（编辑期间 HMR 中间态产生的 `<BoardColumn>` 报错属旧模块，已随最后一次 reload 消失）
+  - 文档同步：DESIGN §2（匹配度从"可以做"升入"已实现"）/§6（`lib/match.ts` 与 board 职责）/§7（`JobMatch` 为只读派生结构、不进存储）/§8（匹配度契约、阈值、`null` 语义、共用一份计算结果）/§9（匹配度展示流程 5 步 + 提醒条窄屏口径）/§13（M5 行）/§15（看板封顶、pill 宽度教训、匹配度三档配色）/§16（术语）；AGENTS §3（目录现状、拆法示例）/§7（必测模块补 `match.ts`、`upcoming.ts`）/§8（4 条新踩坑）；PROGRESS §1–§5/§8/§9/§11。另修正两处口径：DESIGN §8"全量约 100 个标签"→ 实测 98（`dictionary.ts` + `aiTerms.ts` 条目数，与 §9 早已写的 98 对齐）
 - 2026-12-14 M5 部署 Qoder Sites 并公网复验（用户授权"部署到 Qoder Sites，顺便关掉 5190 的 dev server"）：
   - 前置：5190 端口在上一轮 TaskStop 后已无监听（`netstat` 无匹配、curl 连不上），无需再杀进程；在 main HEAD `d15e262` 上重新 `npm run build`，产物 `index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB
   - 部署：`prepare_site`（action `5da38c41-316a-454d-97ff-a453beadd251`，projectRoot 项目根、webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）首次返回 `descriptorStatus: pending`，`get_publish_status` 显示 `artifactReady/dependenciesReady` 均 true、`canPublish: true`、blockers 空 → `publish_site`（operation `01a2727b-46a9-7ace-8b90-4d6beb74ced3`）→ `published: true` / `succeeded` / `committed: true` / readiness `publication_completed`；站点仍公开，地址不变
@@ -186,7 +197,14 @@
 
 - 隐藏面板下顶层 `window.innerWidth` 是 0，页面按 0 宽布局，`droppableRects` 全是 0 尺寸；键盘拖拽坐标器按 M5 的规则滤掉 `width/height < 2` 的 rect，结果没有任何候选列，表现为"空格能拾起、方向键毫无反应"——这不是产品缺陷，必须把页面放进指定宽度（如 1280px）的同源 iframe 再验键盘链路。（2026-12-14 踩坑，公网复验时踩到）
 
+- 2026-12-14：`max-w-full` 写在 `flex-wrap` 列表的 `li` 上不生效——`li` 宽度由内容决定，父级约束顶不开它，375px 下提醒条 pill 长到 537px，造成整页横向溢出 209px、看板被推出首屏（首卡 top 921 / 视口 667）。宽度上限要落在真正承载背景与边框的元素上（pill 自身 `max-w-[300px]` + 内部 `truncate`）；窄屏列表改 `overflow-x-auto` 单行横滚后，折叠提示"另有 N 个"必须留在滚动区之外，否则要横滚才看得见。（已入 AGENTS §8）
+- 2026-12-14：派生指标"算不出"要整体缺席而不是显示 0%——未勾技能时给每张卡挂"匹配 0%"，用户读到的是"我全都不匹配"而非"我还没设置技能"，属语义缺陷；`techTags` 为空的岗位同理返回 `null`。实现上无技能时 `BoardPage` 直接返回一个模块级 `EMPTY_MATCHES` 常量（避免每次新建 Map 打破 `useMemo`），详情页用 `matchReason` 给引导文案。
+- 2026-12-14：`useMemo` 等钩子必须写在 `if (jobs.length === 0) return <BoardEmptyState />` 早退之前，否则空看板与有数据两条路径钩子数不一致，React 报 "rendered fewer hooks than expected"。
+- 2026-12-14：逐步给子组件加必填 prop（`BoardColumn` 先要 `matches`、`BoardPage` 后传值）时，HMR 把新版子组件热插到旧版父组件上，控制台留下成串 `<BoardColumn> component` 崩溃信息，属编辑期中间态噪声；判据是全部编辑结束后**全新 reload** 再读控制台（本轮末次 reload 后 error/warn 为 0）。同轮再次踩到"顶层页面的旧内存状态在下次 persist 时写回，抹掉脚本刚注入的测试岗位"——注入后必须 reload 顶层页面。（已入 AGENTS §8）
+
 ## 9. 重要变更记录
+- 2026-12-14：M5 收尾开发完成（`feat/m5-responsive-match`，3 个提交 `b267c9e` / `81e79a4` / `276dbd9`）——响应式复查（375/768/1024/1280/1440/1920 六档实测，修掉提醒条 pill 撑破 375px 页面的真缺陷、看板加 `max-w-[1400px]` 居中封顶）与"可以做"加分项第 1 项岗位匹配度（`lib/match.ts` 重合率 + 卡片徽章 + 详情进度条与一句话理由，阈值 70/40 三档）。为此把空看板拆到 `BoardEmptyState.tsx`、徽章拆到 `MatchBadge.tsx` 以守 200 行上限（`BoardPage` 180 行，仅搬移）。137 单测（+17）/ lint / tsc / build 全过，浏览器脚本实测通过。**按 AGENTS §9 红线未合并 main、未推送、未部署**，等用户在浏览器验收。
+- 2026-12-14：用户确认本轮范围与流程——只做响应式复查 + 岗位匹配度，不改 `App.tsx` 的 `key={tab}` 焦点丢失，M3-2 继续搁置，授权修改三份文档；改完只提交 feat 分支并自测，验收后才合并/推送/部署；13 个已合并的历史本地分支保留，等项目全部收尾再统一删除。
 - 2026-12-14：按用户指示把 M5 部署到 Qoder Sites（`prepare_site` action `5da38c41` → `publish_site` operation `01a2727b-46a9-7ace-8b90-4d6beb74ced3` → `published: true` / `committed: true`）。线上从 M4 升级为 M5 最新版（`index-BP6Czd1f.js`），地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验提醒条排除口径、键盘拖拽全链路（1280px iframe）、标签栏方向键、375px 无溢出、控制台无消息全部通过；复验后已清空本机测试数据回首开状态。至此 M1→M5 前三项全部上线。
 - 2026-12-14：用户验收 M5 前三项通过后指示合并与推送——`feat/m5-polish` 以 `--no-ff` 合并 main（`652403f`，18 文件 +707/-100），main 复跑 120 单测 / lint / `tsc --noEmit` / build 全过（`index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB），`git push origin main` 完成 `2d47fb9..652403f`，当前 main == origin/main。开发分支保留未删。合并推送当次未部署，随后在同一天按用户指示部署上线（见上一条）。
 - 2026-12-02：M5 打磨前三项开发完成（`feat/m5-polish`：`181a8e3` 提醒条 / `1c024ba` 键盘拖拽 / `da0c4a6` 标签页与动效可访问性 / `22f67dc`+`fd5937b` 实测修复），"本周要处理"提醒条从 DESIGN §2 的"可以做"升为已实现并写进 §8/§9/§13；键盘拖拽按用户选定方案 B1 落地（空格拾取、左右换列、Esc 取消、中文 live region 播报），为此把 `keyboardDnd.ts`、`DeleteJobDialog.tsx`、`components/tabs.ts` 三个文件从 `BoardPage`/`TabBar` 拆出以守 AGENTS §4 的 200 行上限（非大范围重构，仅搬移）；`index.css` 增加全局 `prefers-reduced-motion` 规则。120 单测 / lint / tsc / build 全过，浏览器 5190 端口脚本实测通过。**按红线未合并 main、未推送、未部署**——AGENTS §9 要求合并前由用户在浏览器确认效果，现等用户验收。
@@ -236,7 +254,11 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
-### 2026-12-02 / M5 打磨前三项（feat/m5-polish，AI 自测通过待用户验收）
+### 2026-12-14 / M5 收尾：响应式复查 + 岗位匹配度（feat/m5-responsive-match，AI 自测通过待用户验收）
+- 给 Qoder 的关键 prompt："本轮任务做'响应式复查'收尾，加分项只做岗位匹配度；内置浏览器面板可以打开；不做（App.tsx 焦点修复）；M3-2 本轮不做；授权修改文档；确认（验收后才合并部署）；13 个已合并分支先不管，等项目完成全部合并 main 后再删"；"接下来给我要完成的任务的方案，不要写代码，方案需包含：完成什么 / 文件清单 / 思路与备选 / 验证与提交；我确认之后你再动手"；"可以，开始执行方案"
+- 效果：看板卡片右下角出现"匹配 N%"三档徽章（靛蓝/琥珀/中性灰），点进详情看到匹配度进度条 + 一句话理由（"5/7 项技术要求已掌握，还差 Redis、Docker"），技术栈 chips 同步按已掌握/还差上色；没勾技能或岗位没解析出技术栈时徽章整体缺席并在详情给引导，不出现误导性 0%。手机侧修掉一个真缺陷：375px 下提醒条 pill 把页面撑出 209px 横向溢出、看板被推出首屏，现在 pill 单行横滚、首屏可见卡片；1920 宽屏看板封顶 1400px 居中，列宽不再无限拉伸
+- 遇到的问题与怎么让 Qoder 解决的：① 方案阶段把"响应式复查"当成纯验证，脚本量化后才确认 pill 是真缺陷并当场定修法（宽度上限从 `li` 挪到 pill + 窄屏横滚），说明复查要有数据不能靠眼看；② 匹配度初版考虑"没勾技能显示 0%"，推演后发现会传递错误信息，改为 `null` + 空 Map 的整体缺席；③ `BoardPage` 加 `matches` 后超 200 行 → 按 AGENTS 拆法把空看板搬到 `BoardEmptyState.tsx`、徽章搬到 `MatchBadge.tsx`；④ `useMemo` 放在 `jobs.length === 0` 早退之后触发 hooks 数量报错，移到早退前；⑤ 逐步改 prop 期间 HMR 把新 `BoardColumn` 热插旧 `BoardPage`，控制台堆了一串崩溃日志，末次全新 reload 后为 0 才作为结论；⑥ 脚本注入的测试岗位中途消失，是顶层页面旧内存 state 在下次 persist 时写回覆盖，改为注入后立即 reload；⑦ 单测初版自造数据写错（`masteredOf` 与标签数不匹配）导致阈值断言失真，重写 helper 后按 7/10、6/10、4/10、3/10 边界重测
+### 2026-12-02 / M5 打磨前三项（feat/m5-polish，2026-12-14 用户验收通过并合并部署）
 - 给 Qoder 的关键 prompt："先做M5打磨（临时决定M6截图任务我自己来做，从三个md里面删除M6相关内容）；M5先做前三项；M3-2大模型解析先暂时搁置"；"只删截图/发帖待办；提醒条口径都要；键盘方案B1；按照你推荐的方案来；5、6都要"
 - 效果：看板顶部"本周要处理"提醒条（7 天窗口含已过期与 Offer，玫红/靛蓝两档，点 pill 定位所在列并开详情，超 8 条折叠）；卡片支持真键盘拖拽（Tab 聚焦 → 空格拾取 → 左右方向键换列 → 空格落库 / Esc 取消，全程中文 live region 播报）；三个顶部标签成为标准 tablist（方向键循环切换 + tabpanel 双向关联）；系统"减少动效"偏好同时作用于 CSS 过渡与拖拽落位动画；技能页空状态与其他区块观感统一
 - 遇到的问题与怎么让 Qoder 解决的：① 第一版把提醒条的"定位并开详情"做到 App 层，需要额外的 focusRequest 状态与 effect 消费，还和 `key={board-岗位数}` 的重挂载打架出现旧值重放——回退后改成在已持有 `detailJobId`/`mobileStatus` 的 `BoardPage` 内部渲染，零跨层状态；② 键盘拖拽首轮 ArrowRight 无效，读 dnd-kit 源码定位两因：键盘路径 `pointerCoordinates` 不可用（`pointerWithin` 判不出目标）与 `<1280px` 看板是横向滚动容器走了"滚动不更新坐标"的早退分支 → 键盘单独用 `closestCenter` + `scrollBehavior: 'auto'`；③ Enter 默认被 KeyboardSensor 当拾取键，会抢掉"回车开详情" → 自定义 keyboardCodes 排除 Enter；④ 焦点在 × 上按空格会启动拖拽 → `onKeyDown` 判 `event.target !== event.currentTarget`；⑤ 隐藏面板里 `matchMedia().matches` 只有 getter 无法直接改 → stub 返回普通对象并从 React fiber 读 `dropAnimation` 取证；⑥ 键盘逻辑、删除弹窗、tab id 三处为守 200 行上限拆出独立文件（`keyboardDnd.ts` / `DeleteJobDialog.tsx` / `tabs.ts`），顺带消掉一个 react-refresh 告警；⑦ 折叠项文案初写"更早的待处理"，实测发现列表按紧迫度升序、折掉的是较晚截止的 → 改"另有 N 个较晚截止的未显示"
