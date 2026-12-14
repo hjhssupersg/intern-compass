@@ -3,7 +3,7 @@
 ## 1. 当前状态
 - 当前里程碑：M1、M2、M3、M4 均已完成并已上线；**M5 前三项用户验收通过，已 `--no-ff` 合并 main（`652403f`）、推送 origin 并部署 Qoder Sites（action `5da38c41`，2026-12-14）**；M3-2（大模型增强）已暂时搁置
 - 整体进度：约 92%；M5 前三项（提醒条、键盘拖拽可访问性、空状态与动效复查）已上线，M5 剩余为响应式复查与"可以做"加分项取舍；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含 M5 的最新版**，资源指纹 `index-BP6Czd1f.js` / `index-BixYxdtS.css`，与本地 main `d15e262` 构建一致）；本地 `npm run dev`（5173），验收 M5 用的 5190 端口 dev server 已停
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含 M5 的最新版**，资源指纹 `index-BP6Czd1f.js` / `index-BixYxdtS.css`，由 `652403f` 的代码构建；其后至 `aac3c45` 仅为文档与站点描述文件提交）；本地 `npm run dev`（5173），验收 M5 用的 5190 端口 dev server 已停
 - 最后更新：2026-12-14
 
 ## 2. 里程碑清单
@@ -35,7 +35,7 @@
   - 合并：`--no-ff` 合并提交 `652403f`（18 文件 +707/-100，新增 7 个文件：`lib/upcoming.ts` 与测试、`features/board/UpcomingBar.tsx`、`keyboardDnd.ts` 与测试、`DeleteJobDialog.tsx`、`components/tabs.ts`）
   - main 复跑：120 单测 / lint 0 告警 / `tsc --noEmit` / build 全过，产物指纹与分支一致（`index-BP6Czd1f.js` 240.80 kB / `index-BixYxdtS.css` 26.48 kB）
   - 推送：`git push origin main` → `2d47fb9..652403f`，当前 main == origin/main == `652403f`；`feat/m5-polish` 分支保留未删
-  - **未部署**：用户本次只授权合并与推送，Qoder Sites 线上仍是 M4（`index-BMwE1uiA.js`），部署需另行授权
+  - **当次未部署**：该轮只授权合并与推送，Qoder Sites 线上当时仍是 M4（`index-BMwE1uiA.js`）；同日稍后按用户指示部署上线，见上一条部署记录
 - 2026-12-02 M5 打磨前三项（`feat/m5-polish`，提交 64ed8e1 / 181a8e3 / 1c024ba / da0c4a6 / 22f67dc / fd5937b，**AI 自测通过，等用户验收，未合并未推送未部署**）：
   - 用户决策（开工前确认）：本轮只做 M5 前三项；提醒条口径"都要"（含已过期、Offer 状态、点击定位并开详情）；键盘方案 **B1**（真键盘拖拽，不是"键盘点按钮改状态"）；M6 截图任务由用户自己完成，三份 md 中只删截图/发帖待办，保留历史 prompt 记录；M3-2 搁置写入 DESIGN §13/§14
   - `181a8e3` 提醒条：新建 `lib/upcoming.ts`（`collectUpcoming` 纯函数，可注入 today 与 windowDays，7 天窗口含已过期、排除 closed 与无截止日，天数升序 + 同日按"公司 岗位"小写比较不依赖 ICU；`countdownText` 统一三种倒计时文案）+ 10 个单测；新建 `features/board/UpcomingBar.tsx`（>8 条折叠、≤3 天玫红/其余靛蓝、点击 pill 定位所在列并开详情，无命中整条不渲染）；`JobDetailModal` 改用 `countdownText` 去掉重复三元表达式
