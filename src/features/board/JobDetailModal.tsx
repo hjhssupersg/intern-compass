@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Modal } from '../../components/Modal'
 import { daysUntil } from '../../lib/date'
+import { countdownText } from '../../lib/upcoming'
 import type { Job } from '../../types'
 import { INTERVIEW_STAGE_LABELS, STATUS_LABELS } from '../../types'
 
@@ -23,7 +24,7 @@ export function JobDetailModal({ job, onClose }: { job: Job; onClose: () => void
     } else {
       const days = daysUntil(job.deadline)
       urgent = days <= 3
-      deadlineText = days < 0 ? `已过期 ${-days} 天` : days === 0 ? '今天截止' : `${days} 天后截止`
+      deadlineText = countdownText(days)
     }
   }
 

@@ -34,6 +34,7 @@ src/
     parser/        JDParser 接口实现（keywordParser）、技术标签词典
     storage.ts     localStorage 封装（唯一允许读写 localStorage 的文件）
     gap.ts         差距分析的纯函数
+    upcoming.ts    "本周要处理"提醒条的筛选/排序与倒计时文案
     job.ts         由解析结果生成 Job、id、重复岗位判定
     board.ts       看板状态变更的纯函数
     date.ts        日期工具（本地日期，不用 UTC）
@@ -41,7 +42,8 @@ src/
   types.ts         全局类型定义（唯一的数据结构定义处）
   App.tsx          顶部标签切换与页面骨架
 ```
-- 目录现状（2026-12-02 核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar）、`features/board/`（BoardColumn、BoardPage、DraggableJobCard、JobCard、JobDetailModal、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup）、`lib/`（board、date、gap、job、seed、storage）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
+- 目录现状（2026-12-02 M5 后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar、tabs）、`features/board/`（BoardColumn、BoardPage、DraggableJobCard、JobCard、JobDetailModal、DeleteJobDialog、UpcomingBar、keyboardDnd、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup）、`lib/`（board、date、gap、job、seed、storage、upcoming）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
+- 单文件超 200 行时的拆法（M5 实践）：把纯逻辑与子弹窗平移到同目录新文件（`keyboardDnd.ts` 收键盘拖拽的键位/播报/坐标器，`DeleteJobDialog.tsx` 收删除确认弹窗，`tabs.ts` 收 tab id 生成函数），只做搬移不改行为，避免为凑行数做大范围重构。
 - 新文件放置规则：业务界面放 `features/<模块>/`，纯逻辑放 `lib/`，通用控件放 `components/`。
 - 不确定放哪时先问，不要自行新建顶层目录。
 
@@ -78,7 +80,7 @@ src/
 5. **先解释再修复**：遇到报错先说明原因，再修；不要盲目反复试错。
 6. **讲清楚决策**：每完成一个模块，简述关键设计决策和备选方案。
 7. **如实汇报**：没跑过的测试不说"已通过"；没在浏览器里点过的功能不说"已验证"；做不到的事直说。
-8. **留存过程素材**：每个里程碑结束后，在 PROGRESS.md 第 11 节记录关键 prompt、效果和踩坑，用于作品帖。
+8. **留存过程记录**：每个里程碑结束后，在 PROGRESS.md 第 11 节记录关键 prompt、效果和踩坑；作品帖的截图与发帖素材由用户自行准备（2026-12-02 决定）。
 
 ## 7. 测试要求
 - 技术栈：Vitest。界面不强制写自动化测试，但必须在浏览器里手动点过主流程。
@@ -116,6 +118,11 @@ src/
 - 词典这类"只会变长"的数据文件很容易撞上 200 行上限：按类别拆出独立数据文件（如 `lib/parser/aiTerms.ts`）再在词典里组合，比压缩排版更可维护。（2026-12-01）
 - "点击卡片开详情 + 长按拖拽"共存时的三个坑：① 卡片内的 × 与轮次按钮必须 `onMouseDown/onTouchStart/onClick` 都阻冒泡，否则长按会变拖拽、点按钮连带开详情；② 拖拽刚结束时浏览器仍可能派发 click，需在拖拽 wrapper 用 ref 记录 `isDragging` 曾为 true、click 时消费该标志抑制；③ 隐藏面板下 MouseSensor 的 200ms delay 定时器同样被 Chrome 节流，脚本验证拖拽激活要在 mousedown 后按真实时间等 ≥1.5s，等待不足会误判"拖拽未激活、click 未被抑制"。（2026-12-01 踩坑）
 - 脚本验证时用 `localStorage.setItem` 直接改数据，页面里的 React 状态仍是挂载时读的旧值，之后的任何交互都会把旧状态写回存储、覆盖掉注入值；必须注入后 `navigate_page` reload 一次，让 `ensureSeed` / `loadJobs` 重新读，再断言 UI。同理，断言"撤销示例不影响技能"这类跨页副作用要看完整个交互链再读存储。（2026-12-02 踩坑）
+- dnd-kit 的键盘拖拽不能复用 `pointerWithin`：键盘触发时 `pointerCoordinates` 是"相对起点位移"（激活坐标取 `getEventCoordinates(KeyboardEvent)` = `{x:0,y:0}`），碰撞结果恒空、方向键换不了列，必须为键盘单独切 `closestCenter`（按 `activatorEvent.type === 'keydown'` 分流，鼠标/触摸保留原行为）；`KeyboardSensor` 默认把 Enter 也当拾取/放下键，会抢掉"回车开详情"，要自定义 `keyboardCodes` 排除（Tab 仍留在 end，否则拖动中移走焦点会卡在拖拽态）；`context.droppableContainers` 是 Map 不是数组，dnd-kit 的 `ClientRect` 没有 `x/y`。（2026-12-02 踩坑）
+- 放置目标处在横向滚动容器里时（看板 `<1280px` 的 `overflow-x-auto`），`KeyboardSensor` 会走"滚动容器、不更新坐标"的早退分支，方向键看似无效；`scrollBehavior: 'auto'` 改为瞬时滚动后稳定。响应式隐藏的列/chips（`hidden md:block` / `md:hidden`）在 `droppableRects` 里量到 0 尺寸，参与最近中心计算会把目标拽到屏幕左上角，坐标器要先滤掉 `width/height < 2`。（2026-12-02 踩坑）
+- 卡片内嵌按钮 + 外层可拖 div 共存时，若没给 `useDraggable` 设 `activatorNode`，dnd-kit 内部的 `event.target !== activator` 守卫不生效，焦点在 × 或轮次按钮上按空格会启动拖拽；得在 wrapper 的 `onKeyDown` 自行判 `event.target !== event.currentTarget` 返回。（2026-12-02 踩坑）
+- CSS 的 `@media (prefers-reduced-motion: reduce)` 管不到 dnd-kit `DragOverlay` 的 WAAPI 落位动画，要在组件里读同一 `matchMedia` 偏好后传 `dropAnimation: { duration: 0 }`；隐藏面板里 `MediaQueryList.matches` 只有 getter，直接 `Object.assign` 覆盖会抛 TypeError，验证时 stub 一个普通对象返回并从 React fiber 读 props 取证。（2026-12-02 踩坑）
+- 隐藏环境里验证键盘拖拽，等待条件不能写"over 非空"——拾起瞬间就已非空，采样太早会误判"方向键没反应"；要等"over 的列名真的变了"。另外落位后别再用拖拽前存的 DOM 引用读 `aria-*`，React 已重渲染，读到的是游离节点旧值。（2026-12-02 踩坑）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定

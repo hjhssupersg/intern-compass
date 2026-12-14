@@ -39,7 +39,7 @@ export function SkillsPage({ jobs, skills, onToggle, onOpenGap }: SkillsPageProp
             ))}
           </div>
         ) : (
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">
             还没有勾选任何技术。在下方点一下你已经在用的技术，差距分析就会把它们从待补清单里去掉。
           </p>
         )}

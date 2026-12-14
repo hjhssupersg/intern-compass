@@ -16,9 +16,12 @@ export function JobTagSection({ stats, mastered, onToggle }: JobTagSectionProps)
 
   if (stats.length === 0) {
     return (
-      <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
-        你的岗位里还没有出现技术标签。点右上角「＋ 粘贴 JD」录入岗位后，这里会自动列出要勾选的技术。
-      </p>
+      <section className="rounded-2xl bg-white/70 p-5 shadow-card ring-1 ring-indigo-100/80">
+        <h2 className="text-sm font-semibold text-slate-900">你的岗位里出现的技术</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          还没有技术标签。点右上角「＋ 粘贴 JD」录入岗位后，这里会自动列出要勾选的技术。
+        </p>
+      </section>
     )
   }
 

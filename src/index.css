@@ -33,3 +33,15 @@
     @apply bg-indigo-400;
   }
 }
+
+/* 系统要求减少动效时，入场动画与过渡直接到位（拖拽浮层的落位动画在 BoardPage 里单独处理） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,23 +1,25 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   MouseSensor,
   TouchSensor,
-  pointerWithin,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { EmptyState } from '../../components/EmptyState'
-import { Modal } from '../../components/Modal'
 import type { InterviewStage, Job, Status } from '../../types'
 import { STATUS_LABELS, STATUS_ORDER } from '../../types'
 import { BoardColumn } from './BoardColumn'
+import { DeleteJobDialog } from './DeleteJobDialog'
 import { JobCard } from './JobCard'
 import { JobDetailModal } from './JobDetailModal'
+import { BOARD_ACCESSIBILITY, BOARD_KEYBOARD_CODES, boardKeyboardCoordinates, useBoardCollisionDetection } from './keyboardDnd'
 import { StatusChip } from './StatusChip'
+import { UpcomingBar } from './UpcomingBar'
 
 function BoardIcon() {
   return (
@@ -47,17 +49,35 @@ export function BoardPage({
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null)
   const [detailJobId, setDetailJobId] = useState<string | null>(null)
   const detailJob = jobs.find((job) => job.id === detailJobId) ?? null
+  // 窄屏看板是横向滚动容器，提醒条定位时需要把目标列滚进视口
+  const columnRefs = useRef<Partial<Record<Status, HTMLDivElement | null>>>({})
+
+  function handleFocusJob(job: Job) {
+    setDetailJobId(job.id)
+    setMobileStatus(job.status)
+    columnRefs.current[job.status]?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }
   const sensors = useSensors(
     // 鼠标与触摸统一长按 200ms 触发（2026-11-28 用户确认）；tolerance 允许按住时轻微手抖
     useSensor(MouseSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    // 键盘：焦点落在卡片上按空格拾取，左右方向键换列（M5 可访问性）
+    // scrollBehavior 用 auto：窄屏看板是横向滚动容器，方向键靠瞬时滚动把目标列移到卡片下方
+    useSensor(KeyboardSensor, {
+      keyboardCodes: BOARD_KEYBOARD_CODES,
+      coordinateGetter: boardKeyboardCoordinates,
+      scrollBehavior: 'auto',
+    }),
   )
+  const { collisionDetection, markKeyboardDrag, resetKeyboardDrag } = useBoardCollisionDetection()
 
   function handleDragStart(event: DragStartEvent) {
+    markKeyboardDrag(event.activatorEvent)
     setActiveJob(jobs.find((job) => job.id === event.active.id) ?? null)
   }
 
   function handleDragEnd(event: DragEndEvent) {
+    resetKeyboardDrag()
     setActiveJob(null)
     const target = event.over?.data.current?.status as Status | undefined
     const job = jobs.find((item) => item.id === event.active.id)
@@ -103,16 +123,27 @@ export function BoardPage({
     )
   }
 
+  // CSS 的 prefers-reduced-motion 管不到 WAAPI，落位动画单独关掉
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
   return (
     <DndContext
+      accessibility={BOARD_ACCESSIBILITY}
+      collisionDetection={collisionDetection}
       sensors={sensors}
-      collisionDetection={pointerWithin}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onDragCancel={() => setActiveJob(null)}
+      onDragCancel={() => {
+        resetKeyboardDrag()
+        setActiveJob(null)
+      }}
     >
       <section>
-        <p className="mb-2 text-sm text-slate-500">共 {jobs.length} 个岗位 · 长按卡片拖到目标列改状态</p>
+        <UpcomingBar jobs={jobs} onFocusJob={handleFocusJob} />
+        <p className="mb-2 text-sm text-slate-500">
+          共 {jobs.length} 个岗位 · 长按卡片拖到目标列改状态
+          <span className="hidden md:inline"> · 键盘可按 Tab 聚焦卡片、空格拾取、左右方向键换列</span>
+        </p>
         <p className="mb-3 text-xs text-slate-400 md:hidden">长按卡片拖到下方状态标签即可改状态</p>
         <div className="mb-4 flex gap-2.5 overflow-x-auto md:hidden">
           {STATUS_ORDER.map((status) => (
@@ -129,6 +160,9 @@ export function BoardPage({
           {STATUS_ORDER.map((status) => (
             <div
               key={status}
+              ref={(node) => {
+                columnRefs.current[status] = node
+              }}
               className={`${mobileStatus === status ? '' : 'hidden'} md:block md:w-60 md:shrink-0 xl:w-auto`}
             >
               <BoardColumn
@@ -144,7 +178,7 @@ export function BoardPage({
           ))}
         </div>
       </section>
-      <DragOverlay>
+      <DragOverlay dropAnimation={reduceMotion ? { duration: 0 } : undefined}>
         {activeJob && (
           <div className="rotate-2 drop-shadow-xl">
             <JobCard job={activeJob} onStageChange={() => undefined} onRequestDelete={() => undefined} />
@@ -152,30 +186,14 @@ export function BoardPage({
         )}
       </DragOverlay>
       {deleteTarget && (
-        <Modal title="删除岗位" onClose={() => setDeleteTarget(null)}>
-          <p className="text-sm text-slate-600">
-            确认删除「{deleteTarget.company} · {deleteTarget.title}」吗？删除后无法恢复。
-          </p>
-          <div className="mt-6 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(null)}
-              className="min-h-[40px] rounded-full px-4 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50"
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onDelete(deleteTarget.id)
-                setDeleteTarget(null)
-              }}
-              className="min-h-[40px] rounded-full bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-500 active:bg-red-700"
-            >
-              删除
-            </button>
-          </div>
-        </Modal>
+        <DeleteJobDialog
+          job={deleteTarget}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            onDelete(deleteTarget.id)
+            setDeleteTarget(null)
+          }}
+        />
       )}
       {detailJob && <JobDetailModal job={detailJob} onClose={() => setDetailJobId(null)} />}
     </DndContext>
