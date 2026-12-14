@@ -51,6 +51,21 @@ export interface GapItem {
   priority: GapPriority
 }
 
+export type MatchTone = 'strong' | 'partial' | 'weak'
+
+/** 单个岗位的技术要求与已掌握技能的重合情况（techTags 为空的岗位不产出此结构） */
+export interface JobMatch {
+  /** 去重后的技术要求数，恒 > 0 */
+  total: number
+  /** 已掌握的技术，按 JD 中的出现顺序 */
+  matched: string[]
+  /** 还差的技术，按 JD 中的出现顺序 */
+  missing: string[]
+  /** 0–100 的整数百分比 */
+  ratio: number
+  tone: MatchTone
+}
+
 /** JD 解析结果，未经用户确认不得直接入库 */
 export interface ParsedJD {
   company?: string
