@@ -11,8 +11,9 @@ const SYSTEM_PROMPT = [
   'deadline(字符串,投递截止日期,格式 YYYY-MM-DD,按今天日期推断年份,找不到则省略),',
   'techTags(字符串数组,岗位技术要求里的技术/工具/框架,统一规范名如 Spring Boot、Redis、RAG,没有则空数组),',
   'requirements(字符串,2 到 3 条核心要求,用中文分号连接).',
+  'company 与 title 必须逐字复制 JD 里出现过的原词，禁止改写、缩写、补全或根据品牌推测公司全称；没有把握就省略该字段。',
   '不要编造 JD 中没有的信息。今天的日期以 user 消息开头 [today=YYYY-MM-DD] 为准。',
-].join('')
+].join('\n')
 
 export interface UpstreamResult {
   parsed: ParsedJD
@@ -25,6 +26,10 @@ function todayLocal(): string {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${m}-${day}`
+}
+
+function compact(s: string): string {
+  return s.replace(/\s+/g, '')
 }
 
 export async function parseJd(text: string, apiKey: string, timeoutMs: number): Promise<UpstreamResult> {
@@ -78,12 +83,12 @@ export async function parseJd(text: string, apiKey: string, timeoutMs: number): 
   } catch {
     throw new UpstreamError('model_output_not_json')
   }
-  const parsed = normalizeParsed(raw)
+  const parsed = normalizeParsed(raw, compact(text))
   if (!parsed) throw new UpstreamError('model_output_bad_shape')
   return { parsed }
 }
 
-function normalizeParsed(raw: unknown): ParsedJD | null {
+function normalizeParsed(raw: unknown, sourceText: string): ParsedJD | null {
   if (typeof raw !== 'object' || raw === null) return null
   const o = raw as Record<string, unknown>
   const out: ParsedJD = { techTags: [], requirements: '' }
@@ -92,7 +97,7 @@ function normalizeParsed(raw: unknown): ParsedJD | null {
   const title = str(o.title)
   const location = str(o.location)
   const deadline = str(o.deadline)
-  if (company) out.company = company
+  if (company && sourceText.includes(compact(company))) out.company = company
   if (title) out.title = title
   if (location) out.location = location
   if (deadline && /^\d{4}-\d{2}-\d{2}$/.test(deadline)) out.deadline = deadline

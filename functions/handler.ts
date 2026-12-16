@@ -24,7 +24,8 @@ export async function handler(request: Request): Promise<Response> {
   }
 
   try {
-    return json(200, { ok: true, parsed: await parseJd(input.text, apiKey, UPSTREAM_TIMEOUT_MS) })
+    const result = await parseJd(input.text, apiKey, UPSTREAM_TIMEOUT_MS)
+    return json(200, { ok: true, parsed: result.parsed })
   } catch (e) {
     const code = e instanceof Error ? e.message : 'upstream_failed'
     const status = code === 'upstream_timeout' ? 504 : 502
