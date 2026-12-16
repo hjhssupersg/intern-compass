@@ -66,6 +66,9 @@ export interface JobMatch {
   tone: MatchTone
 }
 
+/** 解析结果来源；dictionary 也可能是 AI 失败后的降级结果 */
+export type ParserSource = 'ai' | 'dictionary'
+
 /** JD 解析结果，未经用户确认不得直接入库 */
 export interface ParsedJD {
   company?: string
@@ -75,6 +78,7 @@ export interface ParsedJD {
   deadline?: string
   techTags: string[]
   requirements: string
+  source: ParserSource
 }
 
 export interface JDParser {

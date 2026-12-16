@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Modal } from '../../components/Modal'
-import { isJdTextTooShort, keywordParser } from '../../lib/parser/keywordParser'
+import { createLlmParser } from '../../lib/parser/llmParser'
+import { isJdTextTooShort } from '../../lib/parser/keywordParser'
 import type { Job, ParsedJD } from '../../types'
 import { ParsedJobForm } from './ParsedJobForm'
+
+const parser = createLlmParser()
 
 interface JdInputModalProps {
   jobs: Job[]
@@ -31,7 +34,7 @@ export function JdInputModal({ jobs, onClose, onAdd }: JdInputModalProps) {
   async function handleParse() {
     if (tooShort) return
     setParsing(true)
-    setParsed(await keywordParser.parse(text))
+    setParsed(await parser.parse(text))
     setParsing(false)
   }
 

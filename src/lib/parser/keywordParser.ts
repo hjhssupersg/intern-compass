@@ -180,6 +180,7 @@ export function createKeywordParser(today?: string): JDParser {
         deadline: extractDeadline(lines, today),
         techTags: matchTechTags(lines.join('\n')),
         requirements: extractRequirements(lines, lines.slice(0, 2).join(' ')),
+        source: 'dictionary' as const,
       }
     },
   }

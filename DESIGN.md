@@ -13,6 +13,7 @@
 ## 2. 范围与非目标
 **要做（必须）**：
 - JD 粘贴与解析，解析结果经用户确认后保存
+- 大模型增强解析（AI 优先、失败自动降级词典）—— M3-2 已实现（2026-12-16），契约见 §8、流程见 §9、决策与实测数据见 §14
 - 投递看板（6 个状态列，可拖拽，截止倒计时）
 - 我的技能清单（勾选已掌握的技术标签）
 - 差距分析（高频但未掌握的技术排行）
@@ -48,21 +49,26 @@
 | 样式 | Tailwind CSS | 3.4.x |
 | 拖拽 | @dnd-kit/core + @dnd-kit/utilities | core 6.x（≥6.3）/ utilities 3.x（2026-11-28 确认：只改状态、不做列内排序，故不引入 sortable） |
 | 数据库 | 无后端数据库，业务数据只存浏览器 localStorage | - |
+| 大模型（仅 M3-2 解析） | DeepSeek `deepseek-chat`，由站点 Function 代理调用，密钥存为 Site Secret `DEEPSEEK_API_KEY`，前端不可见 | - |
 | 缓存 / 消息队列 / 中间件 | 无 | - |
 | 测试 | Vitest | 2.x |
 | 部署 | Qoder Sites（静态站点） | - |
 
 ## 5. 总体架构
 ```
-┌──────────────── 浏览器（纯前端 SPA） ────────────────┐
-│  App（标签切换：看板 / 我的技能 / 差距分析）            │
-│    │                                                  │
-│  features/*  ──调用──►  lib/parser   lib/gap          │
-│    │                    lib/date                      │
-│    └────读写────►  lib/storage.ts ──► localStorage    │
-└──────────────────────────────────────────────────────┘
+┌──────────────── 浏览器（SPA） ────────────────┐
+│  App（标签切换：看板 / 我的技能 / 差距分析）      │
+│    │                                          │
+│  features/*  ──调用──►  lib/parser   lib/gap  │
+│    │                    lib/date               │
+│    └────读写────►  lib/storage.ts ──► localStorage
+└────────┬───────────────────────────────────────┘
+         │ 仅"粘贴 JD → 解析"这一步（可失败降级，业务数据不出本机）
+         ▼
+  站点 Function（functions/，无状态）──► DeepSeek API
+                                         ▲ 密钥读自 Site Secret
 ```
-- 架构风格：浏览器单页应用（SPA），无前端路由、无后端数据库；业务数据的读写全部在本地完成。M3-1 的 JD 解析也在浏览器内（词典匹配）；M3-2 若启用大模型解析，只新增一个无状态的服务端调用（文本进、结构化结果出），不写库、不存用户数据、不带账号（见 §14）。
+- 架构风格：浏览器单页应用（SPA），无前端路由、无后端数据库；业务数据的读写全部在本地完成。M3-1 的 JD 解析在浏览器内（词典匹配）；M3-2 的大模型解析是一个无状态的服务端 Function（文本进、结构化结果出），不写库、不存用户数据、不带账号（见 §14）。
 - 通信方式：组件之间通过 React 状态和上层 Context 共享数据；持久化只经过 `storage.ts`。
 - 关键思路：解析、统计、日期、存储全部做成可单测的纯函数；JD 解析通过 `JDParser` 接口抽象，保证以后可以替换为大模型解析而不改界面。
 
@@ -74,6 +80,8 @@
 | `features/skills` | 技术标签池，切换"已掌握" | `lib/gap`（岗位标签并集）、`lib/storage`、词典 |
 | `features/gap` | 展示差距分析结果 | `lib/gap`、`lib/storage` |
 | `lib/parser` | JD 文本 → 结构化字段 | 技术标签词典 |
+| `lib/parser/llmParser.ts` | 大模型解析器（实现同一 `JDParser` 接口）：同域调用站点 Function、8 秒超时、标签规范名化、任何失败降级词典 | `lib/parser/dictionary`、`lib/parser/keywordParser` |
+| `functions/`（站点 Function，非前端代码） | 无状态解析：校验入参 → 读 Site Secret 调 DeepSeek → 归一化并按 `YYYY-MM-DD` 校验截止日 → 只接受逐字出现在 JD 里的公司名 | DeepSeek HTTP API |
 | `lib/job.ts` | 由解析结果生成 `Job`、生成 id、重复岗位判定 | `lib/date`、`types` |
 | `lib/gap.ts` | 统计技术标签频次并对比掌握情况 | 无 |
 | `lib/match.ts` | 单岗位技术要求与已掌握技能的重合率、三档评级、一句话理由 | `types` |
@@ -142,9 +150,11 @@ todo → applied → written → interview → offer
 - 匹配时忽略大小写；英文别名要用单词边界，避免 "Java" 误匹配 "JavaScript"。
 
 ## 8. 接口契约
-本项目没有后端 HTTP 接口，以下为模块间的内部接口契约。
+本项目业务数据不出本机，仅 M3-2 大模型解析通过无状态站点 Function 代理调用；以下为模块间的内部接口契约与 Function 端点契约。
 
 ```ts
+type ParserSource = 'ai' | 'dictionary';
+
 interface ParsedJD {
   company?: string;
   title?: string;
@@ -152,6 +162,7 @@ interface ParsedJD {
   deadline?: string;     // 'YYYY-MM-DD'
   techTags: string[];
   requirements: string;
+  source: ParserSource;  // 出身证明，仅活在确认表单里，不写入 Job
 }
 
 interface JDParser {
@@ -167,14 +178,14 @@ interface TagCount { tag: string; activeCount: number }
 function collectJobTags(jobs: Job[]): TagCount[];
 function computeGap(jobs: Job[], mastered: string[]): GapItem[];
 
-// lib/storage.ts
+// lib/storage.ts（SaveResult = { ok: boolean; error?: StorageError }）
 function loadJobs(): Job[];
-function saveJobs(jobs: Job[]): { ok: boolean; error?: StorageError };
+function saveJobs(jobs: Job[]): SaveResult;
 function loadSkills(): SkillState;
-function saveSkills(s: SkillState): { ok: boolean; error?: StorageError };
+function saveSkills(s: SkillState): SaveResult;
 function getLastLoadError(): StorageError | null; // 读取最近一次 load 的错误，读后清除；供 UI 层弹提示
 function hasSeeded(): boolean;
-function markSeeded(): { ok: boolean; error?: StorageError };
+function markSeeded(): SaveResult;
 
 // lib/seed.ts
 function ensureSeed(): { jobs: Job[]; skills: SkillState; didSeed: boolean; saveError?: StorageError };
@@ -203,6 +214,32 @@ function removeSamples(jobs: Job[]): Job[];
 - 截止日期触发词由"截止/截至/deadline/有效期"扩到 `投递|报名|申请|招满|有效期`（覆盖"12月20日前投递"），并用排除词 `入职|报到|成立|发布|更新|面试|出生` 挡住无关日期；一行内有多个日期时取最晚的一天（`lib/date.ts` 的 `parseDeadlineEnd`，覆盖"投递时间：2026.11.1-2026.12.20"这类区间），无年份区间先按区间符号切段再解析。
 - 要求摘要改为打分取前 3 行（要求/技术栈 > 加分/优先 > 职责/经验），按原文顺序用"；"拼接，仍限 160 字。
 - 词典新增大模型生态标签：LLM（大模型）、Agent、Prompt 工程、RAG、向量数据库、LangChain、Dify、MCP、NLP、模型微调；AI 类标签独立在 `lib/parser/aiTerms.ts`（词典文件受 200 行上限约束），全量 98 个标签。
+
+**M3-2 大模型解析（2026-12-16 启用，`feat/m3-2-llm-parser`）**：
+
+```ts
+// types.ts：ParsedJD 已含 source: ParserSource，界面据此区分提示文案（见上方定义）
+
+// lib/parser/llmParser.ts
+const LLM_ENDPOINT = '/functions/v1/app/parse'
+const LLM_TIMEOUT_MS = 8000
+const LLM_MAX_CHARS = 8000
+type LlmFailure = 'network' | 'timeout' | 'http' | 'bad_response' | 'text_too_long'
+interface LlmParseOutcome { parsed: ParsedJD; via: 'ai' | 'dictionary'; failure?: LlmFailure }
+function canonicalizeTags(tags: unknown): string[]
+function normalizeLlmPayload(raw: unknown): ParsedJD | null
+function createLlmParser(deps?: { fetchImpl?: typeof fetch; timeoutMs?: number; fallback?: JDParser }): LlmParser
+
+// functions/（Deno 边缘运行时，与前端不共享类型文件）
+// POST /functions/v1/app/parse  body { text } → 200 { ok: true, parsed } | 4xx/5xx { ok: false, error }
+```
+- **`source` 是解析结果的出身证明**：AI 成功为 `'ai'`，词典（含降级）为 `'dictionary'`；`Job` 不存这个字段，它只活在确认表单里，用于决定横幅文案。降级后仍是可用的完整结果，不出现"解析失败"死角。
+- **AI 优先、自动降级**（用户 2026-12-14 选定策略 A）：`createLlmParser` 默认先打 Function，网络异常 / 超时 / 非 2xx / 载荷结构不合法 / 文本超 8000 字五种情况一律回退词典，`failure` 记录原因供上层诊断，界面无需处理错误分支。
+- **超时口径**：前端 8 秒（`AbortController`），Function 内部对 DeepSeek 15 秒；前端先超时即降级，不等服务端。
+- **company 只接受逐字命中**（沙箱实测后加，2026-12-16）：模型会把"旷视科技"写成"量子科技"、把"星辰科技"写成"超星科技"，凭空公司名会连带污染"公司 + 岗位"重复判定，所以 Function 侧要求公司名去掉空白后能在 JD 原文里子串匹配到，否则省略该字段；前端再用词典的确定性抽取补位（只补 `company`，其余字段仍以 AI 为准），避免必填项留空。
+- **技术栈名称归一化**：AI 返回的标签按 `ALL_TAG_NAMES` 忽略大小写映射成词典规范名（`java` → `Java`），词典外的标签（如自研框架）保留原样，保证徽章、技能页、差距分析共用同一套名字。
+- **错误体是机器可读码**，不把上游响应原文透给前端，避免把 `authorization` 头一类的排查信息带进浏览器；Function 日志不记录密钥。
+- 无状态：Function 不写数据库、不落文件、不下发 Cookie，同一段文本两次调用只可能因模型本身而不同。
 
 **卡片删除与详情（2026-12-01，`feat/job-delete-detail`）**：
 - `lib/board.ts` 新增 `removeJob(jobs, jobId)`：按 id 删除；目标为示例岗位（`isSample`）时原样返回——示例岗位只能通过"撤销示例"整体移除，不允许单删。
@@ -247,8 +284,9 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 **主链路 A：粘贴 JD 入库**
 1. 用户点击"＋ 粘贴 JD"，弹出输入框（`components/Modal`，Esc 与遮罩点击可关闭）。
 2. 用户粘贴 JD 文本，点击"解析"（不足 30 字时按钮禁用并提示字数）。
-3. `JDParser.parse` 返回结果，界面展示为可编辑表单（公司、岗位、地点、截止日期、技术标签、要求摘要），另有"查看 JD 原文"折叠区。
-4. 用户修改后点击"加入看板"，生成 `Job`（状态 `todo`），写入存储，看板出现卡片并自动切回看板标签页。
+3. 点击后按钮进入"解析中…"禁用态；`JDParser.parse`（M3-2 起为 `llmParser`）先调用站点 Function 走 DeepSeek，8 秒内成功则返回 `source: 'ai'`，任何失败自动回退词典返回 `source: 'dictionary'`。界面展示为可编辑表单（公司、岗位、地点、截止日期、技术标签、要求摘要），另有"查看 JD 原文"折叠区。
+4. 表单顶部横幅按来源分两色：AI 成功是靛蓝"AI 已完成识别，结果可能有偏差，请核对后加入看板"；降级是琥珀"已用词典解析（AI 暂不可用），识别可能有偏差，请核对后加入看板"。两者都必须由用户确认才入库。
+5. 用户修改后点击"加入看板"，生成 `Job`（状态 `todo`），写入存储，看板出现卡片并自动切回看板标签页。
 
 异常分支（必须实现并测试）：
 - 文本为空或少于 30 字符：禁止解析，提示"请粘贴完整的岗位描述（至少 30 字，当前 N 字）"。
@@ -315,14 +353,15 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 | 纯前端 + localStorage | 免登录、打开即用，评委上手零成本；也避免依赖 Qoder Sites 的后端能力 | 后端 + 数据库：需要账号体系，增加评委使用门槛，且部署不确定 |
 | JD 解析先用关键词词典，大模型作为后续增强 | 词典离线可用、结果稳定、响应快，M3-1 即可跑通主流程；大模型调用需保护密钥，只能放服务端（用户 2026-11-25 决策采用，2026-11-30 确认排在 M3-2） | 一开始只依赖大模型：一旦不可用整个主流程失效，且需先解决部署与密钥；前端直连大模型：会泄露密钥 |
 | 解析结果必须经用户确认 | 规则解析会出错，不能让错误数据直接入库 | 全自动入库：错误数据会污染差距分析 |
-| `JDParser` 接口抽象 | 以后若 Qoder Sites 支持后端调用模型，只需新增实现，不改界面 | 解析逻辑写死在组件中：以后替换要大改 |
+| `JDParser` 接口抽象 | M3-2 新增 `llmParser.ts` 实现（经站点 Function 调模型），界面层未改 | 解析逻辑写死在组件中：以后替换要大改 |
 | 不用前端路由，用状态切换标签 | 避免静态部署后刷新 404 | React Router：需要部署端配置回退规则，风险不确定 |
 | 截止日期存本地日期字符串 | 避免 UTC 转换造成日期差一天 | 存 ISO 时间戳：时区换算易出错 |
 | 看板允许自由拖拽 | 真实投递流程不一定线性（比如笔试后直接挂） | 强制顺序流转：限制用户 |
 | 示例数据首次自动载入 | 评委打开即可看到完整效果，不用自己准备 JD | 空白起步：评委需要先找 JD，体验差 |
 
 ## 11. 非功能性需求
-- 性能：首屏加载小于 2 秒（普通宽带）；词典解析 1 篇 JD 小于 100ms；若启用大模型解析，端到端小于 3 秒并显示加载态，超时或失败自动降级到词典解析；100 张卡片拖拽流畅。
+- 性能：首屏加载小于 2 秒（普通宽带）；词典解析 1 篇 JD 小于 100ms；大模型解析端到端小于 3 秒并显示加载态，超时或失败自动降级到词典解析。2026-12-16 公网实测：同域 Function + DeepSeek 暖实例 1.3–1.8 秒、冷启动首请求约 3.4–4.8 秒（含云端往返），均低于前端 8 秒降级线，冷启动那次会顶到 §11 的 3 秒软指标——按"可等待但有加载态"接受，不为此引入预热。100 张卡片拖拽流畅。
+- 安全与隐私（M3-2 补充）：模型密钥只存在于站点 Secret，前端源码与构建产物里都不出现；发往服务端的只有用户主动粘贴的那一段 JD 文本，服务端不记录、不入库。
 - 一致性与幂等：每次状态变更立即写入存储；示例数据只载入一次（`seeded` 标记）。
 - 安全与隐私：JD 文本按纯文本渲染；所有数据只保存在用户本机浏览器，不上传；前端不得出现任何密钥。
 - 可靠性：存储不可用、数据损坏时界面不崩溃，有明确提示，且有备份。
@@ -333,7 +372,7 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 - 依赖组件及版本：仅 Node.js 22+（构建时；实际开发环境 Node 24）。
 - 编排方式：无，不使用 Docker。
 - 端口规划：开发服务器 5173。
-- 配置管理：MVP 无环境变量；如启用大模型解析，密钥只能放服务端。
+- 配置管理：前端无环境变量、无 `.env`；M3-2 的唯一配置是站点 Secret `DEEPSEEK_API_KEY`——由用户在站点设置里录入，部署时在 `prepare_site.secretNames` 声明，Function 内用 `Deno.env.get` 读取；密钥值不进入代码、构建产物与日志。
 - 本地启动顺序：`npm install` → `npm run dev`。
 - 部署：执行 `npm run build`，将 `dist/` 作为静态站点通过 Qoder 部署到 Qoder Sites；部署后用手机和电脑各打开一次公网链接验证。
 
@@ -343,14 +382,16 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 | M1 骨架与部署 | 项目初始化、三个标签页骨架、示例数据与存储封装、首次部署 | 公网链接可访问，三个标签可切换，示例数据显示正常 |
 | M2 看板 | 6 列看板、卡片、拖拽、截止倒计时、持久化 | 拖拽改状态刷新后仍在，手机可拖拽，3 天内截止标红 |
 | M3-1 JD 录入与词典解析 | 粘贴弹窗、`JDParser` 接口与关键词词典解析、确认表单、异常分支 | 示例 JD 能正确解析入库，所有异常分支有提示，解析有单元测试 |
-| M3-2 大模型解析增强（已搁置 2026-12-02） | 原计划先小实验验证延迟/成本，再接服务端 Function，失败自动降级到词典 | 实验结论已写入 §14；用户 2026-12-02 决定暂时搁置，是否启用后续再议 |
+| M3-2 大模型解析增强（2026-12-16 启用并上线） | 先小实验验证延迟/成本，再接服务端 Function + DeepSeek，失败自动降级到词典 | **已达成**：临时私有沙箱实测 6/6 成功、JSON 100%（§14）；主站 `functions/` + `lib/parser/llmParser.ts` 落地，公网复验 AI 横幅与字段正确、超 8000 字走词典降级；解析层新增 24 个单测（18 llmParser + 6 Function 信封） |
 | M4 技能与差距分析 | 技能勾选、`computeGap`、差距页 | 勾选技能后排行实时变化，有单元测试 |
 | M5 打磨 | 空状态、动效、响应式、可访问性、加分项 | 主流程在桌面和手机上流畅，无控制台报错。**前三项 2026-12-14 用户验收通过并合并 main（`652403f`）、推送 origin 后部署上线（action `5da38c41`，线上产物 `index-BP6Czd1f.js`）**：空状态与动效复查（含 `prefers-reduced-motion`）、键盘拖拽可访问性（方案 B1）、"本周要处理"提醒条；**响应式复查与加分项第 1 项（岗位匹配度）2026-12-14 用户验收通过，合并 main（`c7225a6`）、推送并部署（action `938b5a43`，线上产物 `index-CIaP9Mql.js`）**——375/768/1024/1280/1440/1920 六档实测、看板超宽屏封顶、提醒条窄屏横滚；剩余加分项为面试复盘记录与深色模式（按时间取舍） |
 
 ## 14. 风险与待决问题
 - 【已确认 2026-11-25】Qoder Sites 支持服务端 Function、数据库与 Secret（密钥放服务端），具备安全调用大模型的条件。**用户已决策采用大模型解析（2026-11-25）**。
-- 【已确认 2026-11-30】M3 拆为 **M3-1（关键词词典解析，纯前端，先做）** 与 **M3-2（大模型解析增强，后做，可选）**：M3-1 即可满足 §13 的 M3 完成标志且不引入任何后端依赖；M3-2 开工前先做小实验验证延迟 / 成本 / 套餐支持，实现路径（自带 key 的 Function vs Qoder Cloud Agents）据实验结果再定。**降级策略**：大模型不可用、超时或失败时自动回退词典解析并在界面提示，词典因此永久保留（§10 已同步）。本条所述服务端调用为无状态解析，不涉及后端存储与账号，仍在 §2"明确不做"范围之外。
-- 【实验已做，2026-12-02 补记文档】M3-2 的实现路径小实验早在 2026-11-30 的一次会话中已完成（当时未写入本文档）：搭建临时私有站点部署解析 Function 并配置 Secret，两种方案各跑 3 轮，**Function + 自带 key 平均 685ms、Qoder Cloud Agents 平均 2.21s，JSON 解析成功率均为 100%**，结论倾向 Function 方案，实验资源已清理；踩坑是模型名配置值含空格会导致调用失效，需 `trim()`。该组数据按用户确认补记，本次会话未复现。**2026-12-02 用户决定暂时搁置 M3-2**，是否启用后续再议；词典解析是当前唯一在用的解析路径，并按 §10 长期保留。
+- 【已确认 2026-11-30，后续实验与 M3-2 均已完成】当时决定将 M3 拆为 **M3-1（关键词词典解析，纯前端，先做）** 与 **M3-2（大模型解析增强，后做，可选）**：M3-1 即可满足 §13 的 M3 完成标志且不引入任何后端依赖；M3-2 开工前先做小实验验证延迟 / 成本 / 套餐支持再定路径（见下方 12-02 与 12-16 记录）。**降级策略**：大模型不可用、超时或失败时自动回退词典解析并在界面提示，词典因此永久保留（§10 已同步）。本条所述服务端调用为无状态解析，不涉及后端存储与账号，仍在 §2"明确不做"范围之外。
+- 【实验已做，2026-12-02 补记文档】M3-2 的实现路径小实验早在 2026-11-30 的一次会话中已完成（当时未写入本文档）：搭建临时私有站点部署解析 Function 并配置 Secret，两种方案各跑 3 轮，**Function + 自带 key 平均 685ms、Qoder Cloud Agents 平均 2.21s，JSON 解析成功率均为 100%**，结论倾向 Function 方案，实验资源已清理；踩坑是模型名配置值含空格会导致调用失效，需 `trim()`。该组数据按用户确认补记，本次会话未复现。**2026-12-02 用户曾决定暂时搁置 M3-2，2026-12-14 重新启用**（本轮范围经用户确认：DeepSeek + 站点 Function + 自建密钥，先临时私有沙箱验证再上主站）。
+- 【M3-2 已实现，2026-12-16】沙箱复验（临时私有站点，6 段 JD）：DeepSeek 解析成功率 100%、浏览器端到端暖实例 1.1–1.6 秒（上游 574–1077ms）、冷启动首请求约 4.9 秒；6 种异常分支均在 1.1 秒内返回稳定错误码且响应体不含密钥。词典按 §10 永久保留为降级路径，AI 不可用时主流程完全可用（已实测：横幅转琥珀、字段仍由词典填全）。
+- 【M3-2 已知边界】模型会把公司名"改写"而非"摘录"（实测把"旷视科技"答成"量子科技"、"星辰科技"答成"超星科技"，同一段短 JD 两次调用给出过两个不同公司名），因此 §8 规定 company 只接受逐字出现在原文里的值，否则省略并由词典抽取补位；这也是"解析结果必须经用户确认"（§10）在本里程碑被真正用到的原因。技术栈、岗位名、地点、截止日在多轮实测中未出现编造。
 - 【已确认 2026-11-25】Qoder Sites 不代跑构建：本地 `npm run build` 后将 `dist/` 作为产物目录上传（`prepare_site` 的 `webDirectory: "dist"`）；开启 `spa: true` 后刷新回退到 index.html，公网实测刷新不 404。
 - 【已确认 2026-11-25】localStorage 在站点域名（*.qoder.zone）下读写正常：示例载入、清空、刷新不重塞均公网实测通过。
 - 【已确认】产品正式名称为"实习罗盘"，主色为靛蓝（2026-11-23 确认）。

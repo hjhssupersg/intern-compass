@@ -8,12 +8,12 @@
 - 必读文档：设计见 @DESIGN.md，进度见 @PROGRESS.md
 
 ## 2. 环境与常用命令
-- 操作系统 / 终端：Windows；用户手动执行用 PowerShell，给出的命令必须能在 PowerShell 直接运行，禁止给只能在 bash 下运行的命令（如 `rm -rf`、`export`、`&&` 链式写法请改用 `;`）。AI 会话内的 shell 实际是 Git Bash（2026-11-24 确认），AI 自己执行命令时按 bash 语法，不受此限。
+- 操作系统 / 终端：Windows；用户手动执行用 PowerShell，给出的命令必须能在 PowerShell 直接运行，禁止给只能在 bash 下运行的命令（如 `rm -rf`、`export`、`&&` 链式写法请改用 `;`）。AI 会话内终端以当前会话环境为准（2026-11-24 曾用 Git Bash，2026-12-16 确认当前终端为 Windows PowerShell 5.1）。
 - 运行时与版本：Node.js 24（实际开发环境，兼容 22+；2026-11-23 确认）
 - 包管理 / 构建工具：npm + Vite
 - 以下命令均在项目根目录执行：
 - 安装依赖：`npm install`
-- 启动依赖服务：无（无后端数据库；M3-2 若启用大模型解析，只调用无状态的服务端 Function，见 DESIGN §14）
+- 启动依赖服务：无（无后端数据库；M3-2 的大模型解析走站点自带的无状态 Function，密钥是站点 Secret `DEEPSEEK_API_KEY`，在站点设置里由用户录入，本地开发无法代理调用，见 §8）
 - 启动项目（开发模式）：`npm run dev`（默认 http://localhost:5173）
 - 构建：`npm run build`（产物在 `dist/`，部署前必须通过）
 - 运行全部测试：`npm run test`
@@ -42,8 +42,14 @@ src/
     seed.ts        示例数据
   types.ts         全局类型定义（唯一的数据结构定义处）
   App.tsx          顶部标签切换与页面骨架
+functions/         站点 Function（Deno 边缘运行时，M3-2 起存在，不进 Vite 构建）
+  index.ts         入口：必须调用 Deno.serve(handler)，否则网关 60 秒 504 且日志为空
+  handler.ts       路由与入参校验，返回 { ok, parsed } 或 { ok: false, error: 机器可读码 }
+  handler.test.ts  Function 响应信封与异常码单元测试
+  deepseek.ts      调 DeepSeek + 归一化（company 必须逐字出现在 JD 原文里）
+  normalize.ts     请求体解析、Function 侧 ParsedJD 类型定义与 JSON 响应工具
 ```
-- 目录现状（2026-12-14 匹配度与响应式复查后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar、tabs）、`features/board/`（BoardColumn、BoardPage、BoardEmptyState、DraggableJobCard、JobCard、JobDetailModal、DeleteJobDialog、MatchBadge、UpcomingBar、keyboardDnd、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup）、`lib/`（board、date、gap、job、match、seed、storage、upcoming）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
+- 目录现状（2026-12-14 匹配度与响应式复查后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar、tabs）、`features/board/`（BoardColumn、BoardPage、BoardEmptyState、DraggableJobCard、JobCard、JobDetailModal、DeleteJobDialog、MatchBadge、UpcomingBar、keyboardDnd、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup、**llmParser**，M3-2 起 AI 优先 + 自动降级词典）、`lib/`（board、date、gap、job、match、seed、storage、upcoming）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
 - 单文件超 200 行时的拆法（M5 实践）：把纯逻辑与子弹窗平移到同目录新文件（`keyboardDnd.ts` 收键盘拖拽的键位/播报/坐标器，`DeleteJobDialog.tsx` 收删除确认弹窗，`tabs.ts` 收 tab id 生成函数，`BoardEmptyState.tsx` 收空看板与状态一览，`MatchBadge.tsx` 收匹配度徽章与三档静态类名表），只做搬移不改行为，避免为凑行数做大范围重构。
 - 新文件放置规则：业务界面放 `features/<模块>/`，纯逻辑放 `lib/`，通用控件放 `components/`。
 - 不确定放哪时先问，不要自行新建顶层目录。
@@ -85,7 +91,7 @@ src/
 
 ## 7. 测试要求
 - 技术栈：Vitest。界面不强制写自动化测试，但必须在浏览器里手动点过主流程。
-- 必须有单元测试的改动：JD 解析（`lib/parser`）、差距分析（`lib/gap.ts`）、匹配度（`lib/match.ts`）、提醒条筛选（`lib/upcoming.ts`）、日期工具（`lib/date.ts`）、存储封装（`lib/storage.ts`）。
+- 必须有单元测试的改动：JD 解析（`lib/parser`，含 `llmParser.ts` 的降级分支）、Function 响应信封（`functions/handler.test.ts`）、差距分析（`lib/gap.ts`）、匹配度（`lib/match.ts`）、提醒条筛选（`lib/upcoming.ts`）、日期工具（`lib/date.ts`）、存储封装（`lib/storage.ts`）。
 - 必须覆盖的场景：正常输入 + 典型异常（空文本、过短文本、无技术标签、日期格式多样、日期已过期、localStorage 不可用、存储内容损坏的 JSON）。
 - 修复 Bug 时先补一个能复现问题的测试，再修。
 - 提交前 `npm run test`、`npm run lint`、`npm run build` 必须全部通过。
@@ -129,6 +135,13 @@ src/
 - 派生数据"算不出"时要让它整体缺席，而不是给一个 0 值：匹配度在 `techTags` 为空时返回 `null`、一个技能都没勾时返回空 Map，卡片徽章不渲染、详情给引导文案。若退化成 0%，六张卡全红"匹配 0%"会把"你还没勾选技能"误读成"你什么都不匹配"，是产品语义错误而非显示错误。（2026-12-14）
 - 逐步编辑时 HMR 会把中间态组件推给旧版父组件（如 `BoardColumn` 新增必填 `matches` 后、`BoardPage` 尚未传值），控制台留下一串 `The above error occurred in the <BoardColumn> component`；这不是当前代码的缺陷——判据是编辑结束后**全新 reload**（或新加载的同源 iframe）再取控制台，本次末次加载后 error/warn 为 0。（2026-12-14 踩坑）
 - 在顶层页面操作过（拖拽、改状态）之后，页面内存里的旧 `jobs` 会在下一次 `persist` 时整体写回 localStorage，覆盖掉脚本刚注入的测试数据，表现为"注入的岗位莫名消失"。注入后要立即 reload 顶层页面，让 React 状态与存储同源。（2026-12-14 复现，12-02 已记过同类）
+- 站点 Function 的入口文件必须真的调用 `Deno.serve(handler)`，只 `export handler` 不生效：表现为网关 60 秒后返回 504 `upstream request timeout`，而 Function 日志**完全为空**——空日志是这个坑的识别特征，别去查密钥。（2026-12-16 踩坑，沙箱首次验证）
+- Function 返回体外层与内层字段名撞车会造成"HTTP 200 但前端判定载荷非法、静默降级"。`parseJd()` 已返回 `{ parsed }`，handler 再写一次 `parsed: await parseJd(...)` 就得到 `{ parsed: { parsed: {...} } }`；前端 `normalizeLlmPayload` 只认外层字段，读到的是"全空结构"→ `bad_response` → 走词典，界面只显示琥珀横幅而不报错，极难归因。**跨层 JSON 契约必须有断言**（已补 `functions/handler.test.ts`），且排查时要直接 `fetch` 端点看原始响应体，不要只看 UI 文案。同类：沙箱与主站两份 handler 代码是复制关系，改动要同步。（2026-12-16 踩坑，公网复验时发现）
+- 站点 Function 校验请求 Origin，`curl` 不带 `Origin: https://<站点域名>` 会返回 403 `sites_gateway_origin_forbidden`；把本地 `npm run dev` 用 Vite proxy 转发到站点 Function 时同样 403（`changeOrigin` 只改 Host，不改 Origin），表现为"本地永远走降级"。**验证 AI 链路必须在已部署的站点域名下做**，本地代理这条路不通。（2026-12-16 踩坑）
+- 大模型会把公司名"改写"而不是"摘录"：实测把"旷视科技"答成"量子科技"、"星辰科技"答成"超星科技"，同一段短 JD 两次调用给出过两个不同公司名；技术栈/岗位/地点/截止日多轮未出现编造。因此 company 在 Function 侧要求"去掉空白后逐字能在原文里子串匹配"才保留，否则省略、由词典抽取补位。另注意 `deepseek-chat` 即使 `temperature: 0` 也不保证逐字复制字段。（2026-12-16 实测）
+- `evaluate_script` 没有 `timeout` 参数且硬上限 15 秒，任何等 AI 返回的脚本都不能写成 `await`；改"发起请求后把结果挂 `window.__x` 立即返回，下一次调用再轮询读"。（2026-12-16 踩坑）
+- 内置浏览器里点按钮后**同步**查 DOM 会拿不到 React 刚渲染的节点（如点"＋ 粘贴 JD"后立即 `querySelector('textarea')` 返回 null），需拆成两次工具调用，让 React 先完成一次渲染。（2026-12-16 踩坑）
+- Function 冷启动首请求实测 3.4–4.9 秒（暖实例 1.1–1.8 秒），会顶到 DESIGN §11 的 3 秒软指标；前端 8 秒降级线留的就是这个余量，不要把它调到 3 秒以下，否则冷启动必然降级到词典。（2026-12-16 实测）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定
