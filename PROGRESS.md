@@ -1,9 +1,9 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：**M1–M5 及 M3-2 大模型解析全部开发完成并已由用户在浏览器验收通过，准备合并 `feat/m3-2-llm-parser` 进 `main` 并推送远端**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典；临时私有沙箱与主站均已实测
+- 当前里程碑：**M1–M5 及 M3-2 大模型解析全部开发完成并获用户浏览器验收通过，已合并进 `main`、本地 `sandbox/` 已清理**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典；临时私有沙箱与主站均已实测
 - 整体进度：约 99%；DESIGN §2"必须"全部完成（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项（用户确认暂不做）
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含 M3-2 AI 解析的最新版**，资源指纹 `index-41H3Tkuc.js` / `index-B_aFG551.css`，对应分支 `feat/m3-2-llm-parser` 部署提交 `4546897`，该分支后续另有文档与站点记录提交至 `9133e6b`）
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含 M3-2 AI 解析的最新版**，资源指纹 `index-41H3Tkuc.js` / `index-B_aFG551.css`，由 `feat/m3-2-llm-parser` 部署构建；现已合并进 `main`，待在 Qoder 侧按 `main` 重新部署一次同步线上版本记录）
 - 最后更新：2026-12-16
 
 ## 2. 里程碑清单
@@ -14,7 +14,7 @@
 - [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
 
 ## 3. 当前任务
-- 任务：M3-2 收尾（修复 `functions/deepseek.ts` 类型导入与文档同步、`--no-ff` 合并 `feat/m3-2-llm-parser` 进 `main`、删除本地 `sandbox/` 并推送 `origin/main`）
+- 任务：M3-2 已完成收尾修复与 `main` 合并——修正 `functions/deepseek.ts` 对不存在 `./types.ts` 的类型导入、同步三份文档口径差异、`--no-ff` 合并 `feat/m3-2-llm-parser` 进 `main`、删除本地 `sandbox/` 目录
 - 下一步：在 Qoder 侧基于合并后的 `main` 重新部署一次 Qoder Sites，并删除云端临时私有沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`（当前 Antigravity 会话无 Qoder Sites 工具，云端操作需在 Qoder 执行）
 - 当前卡点：无本地/Git 卡点；云端重新部署与删除云端沙箱站点受限于当前会话工具集（无 Qoder Sites MCP）
 
@@ -175,8 +175,8 @@
 | 示例数据截止日相对"首次载入当天"生成，本地与线上已有数据已过期 2 天 | 验收时易出现误红，误判为倒计时 bug | M3-1 验证时已清空本地示例并重载（日期相对 2026-11-30 生成）；线上 localStorage 属各访客本机，非代码缺陷 |
 | `App.tsx` 面板用 `key={tab}` 重挂载，切换标签后 DOM 焦点丢失（M5 新发现） | 键盘用户从标签栏按 Tab 进入页面内容需重新聚焦一次；鼠标用户无感 | 本轮判定超出 M5 前三项范围未改，记为已知问题；若后续要补可访问性再单独处理（改为保留挂载或切页后主动 focus 面板） |
 | M5 前三项的视觉截图仍未落盘（浏览器面板隐藏报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`） | 不影响功能；按 2026-12-02 决定截图由用户自行准备 | 用户验收时自行截取 |
-| **M3-2 合并与云端重新部署** | 本次将在本地合并 `main` 并推送 `origin/main`；云端重新部署需在 Qoder 侧完成 | 待在 Qoder 侧基于最新 `main` 重新执行部署 |
-| M3-2 云端临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone` 仍在 | 本地 `sandbox/` 目录已授权清理；云端站点需在 Qoder 侧或控制台删除 | 待在 Qoder 侧删除云端沙箱站点 |
+| **M3-2 云端重新部署** | `main` 已在本地完成合并与校验；云端基于 `main` 的重新部署需在 Qoder 侧完成 | 待在 Qoder 侧基于最新 `main` 重新执行部署 |
+| M3-2 云端临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone` 仍在 | 本地 `sandbox/` 目录已删除；云端站点需在 Qoder 侧或控制台删除 | 待在 Qoder 侧删除云端沙箱站点 |
 | DeepSeek 会把公司名写成工商全称或凭空推测（旷视→量子、星辰→超星） | 已用"逐字命中才收"+ 前端词典补位兜住，但极端情况下公司名仍可能空缺需手填 | 已作为数据可信度约束写进 DESIGN §8/§14，不再追加改动 |
 | AI 解析时延受 Function 冷启动影响（热 1.3–1.8s、冷 3.4–4.8s） | 首次粘贴可能要等数秒；仍在前端 8s 超时线内，不会误降级 | 记 DESIGN §11 实测口径；若日后要压到 2s 内需换模型或预热，属加时项 |
 
@@ -232,6 +232,7 @@
 - 2026-12-16：脚本点完"粘贴 JD"立刻查 textarea 会拿到 `NO_TEXTAREA_AFTER_CLICK`——React 渲染是异步的，必须另起一轮再查 DOM。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
+- 2026-12-16：M3-2 验收后收尾合并（`main`）——用户确认浏览器验收通过并授权修复、合并、删除沙箱与推送；修正 `functions/deepseek.ts` 的 `ParsedJD` 类型导入路径（改指 `./normalize.ts`），同步 `AGENTS.md` / `DESIGN.md` / `PROGRESS.md` 不一致表述，`--no-ff` 合并 `feat/m3-2-llm-parser` 进 `main` 并删除本地 `sandbox/` 目录（14 个历史分支按用户要求暂时保留；Qoder Sites 云端重部署与云端沙箱站点删除因当前会话无对应工具待在 Qoder 侧完成）。
 - 2026-12-16：用户告知主站密钥已录入 → 部署 M3-2 到 Qoder Sites 并公网复验 AI 链路：`prepare_site` action `48816441-3463-405f-85ff-b626efa410cb`（新增 `functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`，其余参数同前：webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）→ `publish_site` operation `01a27ede-7dca-7709-94d8-bc2af274bf06` → `published: true` / `succeeded` / `committed: true`。线上首次具备服务端 AI 能力，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone（产物 `index-41H3Tkuc.js` 246.24 kB）。公网实测蚂蚁集团 JD 走通 AI 全链路（靛蓝横幅 + 四字段 + 归一化 chips）、超长文本降级为琥珀横幅。**当次按红线未合并 main、未推送**——AGENTS §9 要求合并前由用户本人在浏览器确认效果，现等用户验收；验收通过后才合并、推送并按 main 再部署一次。
 - 2026-12-16：M3-2 大模型 JD 解析开发完成（`feat/m3-2-llm-parser`，提交 `d4a8a66` / `de4a5c0` / `16f7493` / `4546897` / `2babfd8` / `9133e6b`）——按用户定的"DeepSeek + 路径 α（站点 Function + 自备密钥）+ 降级策略 A（AI 优先失败转词典）+ 先沙箱后主站"落地：新建 `functions/`（index/handler/handler.test/deepseek/normalize，无状态、密钥只经 `Deno.env.get`）与 `src/lib/parser/llmParser.ts`（8s 超时、8000 字上限、标签词典归一、五类失败降级），`ParsedJD` 增 `source: 'ai' | 'dictionary'`，录入弹窗按来源显示两种横幅。沙箱 6 项全过、主站首轮验证暴露双层 `parsed` 与"模型改写公司名"两个真缺陷并修复（含 company 逐字守卫与前端词典补位）。161 单测（+24）/ lint / tsc / build 全过。DESIGN §2/§4/§5/§6/§8/§9/§11/§12/§13/§14、AGENTS §2/§3/§7/§8 同步。
 - 2026-12-14：用户验收 M5 收尾两项通过后指示"走合并推送部署"——`feat/m5-responsive-match` 以 `--no-ff` 合并 main（`c7225a6`，15 文件 +557/-100），main 复跑 137 单测 / lint / `tsc --noEmit` / build 全过（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB），`git push origin main` 完成 `aae7b80..c7225a6`（部署后另有文档与站点记录提交同日推送，main 与 origin/main 一致），并部署 Qoder Sites（`prepare_site` action `938b5a43` → `publish_site` operation `01a272ed-7f3c-781e-855a-ca6858af9571` → `published: true` / `committed: true`）。线上升级为含匹配度与响应式修复的最新版，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验匹配度徽章与详情进度条/理由、375 与 1280 无溢出与 `max-w-[1400px]` 封顶、键盘拖拽全链路（拾起→换列→落库→Esc 取消→Enter 详情）、控制台零 error/warn 全部通过；复验后已清空本机测试数据回首开状态。**至此 M1–M5 全部完成并上线**，剩余为可选加分项（面试复盘记录、深色模式）。开发分支保留未删。
