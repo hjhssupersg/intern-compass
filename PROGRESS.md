@@ -1,30 +1,43 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：**M1–M5 全部完成并上线**。M5 收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过，`--no-ff` 合并 main（`c7225a6`）、推送 origin 并部署 Qoder Sites（action `938b5a43`）；M3-2（大模型增强）已暂时搁置
-- 整体进度：约 98%；DESIGN §2"必须"全部上线，"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项；M3-2 大模型解析已于 2026-12-02 决定暂时搁置
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含匹配度与响应式修复的最新版**，资源指纹 `index-CIaP9Mql.js` / `index-B_aFG551.css`，由 main `c7225a6` 构建，公网复验通过）；本地 `npm run dev` 在 5173（PID 17896，可按需关闭）
-- 最后更新：2026-12-14
+- 当前里程碑：**M1–M5 全部完成并上线；M3-2 大模型解析 2026-12-16 完成开发并已部署到线上，等用户在浏览器验收后合并 main**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典；临时私有沙箱与主站均已实测
+- 整体进度：约 99%；DESIGN §2"必须"全部上线（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项
+- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已是含 M3-2 AI 解析的最新版**，资源指纹 `index-41H3Tkuc.js` / `index-B_aFG551.css`，由分支 `feat/m3-2-llm-parser` 的 `4546897` 构建，部署 action `48816441`、公网复验通过）；注意线上产物对应的提交尚未合并 main
+- 最后更新：2026-12-16
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
 - [x] M2 看板（2026-11-28 完成）
-- [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强实验结论已落 DESIGN §14，2026-12-02 决定暂时搁置）
+- [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强 2026-12-14 由用户重新启用、2026-12-16 开发完成并部署线上待验收）
 - [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
 - [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
 
 ## 3. 当前任务
-- 任务：M5 收尾两项已验收上线——用户 2026-12-14 确认"验收通过，走合并推送部署"，`feat/m5-responsive-match`（`b267c9e` / `81e79a4` / `276dbd9` / `6f1f850` / `2afe0c9`）以 `--no-ff` 合并 main（`c7225a6`，15 文件 +557/-100），main 复跑 137 单测 / lint / tsc / build 全过，推送 origin（`aae7b80..c7225a6`）并部署 Qoder Sites（action `938b5a43`，operation `01a272ed`）
-- 下一步：M1–M5 全部收尾，剩余为可选加分项（面试复盘记录、深色模式）与作品帖素材（用户自行准备）；若继续做加分项，从 main 拉新分支并按同一流程验收后合并部署
-- 当前卡点：无（内置浏览器面板仍处隐藏状态，截图与视觉观感由用户在真机/真浏览器确认）
+- 任务：M3-2 大模型解析开发完成并已部署线上等验收——`feat/m3-2-llm-parser`（`d4a8a66` AI 解析主体 / `de4a5c0` 修双层 parsed + company 逐字校验 / `16f7493` company 词典补位 / `4546897` 忽略沙箱目录）；161 单测 / lint / tsc / build 全过，部署 action `48816441`（operation `01a27ede-7dca…`，`published: true`），公网 AI 链路复验通过
+- 下一步：等用户在浏览器（公网链接）验收"粘贴 JD → AI 解析"效果 → 通过后 `--no-ff` 合并 main、推送 origin、按合并后的 main 复跑并再部署一次 → 清理临时沙箱站点
+- 当前卡点：无（AI 链路只能在已部署域名下验证，本地 dev + Vite 代理会被站点网关的 Origin 校验挡成 403，见 AGENTS §8）
 
 ## 4. 下一步
-1. 可选加分项按时间取舍——面试复盘记录、深色模式（DESIGN §2；岗位匹配度已完成并上线）
-2. `feat/m5-polish` 与 `feat/m5-responsive-match` 均已合并但按用户 2026-12-14 指示保留，连同其余 13 个已合并本地分支在项目全部收尾后统一删除
-3. 本地 5173 dev server（PID 17896）不再需要时可关；`npm run dev` 重新起即可
-4. M3-2 已搁置（2026-12-02 用户决定）：实验结论留在 DESIGN §14（Function 685ms vs Cloud Agents 2.21s），若日后启用需用户授权改动线上站点与配置密钥，失败或超时降级到词典
+1. **M3-2 验收与收尾**：用户在 https://intern-compass-aqhthz2hyy7.qoder.zone 粘贴一段真实 JD，确认靛蓝"AI 已完成识别"横幅、字段与技术栈正确、异常时转琥珀降级；通过后合并 `feat/m3-2-llm-parser` 进 main 并推送，再按 main 部署一次（当前线上产物来自未合并的分支提交）
+2. 验收通过后删除临时私有沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone` 与本地 `sandbox/` 目录（需用户确认，涉及删除云端资源）
+3. 可选加分项按时间取舍——面试复盘记录、深色模式（DESIGN §2；岗位匹配度已完成并上线）
+4. `feat/m5-polish` 与 `feat/m5-responsive-match` 均已合并但按用户 2026-12-14 指示保留，连同其余 13 个已合并本地分支（含后续 `feat/m3-2-llm-parser`）在项目全部收尾后统一删除
+5. 本地 dev server：5173 上有一个不属于本会话的遗留进程（PID 14500），本会话起的在 5175，不再需要时可关（AI 链路在本地验不了，见 AGENTS §8）
+6. M3-2 遗留观察（不改，等用户决定）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"；要把原因说清需把 `failure` 透出到表单，属文案改造
 
 ## 5. 已完成记录
+- 2026-12-16 M3-2 大模型 JD 解析（`feat/m3-2-llm-parser`，提交 `d4a8a66` 解析主体 / `de4a5c0` 修双层 `parsed` + company 逐字校验 / `16f7493` company 词典补位 / `4546897` 忽略沙箱目录，**已部署线上，等用户浏览器验收，未合并 main、未推送**）：
+  - 用户决策（开工前确认）：API 用 **DeepSeek**（密钥由用户在站点设置里录入，我不得接触密钥值）；调用路径 **α**（站点 Function + 用户自备 key，不走 Cloud Agents）；降级策略 **A**（AI 优先、失败自动降级词典）；**先在临时私有沙箱站点验证再动主站**；三项细化确认——按文件清单写主站代码、主站声明同名密钥由用户重录、超时前端 8s / Function 上游 15s
+  - 沙箱验证（临时私有站 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`）：Function 6/6 用例通过（正常解析、无截止日、超长文本、无密钥 503、非 POST 405、错误路径 404），确认三件事——入口必须 `Deno.serve(handler)` 否则网关 60s 504 且日志为空；网关校验 `Origin`（curl 不带站点同源 Origin 直接 403 `sites_gateway_origin_forbidden`）；密钥只经 `Deno.env.get` 读取、响应体与日志不含密钥
+  - Function 侧（`functions/`：`index.ts` 入口、`handler.ts` 路由与信封、`deepseek.ts` 上游调用与归一化、`normalize.ts` 请求校验与 JSON 响应、`types.ts`）：`POST /functions/v1/app/parse`，体 `{text}`；400 空文本 / 413 超 8000 字 / 405 / 404 / 503 未配置密钥 / 504 上游超时 / 502 其他上游失败，错误体一律 `{ ok: false, error: 机器码 }`；无状态、不落库
+  - 前端侧（`src/lib/parser/llmParser.ts` + 16 单测）：`LLM_ENDPOINT='/functions/v1/app/parse'`、`LLM_TIMEOUT_MS=8000`、`LLM_MAX_CHARS=8000`；`createLlmParser({fetchImpl,timeoutMs,fallback})` 依赖注入便于测试；`canonicalizeTags` 把 AI 标签归一到词典规范名（与技能页/差距分析同名才会勾对）、词典外保留原样、忽略大小写去重；`normalizeLlmPayload` 丢非 `YYYY-MM-DD` 截止日、摘要截 300 字、全空返回 `null`；失败分类 `network|timeout|http|bad_response|text_too_long` 全部降级到 `keywordParser`；`ParsedJD.source: 'ai' | 'dictionary'` 贯穿到录入弹窗横幅（靛蓝"AI 已完成识别" / 琥珀"已用词典解析（AI 暂不可用）"）
+  - 修掉的两个真缺陷：① 上线首验 HTTP 200 但 UI 恒为琥珀——`handler.ts` 把 `parseJd` 自己返回的 `{ parsed }` 又包一层，前端解出的 `parsed.parsed` 是 undefined 走降级（沙箱版本是对的，移植时写坏）；修法是解包 + 新增 `functions/handler.test.ts`（6 个）断言扁平信封 `expect(body.parsed.parsed).toBeUndefined()`。② DeepSeek 会把公司名改成工商全称或凭空推测（旷视科技→量子科技、星辰科技→超星科技），Function 侧加"company 必须逐字出现在 JD 里（去空白比较）否则丢弃"+ prompt 明确禁止改写；该守卫又带来"必填公司名为空"的新问题，前端加 `backfillCompany()`：AI 缺 company 时只补这一个字段（用词典的确定性抽取），其余仍用 AI 结果，词典也抽不到就保持空缺
+  - 验证：161 单测（+24：18 llmParser + 6 Function 信封）/ lint 0 告警 / `tsc --noEmit` 干净 / build 通过（`index-41H3Tkuc.js` 246.24 kB / `index-B_aFG551.css` 26.94 kB）
+  - 部署：`prepare_site` action `48816441-3463-405f-85ff-b626efa410cb`（projectRoot 项目根、webDirectory `dist`、spa true、`functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）→ `publish_site` operation `01a27ede-7dca-7709-94d8-bc2af274bf06` → `published: true` / `succeeded` / `committed: true` / readiness `publication_completed`；站点仍公开、地址不变
+  - 公网复验（真实站点、真实 DeepSeek）：粘贴蚂蚁集团 JD → 靛蓝"AI 已完成识别"横幅，公司"蚂蚁集团"、岗位"Java 开发实习生（27 届）"、地点"杭州"、截止 2026-12-31，技术栈 chips 已归一为 Java·Spring Boot·MySQL·Redis；入库→卡片出现在"待投递"→删除走二次确认落库；粘贴 9071 字超长文本 → 不发请求直接降级、横幅转琥珀；实测时延热 1.3–1.8s、冷启动 3.4–4.8s（8s 前端超时线之下）；复验后已清空本机 localStorage 回首开状态（6 示例，截止日 12-18 / 12-21 / 12-25 / 12-30 / - / 12-15 + 技能 `Java/MySQL/React`、`seeded=1`），控制台 error/warn 为 0
+  - 顺带回到 main 的既有缺陷复核：`.实习罗盘.qoder.site` 被发布工具重写格式化，另加 `.gitignore` 忽略 `sandbox`（`4546897`）；临时 Vite 代理（本地转沙箱 Function）验证完已 `git checkout -- vite.config.ts` 还原
+  - 文档同步：DESIGN §2（M3-2 转为已实现）/§4（DeepSeek 依赖行）/§5（架构图加"站点 Function ──► DeepSeek API"）/§6（`llmParser.ts` 与 `functions/` 职责）/§8（M3-2 契约块：source 语义、AI 优先降级、8s/15s、逐字公司名 + 词典补位、标签归一、错误体、无状态）/§9（录入流程步骤与两种横幅文案）/§11（实测时延与安全口径）/§12（密钥与 Function 部署）/§13（M3-2 行）/§14（沙箱 6/6 与模型改写公司名的限制）；AGENTS §2（依赖服务）/§3（`functions/` 与 `sandbox/` 目录）/§7（Function 信封列入必测）/§8（7 条新踩坑）
 - 2026-12-14 M5 收尾两项用户验收通过 → 合并、推送、部署、公网复验（用户指令"验收通过，走合并推送部署"）：
   - 合并：`feat/m5-responsive-match`（自 main `aae7b80`，5 个提交 `b267c9e` / `81e79a4` / `276dbd9` / `6f1f850` / `2afe0c9`）以 `--no-ff` 合并 main，合并提交 `c7225a6`（15 文件 +557/-100）；开发分支保留未删
   - main 复跑：137 单测 / lint 0 告警 / `tsc --noEmit` 干净 / build 通过，产物指纹与分支一致（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB）
@@ -164,10 +177,14 @@
 | 示例数据截止日相对"首次载入当天"生成，本地与线上已有数据已过期 2 天 | 验收时易出现误红，误判为倒计时 bug | M3-1 验证时已清空本地示例并重载（日期相对 2026-11-30 生成）；线上 localStorage 属各访客本机，非代码缺陷 |
 | `App.tsx` 面板用 `key={tab}` 重挂载，切换标签后 DOM 焦点丢失（M5 新发现） | 键盘用户从标签栏按 Tab 进入页面内容需重新聚焦一次；鼠标用户无感 | 本轮判定超出 M5 前三项范围未改，记为已知问题；若后续要补可访问性再单独处理（改为保留挂载或切页后主动 focus 面板） |
 | M5 前三项的视觉截图仍未落盘（浏览器面板隐藏报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`） | 不影响功能；按 2026-12-02 决定截图由用户自行准备 | 用户验收时自行截取 |
+| **M3-2 线上产物来自未合并的 `feat/m3-2-llm-parser`（`4546897`），main 仍是 M5 版本** | 用户若验收后不满意，线上与 main 不一致；回退需再部署一次 | 用户验收通过后 `--no-ff` 合并 main → 推送 → 按 main 复跑并再部署一次 |
+| M3-2 临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone` 与本地 `sandbox/` 目录仍在 | 云端多一个私有站点；本地目录已 gitignore，不影响仓库 | 主站验收通过后按用户确认删除（涉及删云端资源，不自行操作） |
+| DeepSeek 会把公司名写成工商全称或凭空推测（旷视→量子、星辰→超星） | 已用"逐字命中才收"+ 前端词典补位兜住，但极端情况下公司名仍可能空缺需手填 | 已作为数据可信度约束写进 DESIGN §8/§14，不再追加改动 |
+| AI 解析时延受 Function 冷启动影响（热 1.3–1.8s、冷 3.4–4.8s） | 首次粘贴可能要等数秒；仍在前端 8s 超时线内，不会误降级 | 记 DESIGN §11 实测口径；若日后要压到 2s 内需换模型或预热，属加时项 |
 
 ## 7. 待我决策的问题
 - （已解决 2026-11-30：文档口径冲突——DESIGN §5/§4 与 AGENTS §2 的"纯前端、无后端"同 §14 的大模型 Function 决策矛盾；DESIGN §11"解析小于 100ms"与大模型秒级延迟矛盾。经用户授权按"业务数据只存本机、服务端调用无状态不落库；100ms 仅约束词典解析"改写，见 DESIGN §2/§4/§5/§10/§11/§13/§14）
-- （已解决 2026-11-25：Qoder Sites 支持服务端 Function + 数据库 + Secret，具备安全调用大模型的条件，结论已记 DESIGN §14；**用户已决策做大模型解析（2026-11-25）**；排期确认先 M2 后 M3；实现路径待 M3 开工时小实验验证后再定。**2026-12-02 用户改为暂时搁置 M3-2**，日后是否启用再议）
+- （已解决 2026-11-25：Qoder Sites 支持服务端 Function + 数据库 + Secret，具备安全调用大模型的条件，结论已记 DESIGN §14；**用户已决策做大模型解析（2026-11-25）**；排期确认先 M2 后 M3；实现路径待 M3 开工时小实验验证后再定。**2026-12-02 用户改为暂时搁置 M3-2**；**2026-12-14 用户重新启用**，2026-12-16 定案：DeepSeek API + 路径 α（站点 Function + 用户自备密钥）+ 降级策略 A（AI 优先、失败自动降级词典）+ 先沙箱后主站 + 超时 8s/15s，已开发完成并部署线上待验收）
 - （已解决 2026-11-24：dnd-kit 配套版本经 npm registry 核实为 core 6.3.1 / sortable 10.0.0 / utilities 3.2.2；2026-11-28 定案只装 core + utilities、不引入 sortable，package.json 已按此锁定，DESIGN §4 已更正）
 - （已解决 2026-11-24：存储 key 前缀由 `internboard:v1:` 统一为 `intern-compass:v1:`，与产品/仓库名对齐；决策当时 storage 尚未实现、无迁移成本，后已在 M1-2 按新前缀实现，DESIGN §7 已同步）
 - （已解决 2026-11-23：产品名称定为"实习罗盘"，主色靛蓝；Node 用当前环境的 24，文档已同步）
@@ -209,7 +226,16 @@
 - 2026-12-14：`useMemo` 等钩子必须写在 `if (jobs.length === 0) return <BoardEmptyState />` 早退之前，否则空看板与有数据两条路径钩子数不一致，React 报 "rendered fewer hooks than expected"。
 - 2026-12-14：逐步给子组件加必填 prop（`BoardColumn` 先要 `matches`、`BoardPage` 后传值）时，HMR 把新版子组件热插到旧版父组件上，控制台留下成串 `<BoardColumn> component` 崩溃信息，属编辑期中间态噪声；判据是全部编辑结束后**全新 reload** 再读控制台（本轮末次 reload 后 error/warn 为 0）。同轮再次踩到"顶层页面的旧内存状态在下次 persist 时写回，抹掉脚本刚注入的测试岗位"——注入后必须 reload 顶层页面。（已入 AGENTS §8）
 
+- 2026-12-16：站点 Function 入口文件必须自己调用 `Deno.serve(handler)`，只导出 `handler` 时网关会 60s 504 且**函数日志为空**——现象像"上游超时"但根因是进程从未起来，先看入口再查上游。（已入 AGENTS §8）
+- 2026-12-16：Function 响应的信封层级要和前端解析代码逐字对齐——`parseJd()` 已返回 `{ parsed }`，`handler` 再写 `{ ok: true, parsed: result }` 就成了 `parsed.parsed`，前端 `normalizeLlmPayload(undefined)` 判 null 走降级，表现为**HTTP 200 但 UI 恒为琥珀"AI 暂不可用"、无任何报错**。沙箱版本是对的，移植到主站时写坏；修法是解包 + 给 `handler` 补一条断言扁平信封的单测（`expect(body.parsed.parsed).toBeUndefined()`）。（已入 AGENTS §8）
+- 2026-12-16：站点网关校验 `Origin`，curl 不带站点同源 Origin 调 `/functions/v1/*` 直接 403 `sites_gateway_origin_forbidden`；这也让"本地 dev + Vite 代理到沙箱 Function"走不通——`changeOrigin` 改的是 Host 不是 Origin，AI 链路只能在已部署域名下验。临时代理验完已 `git checkout -- vite.config.ts` 还原。（已入 AGENTS §8）
+- 2026-12-16：大模型会**改写公司名**（旷视科技→量子科技、星辰科技→超星科技）而非逐字摘录，"看起来解析成功"其实数据是假的。必须在服务端做"company 去掉空白后必须是 JD 原文子串"守卫并在 prompt 里明禁改写/缩写/按品牌推测；守卫之后必填字段会空，再在前端用词典确定性抽取补位（只补 company，其余仍用 AI 结果），否则用户会以为功能坏了。（已入 AGENTS §8）
+- 2026-12-16：`evaluate_script` 没有 `timeout` 参数且硬性 15s 封顶，"粘贴 → 等 AI 返回 → 读 DOM"写在同一个脚本里必超时；拆成"点按钮/填文本"和"等待后再查询"两轮，并给 Function 冷启动（实测 3.4–4.8s）留足间隔。（已入 AGENTS §8）
+- 2026-12-16：脚本点完"粘贴 JD"立刻查 textarea 会拿到 `NO_TEXTAREA_AFTER_CLICK`——React 渲染是异步的，必须另起一轮再查 DOM。（已入 AGENTS §8）
+
 ## 9. 重要变更记录
+- 2026-12-16：用户告知主站密钥已录入 → 部署 M3-2 到 Qoder Sites 并公网复验 AI 链路：`prepare_site` action `48816441-3463-405f-85ff-b626efa410cb`（新增 `functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`，其余参数同前：webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）→ `publish_site` operation `01a27ede-7dca-7709-94d8-bc2af274bf06` → `published: true` / `succeeded` / `committed: true`。线上首次具备服务端 AI 能力，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone（产物 `index-41H3Tkuc.js` 246.24 kB）。公网实测蚂蚁集团 JD 走通 AI 全链路（靛蓝横幅 + 四字段 + 归一化 chips）、超长文本降级为琥珀横幅。**当次按红线未合并 main、未推送**——AGENTS §9 要求合并前由用户本人在浏览器确认效果，现等用户验收；验收通过后才合并、推送并按 main 再部署一次。
+- 2026-12-16：M3-2 大模型 JD 解析开发完成（`feat/m3-2-llm-parser`，4 个提交 `d4a8a66` / `de4a5c0` / `16f7493` / `4546897`）——按用户定的"DeepSeek + 路径 α（站点 Function + 自备密钥）+ 降级策略 A（AI 优先失败转词典）+ 先沙箱后主站"落地：新建 `functions/`（index/handler/deepseek/normalize/types，无状态、密钥只经 `Deno.env.get`）与 `src/lib/parser/llmParser.ts`（8s 超时、8000 字上限、标签词典归一、五类失败降级），`ParsedJD` 增 `source: 'ai' | 'dictionary'`，录入弹窗按来源显示两种横幅。沙箱 6 项全过、主站首轮验证暴露双层 `parsed` 与"模型改写公司名"两个真缺陷并修复（含 company 逐字守卫与前端词典补位）。161 单测（+24）/ lint / tsc / build 全过。DESIGN §2/§4/§5/§6/§8/§9/§11/§12/§13/§14、AGENTS §2/§3/§7/§8 同步。
 - 2026-12-14：用户验收 M5 收尾两项通过后指示"走合并推送部署"——`feat/m5-responsive-match` 以 `--no-ff` 合并 main（`c7225a6`，15 文件 +557/-100），main 复跑 137 单测 / lint / `tsc --noEmit` / build 全过（`index-CIaP9Mql.js` 243.86 kB / `index-B_aFG551.css` 26.94 kB），`git push origin main` 完成 `aae7b80..c7225a6`（部署后另有文档与站点记录提交同日推送，main 与 origin/main 一致），并部署 Qoder Sites（`prepare_site` action `938b5a43` → `publish_site` operation `01a272ed-7f3c-781e-855a-ca6858af9571` → `published: true` / `committed: true`）。线上升级为含匹配度与响应式修复的最新版，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone。公网复验匹配度徽章与详情进度条/理由、375 与 1280 无溢出与 `max-w-[1400px]` 封顶、键盘拖拽全链路（拾起→换列→落库→Esc 取消→Enter 详情）、控制台零 error/warn 全部通过；复验后已清空本机测试数据回首开状态。**至此 M1–M5 全部完成并上线**，剩余为可选加分项（面试复盘记录、深色模式）。开发分支保留未删。
 - 2026-12-14：M5 收尾开发完成（`feat/m5-responsive-match`，5 个提交 `b267c9e` / `81e79a4` / `276dbd9` + `6f1f850` / `2afe0c9` 文档）——响应式复查（375/768/1024/1280/1440/1920 六档实测，修掉提醒条 pill 撑破 375px 页面的真缺陷、看板加 `max-w-[1400px]` 居中封顶）与"可以做"加分项第 1 项岗位匹配度（`lib/match.ts` 重合率 + 卡片徽章 + 详情进度条与一句话理由，阈值 70/40 三档）。为此把空看板拆到 `BoardEmptyState.tsx`、徽章拆到 `MatchBadge.tsx` 以守 200 行上限（`BoardPage` 180 行，仅搬移）。137 单测（+17）/ lint / tsc / build 全过，浏览器脚本实测通过。当次按 AGENTS §9 红线只停在 feat 分支等用户验收，同日验收通过后合并 `c7225a6` 并推送部署（见本节日第一条）。
 - 2026-12-14：用户确认本轮范围与流程——只做响应式复查 + 岗位匹配度，不改 `App.tsx` 的 `key={tab}` 焦点丢失，M3-2 继续搁置，授权修改三份文档；改完只提交 feat 分支并自测，验收后才合并/推送/部署；13 个已合并的历史本地分支保留，等项目全部收尾再统一删除。
@@ -262,6 +288,11 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
+### 2026-12-16 / M3-2 大模型 JD 解析（feat/m3-2-llm-parser，已部署线上，等用户浏览器验收）
+- 给 Qoder 的关键 prompt："检查当前项目的状态，看看下一步任务"；"那你把这个改动提交了吧，提交好之后准备做 M3-2 大模型解析工作，给我方案"；"1. 我用的是 Deepseek 的 API，如有需要，你告诉我填写密钥的步骤 2.调用路径选 α 3.降级策略选 A 4. 先在一个临时私有站点验证"；"密钥已录入，继续部署沙箱跑测试"；"三点都确认，开始写主站代码"；"密钥已经在主站录入完毕，你看看好了吗"
+- 效果：粘贴 JD 后由 DeepSeek 抽取公司/岗位/地点/截止日/技术栈/要求，录入弹窗顶部显示靛蓝"AI 已完成识别"横幅，技术栈按词典规范名归一（Java·Spring Boot·MySQL·Redis），与技能页、差距分析、匹配度共用同一套标签名；Function 不可用、超时、超长或载荷不合法时自动改走词典并显示琥珀横幅，主流程永不因 AI 失败而中断。业务数据仍只存本机，Function 完全无状态、不落库，密钥只在站点 Secret 里、不进代码与 Git
+- 遇到的问题与怎么让 Qoder 解决的：① 沙箱跑通后移植主站出现"HTTP 200 但恒为降级"——定位到 `handler` 把 `parseJd` 的 `{parsed}` 又包一层，前端读 `parsed.parsed` 拿不到值；修信封并补 6 条 Function 侧单测，其中断言扁平结构的那条正是防回归；② 本地想用 Vite 代理直连沙箱 Function，curl 与浏览器都拿 403 `sites_gateway_origin_forbidden`，读网关行为确认它校验 Origin 而 `changeOrigin` 只改 Host，于是放弃本地验 AI、改走"部署后在真实域名复验"，代理配置还原；③ Function 首版部署后 60s 504 且日志空白，逐层排除后确认入口缺 `Deno.serve(handler)`；④ 用户提供的真实 JD 里公司名被模型改成"量子科技/超星科技"这类没出现过的全称，改成服务端"去空白后必须是原文子串否则丢弃"+ prompt 明禁改写，随之出现的"公司名为空"再在前端用词典抽取补位（只补 company）；⑤ `evaluate_script` 15s 硬上限装不下"点击 + 等冷启动 + 读 DOM"，拆两轮调用；点完按钮立刻查 textarea 拿到 `NO_TEXTAREA_AFTER_CLICK` 也是同一类 React 异步渲染问题；⑥ 超长文本降级用例初版只造了 7071 字（未过 8000 线）误判"没降级"，把重复次数提到 1800（9071 字）后正确转琥珀；⑦ 密钥全程由用户在站点设置 UI 里录入，AI 侧只在 `Deno.env.get` 读、断言错误响应体不含密钥字符串，避免任何环节把密钥写进聊天、代码或日志
+
 ### 2026-12-14 / M5 收尾：响应式复查 + 岗位匹配度（feat/m5-responsive-match，用户验收通过后合并 `c7225a6` 并部署上线）
 - 给 Qoder 的关键 prompt："本轮任务做'响应式复查'收尾，加分项只做岗位匹配度；内置浏览器面板可以打开；不做（App.tsx 焦点修复）；M3-2 本轮不做；授权修改文档；确认（验收后才合并部署）；13 个已合并分支先不管，等项目完成全部合并 main 后再删"；"接下来给我要完成的任务的方案，不要写代码，方案需包含：完成什么 / 文件清单 / 思路与备选 / 验证与提交；我确认之后你再动手"；"可以，开始执行方案"；"验收通过，走合并推送部署"
 - 效果：看板卡片右下角出现"匹配 N%"三档徽章（靛蓝/琥珀/中性灰），点进详情看到匹配度进度条 + 一句话理由（"5/7 项技术要求已掌握，还差 Redis、Docker"），技术栈 chips 同步按已掌握/还差上色；没勾技能或岗位没解析出技术栈时徽章整体缺席并在详情给引导，不出现误导性 0%。手机侧修掉一个真缺陷：375px 下提醒条 pill 把页面撑出 209px 横向溢出、看板被推出首屏，现在 pill 单行横滚、首屏可见卡片；1920 宽屏看板封顶 1400px 居中，列宽不再无限拉伸
