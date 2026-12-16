@@ -1,4 +1,4 @@
-import type { ParsedJD } from './types.ts'
+import type { ParsedJD } from './normalize.ts'
 
 const API_URL = 'https://api.deepseek.com/chat/completions'
 const MODEL = 'deepseek-chat'

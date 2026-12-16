@@ -8,7 +8,7 @@
 - 必读文档：设计见 @DESIGN.md，进度见 @PROGRESS.md
 
 ## 2. 环境与常用命令
-- 操作系统 / 终端：Windows；用户手动执行用 PowerShell，给出的命令必须能在 PowerShell 直接运行，禁止给只能在 bash 下运行的命令（如 `rm -rf`、`export`、`&&` 链式写法请改用 `;`）。AI 会话内的 shell 实际是 Git Bash（2026-11-24 确认），AI 自己执行命令时按 bash 语法，不受此限。
+- 操作系统 / 终端：Windows；用户手动执行用 PowerShell，给出的命令必须能在 PowerShell 直接运行，禁止给只能在 bash 下运行的命令（如 `rm -rf`、`export`、`&&` 链式写法请改用 `;`）。AI 会话内终端以当前会话环境为准（2026-11-24 曾用 Git Bash，2026-12-16 确认当前终端为 Windows PowerShell 5.1）。
 - 运行时与版本：Node.js 24（实际开发环境，兼容 22+；2026-11-23 确认）
 - 包管理 / 构建工具：npm + Vite
 - 以下命令均在项目根目录执行：
@@ -45,10 +45,9 @@ src/
 functions/         站点 Function（Deno 边缘运行时，M3-2 起存在，不进 Vite 构建）
   index.ts         入口：必须调用 Deno.serve(handler)，否则网关 60 秒 504 且日志为空
   handler.ts       路由与入参校验，返回 { ok, parsed } 或 { ok: false, error: 机器可读码 }
+  handler.test.ts  Function 响应信封与异常码单元测试
   deepseek.ts      调 DeepSeek + 归一化（company 必须逐字出现在 JD 原文里）
-  normalize.ts     请求体解析与 JSON 响应工具
-  types.ts         Function 侧自己的类型（与前端不共享，Deno 运行时无法 import src/）
-sandbox/           临时验证用的独立私有站点源码（已 gitignore，可随时删除）
+  normalize.ts     请求体解析、Function 侧 ParsedJD 类型定义与 JSON 响应工具
 ```
 - 目录现状（2026-12-14 匹配度与响应式复查后核对）：已建 `components/`（CompassLogo、EmptyState、Modal、SampleBanner、TabBar、tabs）、`features/board/`（BoardColumn、BoardPage、BoardEmptyState、DraggableJobCard、JobCard、JobDetailModal、DeleteJobDialog、MatchBadge、UpcomingBar、keyboardDnd、StatusChip、columnStyles）、`features/jd-input/`（JdInputModal、ParsedJobForm、TechTagPicker）、`features/skills/`（SkillsPage、JobTagSection、DictTagSearch、SkillChip，M4 起可勾选）、`features/gap/`（GapPage，M4 起为排行页）、`lib/parser/`（dictionary、aiTerms、keywordParser、cleanup、**llmParser**，M3-2 起 AI 优先 + 自动降级词典）、`lib/`（board、date、gap、job、match、seed、storage、upcoming）。**尚未创建**：`components/` 的 Button / Tag（按需补）。
 - 单文件超 200 行时的拆法（M5 实践）：把纯逻辑与子弹窗平移到同目录新文件（`keyboardDnd.ts` 收键盘拖拽的键位/播报/坐标器，`DeleteJobDialog.tsx` 收删除确认弹窗，`tabs.ts` 收 tab id 生成函数，`BoardEmptyState.tsx` 收空看板与状态一览，`MatchBadge.tsx` 收匹配度徽章与三档静态类名表），只做搬移不改行为，避免为凑行数做大范围重构。

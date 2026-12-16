@@ -150,9 +150,11 @@ todo → applied → written → interview → offer
 - 匹配时忽略大小写；英文别名要用单词边界，避免 "Java" 误匹配 "JavaScript"。
 
 ## 8. 接口契约
-本项目没有后端 HTTP 接口，以下为模块间的内部接口契约。
+本项目业务数据不出本机，仅 M3-2 大模型解析通过无状态站点 Function 代理调用；以下为模块间的内部接口契约与 Function 端点契约。
 
 ```ts
+type ParserSource = 'ai' | 'dictionary';
+
 interface ParsedJD {
   company?: string;
   title?: string;
@@ -160,6 +162,7 @@ interface ParsedJD {
   deadline?: string;     // 'YYYY-MM-DD'
   techTags: string[];
   requirements: string;
+  source: ParserSource;  // 出身证明，仅活在确认表单里，不写入 Job
 }
 
 interface JDParser {
@@ -175,14 +178,14 @@ interface TagCount { tag: string; activeCount: number }
 function collectJobTags(jobs: Job[]): TagCount[];
 function computeGap(jobs: Job[], mastered: string[]): GapItem[];
 
-// lib/storage.ts
+// lib/storage.ts（SaveResult = { ok: boolean; error?: StorageError }）
 function loadJobs(): Job[];
-function saveJobs(jobs: Job[]): { ok: boolean; error?: StorageError };
+function saveJobs(jobs: Job[]): SaveResult;
 function loadSkills(): SkillState;
-function saveSkills(s: SkillState): { ok: boolean; error?: StorageError };
+function saveSkills(s: SkillState): SaveResult;
 function getLastLoadError(): StorageError | null; // 读取最近一次 load 的错误，读后清除；供 UI 层弹提示
 function hasSeeded(): boolean;
-function markSeeded(): { ok: boolean; error?: StorageError };
+function markSeeded(): SaveResult;
 
 // lib/seed.ts
 function ensureSeed(): { jobs: Job[]; skills: SkillState; didSeed: boolean; saveError?: StorageError };
@@ -215,9 +218,7 @@ function removeSamples(jobs: Job[]): Job[];
 **M3-2 大模型解析（2026-12-16 启用，`feat/m3-2-llm-parser`）**：
 
 ```ts
-// types.ts：ParsedJD 新增来源字段，界面据此区分提示文案
-type ParserSource = 'ai' | 'dictionary'
-interface ParsedJD { /* …原有字段… */ source: ParserSource }
+// types.ts：ParsedJD 已含 source: ParserSource，界面据此区分提示文案（见上方定义）
 
 // lib/parser/llmParser.ts
 const LLM_ENDPOINT = '/functions/v1/app/parse'
@@ -352,7 +353,7 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 | 纯前端 + localStorage | 免登录、打开即用，评委上手零成本；也避免依赖 Qoder Sites 的后端能力 | 后端 + 数据库：需要账号体系，增加评委使用门槛，且部署不确定 |
 | JD 解析先用关键词词典，大模型作为后续增强 | 词典离线可用、结果稳定、响应快，M3-1 即可跑通主流程；大模型调用需保护密钥，只能放服务端（用户 2026-11-25 决策采用，2026-11-30 确认排在 M3-2） | 一开始只依赖大模型：一旦不可用整个主流程失效，且需先解决部署与密钥；前端直连大模型：会泄露密钥 |
 | 解析结果必须经用户确认 | 规则解析会出错，不能让错误数据直接入库 | 全自动入库：错误数据会污染差距分析 |
-| `JDParser` 接口抽象 | 以后若 Qoder Sites 支持后端调用模型，只需新增实现，不改界面 | 解析逻辑写死在组件中：以后替换要大改 |
+| `JDParser` 接口抽象 | M3-2 新增 `llmParser.ts` 实现（经站点 Function 调模型），界面层未改 | 解析逻辑写死在组件中：以后替换要大改 |
 | 不用前端路由，用状态切换标签 | 避免静态部署后刷新 404 | React Router：需要部署端配置回退规则，风险不确定 |
 | 截止日期存本地日期字符串 | 避免 UTC 转换造成日期差一天 | 存 ISO 时间戳：时区换算易出错 |
 | 看板允许自由拖拽 | 真实投递流程不一定线性（比如笔试后直接挂） | 强制顺序流转：限制用户 |
@@ -387,7 +388,7 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 
 ## 14. 风险与待决问题
 - 【已确认 2026-11-25】Qoder Sites 支持服务端 Function、数据库与 Secret（密钥放服务端），具备安全调用大模型的条件。**用户已决策采用大模型解析（2026-11-25）**。
-- 【已确认 2026-11-30】M3 拆为 **M3-1（关键词词典解析，纯前端，先做）** 与 **M3-2（大模型解析增强，后做，可选）**：M3-1 即可满足 §13 的 M3 完成标志且不引入任何后端依赖；M3-2 开工前先做小实验验证延迟 / 成本 / 套餐支持，实现路径（自带 key 的 Function vs Qoder Cloud Agents）据实验结果再定。**降级策略**：大模型不可用、超时或失败时自动回退词典解析并在界面提示，词典因此永久保留（§10 已同步）。本条所述服务端调用为无状态解析，不涉及后端存储与账号，仍在 §2"明确不做"范围之外。
+- 【已确认 2026-11-30，后续实验与 M3-2 均已完成】当时决定将 M3 拆为 **M3-1（关键词词典解析，纯前端，先做）** 与 **M3-2（大模型解析增强，后做，可选）**：M3-1 即可满足 §13 的 M3 完成标志且不引入任何后端依赖；M3-2 开工前先做小实验验证延迟 / 成本 / 套餐支持再定路径（见下方 12-02 与 12-16 记录）。**降级策略**：大模型不可用、超时或失败时自动回退词典解析并在界面提示，词典因此永久保留（§10 已同步）。本条所述服务端调用为无状态解析，不涉及后端存储与账号，仍在 §2"明确不做"范围之外。
 - 【实验已做，2026-12-02 补记文档】M3-2 的实现路径小实验早在 2026-11-30 的一次会话中已完成（当时未写入本文档）：搭建临时私有站点部署解析 Function 并配置 Secret，两种方案各跑 3 轮，**Function + 自带 key 平均 685ms、Qoder Cloud Agents 平均 2.21s，JSON 解析成功率均为 100%**，结论倾向 Function 方案，实验资源已清理；踩坑是模型名配置值含空格会导致调用失效，需 `trim()`。该组数据按用户确认补记，本次会话未复现。**2026-12-02 用户曾决定暂时搁置 M3-2，2026-12-14 重新启用**（本轮范围经用户确认：DeepSeek + 站点 Function + 自建密钥，先临时私有沙箱验证再上主站）。
 - 【M3-2 已实现，2026-12-16】沙箱复验（临时私有站点，6 段 JD）：DeepSeek 解析成功率 100%、浏览器端到端暖实例 1.1–1.6 秒（上游 574–1077ms）、冷启动首请求约 4.9 秒；6 种异常分支均在 1.1 秒内返回稳定错误码且响应体不含密钥。词典按 §10 永久保留为降级路径，AI 不可用时主流程完全可用（已实测：横幅转琥珀、字段仍由词典填全）。
 - 【M3-2 已知边界】模型会把公司名"改写"而非"摘录"（实测把"旷视科技"答成"量子科技"、"星辰科技"答成"超星科技"，同一段短 JD 两次调用给出过两个不同公司名），因此 §8 规定 company 只接受逐字出现在原文里的值，否则省略并由词典抽取补位；这也是"解析结果必须经用户确认"（§10）在本里程碑被真正用到的原因。技术栈、岗位名、地点、截止日在多轮实测中未出现编造。
