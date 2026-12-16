@@ -103,6 +103,13 @@ export interface LlmParser extends JDParser {
   parseTracked(text: string): Promise<LlmParseOutcome>
 }
 
+/** Function 侧只接受逐字出现在 JD 里的公司名，模型改写成工商全称时会被丢弃；这里用词典的确定性抽取补位 */
+async function backfillCompany(parsed: ParsedJD, text: string, fallback: JDParser): Promise<ParsedJD> {
+  if (parsed.company) return parsed
+  const dict = await fallback.parse(text)
+  return dict.company ? { ...parsed, company: dict.company } : parsed
+}
+
 export function createLlmParser(
   deps: { fetchImpl?: typeof fetch; timeoutMs?: number; fallback?: JDParser } = {},
 ): LlmParser {
@@ -118,7 +125,8 @@ export function createLlmParser(
         return { parsed: await fallback.parse(text), via: 'dictionary', failure: 'text_too_long' }
       }
       try {
-        return { parsed: await requestLlm(text, fetchImpl, timeoutMs), via: 'ai' }
+        const parsed = await requestLlm(text, fetchImpl, timeoutMs)
+        return { parsed: await backfillCompany(parsed, text, fallback), via: 'ai' }
       } catch (e) {
         return { parsed: await fallback.parse(text), via: 'dictionary', failure: classify(e) }
       }

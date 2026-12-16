@@ -98,6 +98,35 @@ describe('createLlmParser 成功链路', () => {
     expect(parsed.company).toBe('字节跳动')
     expect(parsed.source).toBe('ai')
   })
+  it('AI 缺公司名时只补 company，其余字段仍用 AI 结果', async () => {
+    const noCompany = {
+      ok: true,
+      parsed: { title: '后端开发实习生', techTags: ['RAG'], requirements: '熟悉 RAG' },
+    }
+    const fetchImpl = vi.fn(async () => jsonResponse(noCompany))
+    const fallback = stubFallback({ company: '星辰科技', techTags: ['Go', 'Java'] })
+    const outcome = await createLlmParser({ fetchImpl: fetchImpl as unknown as typeof fetch, fallback }).parseTracked('【星辰科技】后端开发实习生')
+    expect(outcome.via).toBe('ai')
+    expect(outcome.parsed).toEqual({
+      company: '星辰科技',
+      title: '后端开发实习生',
+      location: undefined,
+      deadline: undefined,
+      techTags: ['RAG'],
+      requirements: '熟悉 RAG',
+      source: 'ai',
+    })
+    expect(fallback.calls).toEqual(['【星辰科技】后端开发实习生'])
+  })
+
+  it('词典也抽不到公司名时保持空缺，不拿兜底结果填空', async () => {
+    const noCompany = { ok: true, parsed: { title: '后端开发实习生', techTags: ['RAG'], requirements: 'x' } }
+    const fetchImpl = vi.fn(async () => jsonResponse(noCompany))
+    const fallback = stubFallback({ company: undefined })
+    const outcome = await createLlmParser({ fetchImpl: fetchImpl as unknown as typeof fetch, fallback }).parseTracked('后端开发实习生')
+    expect(outcome.parsed.company).toBeUndefined()
+    expect(outcome.parsed.techTags).toEqual(['RAG'])
+  })
 })
 
 describe('createLlmParser 降级链路', () => {
