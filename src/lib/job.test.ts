@@ -9,6 +9,7 @@ const PARSED: ParsedJD = {
   deadline: '2026-12-31',
   techTags: ['Java', 'Redis'],
   requirements: '熟悉 Java 与 Redis',
+  source: 'dictionary',
 }
 
 function makeJob(overrides: Partial<Job> = {}): Job {
@@ -35,7 +36,7 @@ describe('createJobFromParsed', () => {
   })
 
   it('缺公司或岗位时落成空串，类型仍完整', () => {
-    const job = createJobFromParsed({ techTags: [], requirements: '' }, '原文')
+    const job = createJobFromParsed({ techTags: [], requirements: '', source: 'dictionary' }, '原文')
     expect(job.company).toBe('')
     expect(job.title).toBe('')
     expect(job.location).toBeUndefined()

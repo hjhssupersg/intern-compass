@@ -68,6 +68,7 @@ export function ParsedJobForm({ parsed, rawText, jobs, onAdd, onBack }: ParsedJo
           deadline: deadline || undefined,
           techTags: tags,
           requirements: requirements.trim(),
+          source: parsed.source,
         },
         rawText,
       ),
@@ -76,8 +77,16 @@ export function ParsedJobForm({ parsed, rawText, jobs, onAdd, onBack }: ParsedJo
 
   return (
     <div className="space-y-4">
-      <p className="rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-700">
-        已按词典解析，识别可能有偏差，请核对后加入看板
+      <p
+        className={
+          parsed.source === 'ai'
+            ? 'rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-700'
+            : 'rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700'
+        }
+      >
+        {parsed.source === 'ai'
+          ? 'AI 已完成识别，结果可能有偏差，请核对后加入看板'
+          : '已用词典解析（AI 暂不可用），识别可能有偏差，请核对后加入看板'}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">

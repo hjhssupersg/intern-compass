@@ -114,6 +114,7 @@ describe('keywordParser 异常输入', () => {
       deadline: undefined,
       techTags: [],
       requirements: '',
+      source: 'dictionary',
     })
   })
 
