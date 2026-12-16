@@ -14,12 +14,12 @@
 - [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
 
 ## 3. 当前任务
-- 任务：M1–M5 与 M3-2 全部开发、验收、合并、推送、最新部署及沙箱清理均已完成
-- 下一步：无必须任务；15 个已合并历史本地分支（含 `feat/m3-2-llm-parser`）按用户要求暂时保留
+- 任务：M1–M5 与 M3-2 全部开发、验收、合并、推送、最新部署、沙箱清理及历史分支清理均已完成
+- 下一步：无必须任务；本地与远端均仅保留 `main`
 - 当前卡点：无
 
 ## 4. 下一步
-1. 已合并的本地历史分支（14 个历史分支及 `feat/m3-2-llm-parser`）按用户 2026-12-16 指示暂时保留；可选加分项（面试复盘记录、深色模式）及观察项暂不处理。
+1. 已合并的 15 个历史本地分支已全部清理，仓库仅保留 `main`（与 `origin/main` 同步）；可选加分项（面试复盘记录、深色模式）及观察项暂不处理。
 2. 本地 dev server：5173 上如有遗留进程且不再需要时可关（AI 链路只能在已部署域名下验证，见 AGENTS §8）。
 3. M3-2 遗留观察（暂不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"。
 
@@ -229,6 +229,7 @@
 - 2026-12-16：脚本点完"粘贴 JD"立刻查 textarea 会拿到 `NO_TEXTAREA_AFTER_CLICK`——React 渲染是异步的，必须另起一轮再查 DOM。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
+- 2026-12-16：历史分支清理完成——经用户确认后用 `git branch -d` 删除全部 15 个已合入 `main` 的本地开发/修复分支（`feat/m1-skeleton` 至 `feat/m3-2-llm-parser`、`fix/lint-ignore-vite-cache`、`fix/undo-merge`），本地与远端仅保留 `main`。
 - 2026-12-16：云端收尾完成——用户已完成最新 `main` 部署并删除云端临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`；至此 M1–M5 及 M3-2 全部收官。
 - 2026-12-16：M3-2 验收后收尾合并（`main`）——用户确认浏览器验收通过并授权修复、合并、删除沙箱与推送；修正 `functions/deepseek.ts` 的 `ParsedJD` 类型导入路径（改指 `./normalize.ts`），同步 `AGENTS.md` / `DESIGN.md` / `PROGRESS.md` 不一致表述，`--no-ff` 合并 `feat/m3-2-llm-parser` 进 `main`（`c8ab1fe`）、删除本地 `sandbox/` 目录并推送 `origin/main`（`43b1f4a`；14 个历史分支及 `feat/m3-2-llm-parser` 按用户要求暂时保留）。
 - 2026-12-16：用户告知主站密钥已录入 → 部署 M3-2 到 Qoder Sites 并公网复验 AI 链路：`prepare_site` action `48816441-3463-405f-85ff-b626efa410cb`（新增 `functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`，其余参数同前：webDirectory `dist`、spa true、复用 projectId `01a2127d-7e20-7ef3-97a7-c439633a7a55`）→ `publish_site` operation `01a27ede-7dca-7709-94d8-bc2af274bf06` → `published: true` / `succeeded` / `committed: true`。线上首次具备服务端 AI 能力，地址不变且仍公开：https://intern-compass-aqhthz2hyy7.qoder.zone（产物 `index-41H3Tkuc.js` 246.24 kB）。公网实测蚂蚁集团 JD 走通 AI 全链路（靛蓝横幅 + 四字段 + 归一化 chips）、超长文本降级为琥珀横幅。**当次按红线未合并 main、未推送**——AGENTS §9 要求合并前由用户本人在浏览器确认效果，现等用户验收；验收通过后才合并、推送并按 main 再部署一次。
