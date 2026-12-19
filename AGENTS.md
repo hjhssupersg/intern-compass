@@ -148,7 +148,11 @@ functions/         站点 Function（Deno 边缘运行时，M3-2 起存在，不
 
 ## 9. Git 与提交约定
 - 分支策略：`main` 保持可运行；每个任务从 `main` 拉 `feat/xxx` 分支；**合并回 main 前须由用户在浏览器确认效果满意，AI 自测通过不构成合并条件**（2026-11-28 确认）。
-- 提交信息格式：`<类型>(<范围>): <简述>`，类型取 feat / fix / refactor / docs / test / chore，例如 `feat(board): 支持卡片拖拽改状态`。
+- 提交信息格式：`<类型>(<范围>): <简述>`，类型取 feat / fix / refactor / docs / test / chore。
+  - feat / fix 必须带范围，例如 `feat(board): 支持卡片拖拽改状态`、`fix(functions): 修正解析响应信封`。
+  - docs / chore 范围可选，跨模块时可省略，例如 `docs: 同步 M5 结论`、`chore: 合并 feat/xxx`。
+  - refactor / test 建议带范围。
+  - 合并分支用 `chore: 合并 <分支名>（简述）`。
 - 一次提交只做一件事，不要把无关改动混在一起。
 - 不要提交：`node_modules/`、`dist/`、`.env*`（`.env.example` 除外）、IDE 配置（确认 `.gitignore` 已包含）。
 
