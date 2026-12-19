@@ -4,7 +4,7 @@
 - 当前里程碑：**M1–M5 及 M3-2 大模型解析全部完成并已合并 `main`、推送远端与部署上线，临时沙箱（本地与云端）已清理完毕**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典
 - 整体进度：约 99%；DESIGN §2"必须"全部完成并上线（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项（用户确认暂不做）
 - 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问；**2026-12-19 这一轮已合并 `main` 并推送，但尚未重新部署，线上仍是上一版**）
-- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`436d25c`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**；另新增 `feat/local-ai-debug-proxy`（仅 `vite.config.ts` 的 dev 代理，本地可调试真实 AI 链路），AI 自测通过，**等用户浏览器验收**
+- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`436d25c`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**；另 `feat/local-ai-debug-proxy`（仅 `vite.config.ts` 的 dev 代理，本地可调试真实 AI 链路）已验收通过、合并 `main`（`3ba6e9e`）并推送 `origin/main`
 - 最后更新：2026-12-19
 
 ## 2. 里程碑清单
@@ -16,7 +16,7 @@
 
 ## 3. 当前任务
 - 任务：`feat/skills-gap-job-links-ui` 已验收通过、以 `--no-ff` 合并 `main`（`436d25c`）并推送 `origin/main`；main 上 162 单测 / lint / build 全过，`dist/` 为最新产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）
-- 追加任务：`feat/local-ai-debug-proxy` —— 本地 Vite dev 代理 `/functions` 到已部署站点并改写 `Origin`/`Referer`/`User-Agent`，用于本地调试真实 AI 链路；仅 dev 生效、不改产品运行时与线上产物。已自测通过，等用户浏览器验收后合并
+- 追加任务：`feat/local-ai-debug-proxy` —— 本地 Vite dev 代理 `/functions` 到已部署站点并改写 `Origin`/`Referer`/`User-Agent`，用于本地调试真实 AI 链路；仅 dev 生效、不改产品运行时与线上产物。已验收通过、以 `--no-ff` 合并 `main`（`3ba6e9e`）并推送 `origin/main`，main 复跑 162 单测 / lint / build 全过
 - 下一步：部署 Qoder Sites 并公网复验（当前会话未挂载站点部署工具 `prepare_site` / `publish_site` / `get_publish_status`）
 - 当前卡点：**部署未完成**——线上仍是旧产物 `index-41H3Tkuc.js` / `index-B_aFG551.css`，待获得 Qoder Sites 部署工具后执行
 
@@ -27,7 +27,7 @@
 4. M3-2 遗留观察（暂不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"。
 
 ## 5. 已完成记录
-- 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`，**自测通过，等用户浏览器验收**）：
+- 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`，**用户验收通过，已合并 `main` 并推送**）：
   - 需求与方案：用户希望本地也能调试真实 AI 链路；确认方案为 Vite dev 代理转发 `/functions` 到已部署站点并改写请求头，不改 `src/`、`functions/`、不加依赖/密钥、不改变 `dist/`。
   - 实现：`vite.config.ts` 增加 `server.proxy['/functions']`（`target` / `changeOrigin: true` / `configure` 里 `proxyReq.setHeader` 改写 `origin` 为站点同源、`referer` 为站点根、浏览器样式 `user-agent`）。
   - 自测：`curl` 带站点 `Origin` 直连线上 Function 200；本地 dev 代理请求返回 200 `{ok:true,parsed:{...}}`（3.5s 冷启动）；浏览器 `http://localhost:5173` 粘贴字节跳动 JD → Network POST `/functions/v1/app/parse` 200 → 靛蓝「AI 已完成识别」横幅 + 四字段/4 个规范技术标签正确；9440 字超长文本不发请求直接降级词典、琥珀横幅；控制台 error 0；`npm run test` 162 单测全过 / `npm run lint` 0 告警 / `npm run build` 通过（产物指纹不变 `index-BuGGQKCI.js`，`dist` 不含 `qoder.zone` 代理配置）。
@@ -250,7 +250,7 @@
 - 2026-12-19：用同源 iframe 做 375/1280 响应式复测时，`iframe` append 后下一轮调用立刻读到 `readyState === 'complete'`，但 React 还没挂载（`body.innerText` 为空、`document.documentElement` 可能为 null），直接测量会抛 `Cannot read properties of null`；必须再等一轮工具调用（让模块脚本执行完）再断言与测量。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
-- 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`）——`vite.config.ts` 增加 dev-only `/functions` 代理到 `https://intern-compass-aqhthz2hyy7.qoder.zone` 并改写 `Origin`/`Referer`/`User-Agent`；本地 `http://localhost:5173` 实测真实 AI 解析成功、超长文本仍降级词典；162 单测 / lint / build 通过且产物指纹不变。仅开发配置，不改线上行为、不需要重新部署；待用户验收后合并。
+- 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`）——`vite.config.ts` 增加 dev-only `/functions` 代理到 `https://intern-compass-aqhthz2hyy7.qoder.zone` 并改写 `Origin`/`Referer`/`User-Agent`；本地 `http://localhost:5173` 实测真实 AI 解析成功、超长文本仍降级词典；162 单测 / lint / build 通过且产物指纹不变。仅开发配置，不改线上行为、不需要重新部署。用户验收"满意"后以 `--no-ff` 合并 `main`（`3ba6e9e`）并推送 `origin/main`（`4ddf4f0..3ba6e9e`），开发分支保留未删。
 - 2026-12-16：历史分支清理完成——经用户确认后用 `git branch -d` 删除全部 15 个已合入 `main` 的本地开发/修复分支（`feat/m1-skeleton` 至 `feat/m3-2-llm-parser`、`fix/lint-ignore-vite-cache`、`fix/undo-merge`），本地与远端仅保留 `main`。
 - 2026-12-16：云端收尾完成——用户已完成最新 `main` 部署并删除云端临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`；至此 M1–M5 及 M3-2 全部收官。
 - 2026-12-16：M3-2 验收后收尾合并（`main`）——用户确认浏览器验收通过并授权修复、合并、删除沙箱与推送；修正 `functions/deepseek.ts` 的 `ParsedJD` 类型导入路径（改指 `./normalize.ts`），同步 `AGENTS.md` / `DESIGN.md` / `PROGRESS.md` 不一致表述，`--no-ff` 合并 `feat/m3-2-llm-parser` 进 `main`（`c8ab1fe`）、删除本地 `sandbox/` 目录并推送 `origin/main`（`43b1f4a`；14 个历史分支及 `feat/m3-2-llm-parser` 按用户要求暂时保留）。
@@ -308,7 +308,7 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
-### 2026-12-19 / 本地 AI 调试代理（feat/local-ai-debug-proxy，自测通过等用户验收）
+### 2026-12-19 / 本地 AI 调试代理（feat/local-ai-debug-proxy，用户验收通过，已合并 main 并推送）
 - 给 Qoder 的关键 prompt："当前项目的情况是，JD解析的AI链路在本地没法使用是吧"；"我现在希望本地也能调试真实AI链路，要不你先给我一个方案，方案内容包括：1.本次任务主要完成什么 2.要新建/修改的文件清单... 4.验证与提交的过程"；"可以，开始吧"
 - 效果：本地 `npm run dev` 后直接在 `http://localhost:5173` 粘贴 JD，POST `/functions/v1/app/parse` 经 Vite dev 代理转发到已部署站点 Function 并返回 200，界面显示靛蓝「AI 已完成识别」横幅与正确字段；超长文本仍直接降级词典显示琥珀横幅；无需本地配置密钥或新增依赖，`dist/` 与线上行为不变
 - 遇到的问题与怎么让 Qoder 解决的：① 5173 被遗留 Vite 进程占用，先停掉再以 `--strictPort` 重启以加载新配置；② 仅把 `Origin` 改写为站点同源时 Vite 代理报 `Client network socket disconnected before secure TLS connection was established`（网关/WAF 拦非浏览器请求：无 UA 的 Node https 返回 403 `BOT_DETECTED`，仅 UA 仍可能 TLS reset，仅 Referer 仍 403），补齐 `Referer` + 浏览器样式 `User-Agent` 后本地代理 200 走通；③ 代理只走线上 Function，不能用来调试本地 `functions/` 源码改动（需另行评估本地 Deno/Node 启动方案）
