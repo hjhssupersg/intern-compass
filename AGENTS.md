@@ -142,6 +142,8 @@ functions/         站点 Function（Deno 边缘运行时，M3-2 起存在，不
 - `evaluate_script` 没有 `timeout` 参数且硬上限 15 秒，任何等 AI 返回的脚本都不能写成 `await`；改"发起请求后把结果挂 `window.__x` 立即返回，下一次调用再轮询读"。（2026-12-16 踩坑）
 - 内置浏览器里点按钮后**同步**查 DOM 会拿不到 React 刚渲染的节点（如点"＋ 粘贴 JD"后立即 `querySelector('textarea')` 返回 null），需拆成两次工具调用，让 React 先完成一次渲染。（2026-12-16 踩坑）
 - Function 冷启动首请求实测 3.4–4.9 秒（暖实例 1.1–1.8 秒），会顶到 DESIGN §11 的 3 秒软指标；前端 8 秒降级线留的就是这个余量，不要把它调到 3 秒以下，否则冷启动必然降级到词典。（2026-12-16 实测）
+- `GapItem` 只有 `tag / jobCount / priority / jobs`，没有 `id`；跨页打开岗位详情时要把 `onOpenJob(job.id)` 用在 `item.jobs` 的岗位引用上（方案草稿里的 `item.id` 是笔误）。（2026-12-19）
+- 同源 iframe 做响应式复测时，append 后下一轮调用可能已 `readyState === 'complete'` 但 React 还没挂载（`body.innerText` 为空、`documentElement` 可能为 null），要再等一轮工具调用再测量布局。（2026-12-19）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定

@@ -44,11 +44,20 @@ export interface SkillState {
 
 export type GapPriority = 'high' | 'medium' | 'low'
 
-/** 差距分析的一条排行项：某个未掌握标签在进行中岗位里出现的岗位数 */
+/** 技能/差距页里某个技术对应的进行中岗位引用（派生数据，不写入 localStorage） */
+export interface TagJobRef {
+  id: string
+  company: string
+  title: string
+  status: Status
+}
+
+/** 差距分析的一条排行项：某个未掌握标签在进行中岗位里出现的岗位数与具体岗位 */
 export interface GapItem {
   tag: string
   jobCount: number
   priority: GapPriority
+  jobs: TagJobRef[]
 }
 
 export type MatchTone = 'strong' | 'partial' | 'weak'

@@ -4,7 +4,8 @@
 - 当前里程碑：**M1–M5 及 M3-2 大模型解析全部完成并已合并 `main`、推送远端与部署上线，临时沙箱（本地与云端）已清理完毕**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典
 - 整体进度：约 99%；DESIGN §2"必须"全部完成并上线（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项（用户确认暂不做）
 - 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，**线上已由最新 `main` 重新部署**）
-- 最后更新：2026-12-16
+- 进行中：2026-12-19 在 `feat/skills-gap-job-links-ui` 完成技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色（AI 自测通过，**等用户浏览器验收，未合并 main、未推送、未部署**）
+- 最后更新：2026-12-19
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
@@ -14,16 +15,25 @@
 - [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
 
 ## 3. 当前任务
-- 任务：M1–M5 与 M3-2 全部开发、验收、合并、推送、最新部署、沙箱清理及历史分支清理均已完成
-- 下一步：无必须任务；本地与远端均仅保留 `main`
+- 任务：`feat/skills-gap-job-links-ui` 已完成技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色（AI 自测通过，**等用户浏览器验收；未合并 main、未推送、未部署**）
+- 下一步：用户验收通过后按 AGENTS §9 走合并与推送；如需上线再部署 Qoder Sites
 - 当前卡点：无
 
 ## 4. 下一步
-1. 已合并的 15 个历史本地分支已全部清理，仓库仅保留 `main`（与 `origin/main` 同步）；可选加分项（面试复盘记录、深色模式）及观察项暂不处理。
-2. 本地 dev server：5173 上如有遗留进程且不再需要时可关（AI 链路只能在已部署域名下验证，见 AGENTS §8）。
-3. M3-2 遗留观察（暂不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"。
+1. `feat/skills-gap-job-links-ui` 待用户浏览器验收；验收通过后再合并 `main`、推送与部署（均先征得用户确认）。
+2. 已合并的 15 个历史本地分支已全部清理，仓库本地与远端保留 `main` 与本轮开发分支；可选加分项（面试复盘记录、深色模式）及观察项暂不处理。
+3. 本地 dev server：5173 上如有遗留进程且不再需要时可关（AI 链路只能在已部署域名下验证，见 AGENTS §8）。
+4. M3-2 遗留观察（暂不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"。
 
 ## 5. 已完成记录
+- 2026-12-19 技能来源岗位、跨页岗位详情、提醒栏醒目化与匹配度区分度（`feat/skills-gap-job-links-ui`，**AI 自测通过，等用户浏览器验收；未合并 main、未推送、未部署**）：
+  - 范围：严格按 `scheme.md` 执行，仅改既有文件、不新增依赖、不改 `localStorage` key 与 `Job`/`SkillState` 数据结构
+  - 纯逻辑：`types.ts` 新增 `TagJobRef`（id/company/title/status，内存派生不落库）与 `GapItem.jobs`；`lib/gap.ts` 的 `TagCount` 新增 `activeJobs`、`activeCount === activeJobs.length`，`collectJobTags` 按标签收集去重后的进行中岗位引用（保持输入顺序，`closed` 排除，只在 closed 出现的标签 `activeJobs: []`），`computeGap` 透传到 `GapItem.jobs`；`gap.test.ts` 更新全部断言并补同岗位重复标签/closed 排除/输入顺序/纯函数不变性用例（12 tests）
+  - 跨页详情：`App.tsx` 新增 `detailJobId` 状态与顶部唯一 `JobDetailModal`（`computeJobMatch(detailJob, skills.mastered)` 现算匹配度 + `masteredCount`），`BoardPage` 移除局部状态与弹窗、改接 `onOpenJob`；`SkillsPage`/`JobTagSection`/`GapPage` 透传 `onOpenJob`，技能页与差距页点击岗位胶囊原地打开详情、关闭后停留原页
+  - 界面：`SkillChip` 支持 `title`；`JobTagSection` 新增"查看对应岗位 / 收起岗位来源"默认收起开关，展开按标签列技能 chip 与进行中岗位胶囊（`activeJobs` 为空显示"仅出现在已结束岗位"）；`GapPage` 每条排行项下直接列岗位胶囊，>4 个默认展示前 3 个并可"展开其余 N 个 / 收起"；`UpcomingBar` 按 `hasUrgent`（`days <= 3` 含已过期）切换玫红/琥珀语义横幅、左侧 `border-l-4` 强调条、警示图标、实心计数角标、白底描边 pill；`MatchBadge` 改交通灯实心白字 `text-[11px] font-semibold`（emerald-600/amber-500/rose-500）；`JobDetailModal` 进度条按 `match.tone` 用静态 `PROGRESS_BAR_STYLES` 变色（emerald-500/amber-500/rose-500）
+  - 自动化检查：`npm run test` 162 单测全过（13 文件）/ `npm run lint` 0 告警 / `npm run build` 通过（`index-BuGGQKCI.js` 249.98 kB、`index-Bwll-Czh.css` 27.82 kB）；业务文件行数最大 191，改动文件 `App.tsx` 177、`BoardPage.tsx` 172、`GapPage.tsx` 142、`JobTagSection.tsx` 115、`JobDetailModal.tsx` 167，均 ≤200
+  - 浏览器实测（localhost:5173，重启替换 14:49 遗留 dev server；清空 localStorage 后首开 6 示例）：首开提醒条为玫红（字节 2 天/阿里 5 天，class 含 `border-rose-500 bg-rose-50 ring-rose-200`，图标 + `bg-rose-600` 角标，soon 白底玫红描边 / later 白底琥珀描边）；技能页默认紧凑、10 个标签悬停 `title` 正确（Redis 2 个进行中岗位、Kubernetes 无 title）→ 展开来源 10 行（Redis 恰为字节+腾讯，Kubernetes 行显示"仅出现在已结束岗位"）→ 点胶囊在"我的技能"原地弹出字节详情（50% 琥珀徽章 + `bg-amber-500` 进度条），关闭后仍停留技能页且展开态保留；勾选 Spring Boot 后存储同步、已掌握 3→4、差距按钮"待补 6→5 项"；差距页 5 项均列出对应胶囊，点字节胶囊原地弹详情（75% 翠绿徽章 + `bg-emerald-500` 进度条、理由同步）且停留"差距分析"；注入 8 个临时岗位（5 个进行中 + 1 closed 含 Rust，另加 100% 与 0% 岗位）后：全部 4–6 天截止时提醒条切琥珀（`border-amber-500 bg-amber-50 ring-amber-200`、角标 `bg-amber-500`），三档卡片徽章 emerald-600/amber-500/rose-500 均出现；Rust 差距项计数 6、默认 3 胶囊 + "展开其余 3 个"→ 展开 6 个（closed 公司不出现）→ 收起回 3；差距页点 0% 岗位详情进度条 `bg-rose-500`、点看板提醒条 pill 开详情并切换手机状态 chip 到"面试"、点卡片开 100% 详情 `bg-emerald-500` 进度条、Esc 关闭；375px 同源 iframe 看板/技能展开/详情弹窗/差距展开 `scrollWidth == clientWidth` 无横向溢出（提醒条高 133、最长 pill 252px）；1280px 六列各 195px、三页无溢出；控制台 error/warn 为 0；测试后清空 localStorage + reload 恢复首开 6 示例 + `Java/MySQL/React`、`seeded=1`、临时 iframe 已移除
+  - 文档同步：DESIGN §8（`TagJobRef`/`TagCount.activeJobs`/`GapItem.jobs` 契约与口径）、§9（技能页岗位来源展开与跨页详情、差距页胶囊与折叠、提醒栏双色）、§15（提醒栏醒目样式、匹配度交通灯实心配色与进度条同色）；AGENTS §8 追加踩坑；PROGRESS 本记录与 §11
 - 2026-12-16 M3-2 大模型 JD 解析（`feat/m3-2-llm-parser`，提交 `d4a8a66` 解析主体 / `de4a5c0` 修双层 `parsed` + company 逐字校验 / `16f7493` company 词典补位 / `4546897` 忽略沙箱目录，**已部署线上，等用户浏览器验收，未合并 main、未推送**）：
   - 用户决策（开工前确认）：API 用 **DeepSeek**（密钥由用户在站点设置里录入，我不得接触密钥值）；调用路径 **α**（站点 Function + 用户自备 key，不走 Cloud Agents）；降级策略 **A**（AI 优先、失败自动降级词典）；**先在临时私有沙箱站点验证再动主站**；三项细化确认——按文件清单写主站代码、主站声明同名密钥由用户重录、超时前端 8s / Function 上游 15s
   - 沙箱验证（临时私有站 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`）：Function 6/6 用例通过（正常解析、无截止日、超长文本、无密钥 503、非 POST 405、错误路径 404），确认三件事——入口必须 `Deno.serve(handler)` 否则网关 60s 504 且日志为空；网关校验 `Origin`（curl 不带站点同源 Origin 直接 403 `sites_gateway_origin_forbidden`）；密钥只经 `Deno.env.get` 读取、响应体与日志不含密钥
@@ -227,6 +237,8 @@
 - 2026-12-16：大模型会**改写公司名**（旷视科技→量子科技、星辰科技→超星科技）而非逐字摘录，"看起来解析成功"其实数据是假的。必须在服务端做"company 去掉空白后必须是 JD 原文子串"守卫并在 prompt 里明禁改写/缩写/按品牌推测；守卫之后必填字段会空，再在前端用词典确定性抽取补位（只补 company，其余仍用 AI 结果），否则用户会以为功能坏了。（已入 AGENTS §8）
 - 2026-12-16：`evaluate_script` 没有 `timeout` 参数且硬性 15s 封顶，"粘贴 → 等 AI 返回 → 读 DOM"写在同一个脚本里必超时；拆成"点按钮/填文本"和"等待后再查询"两轮，并给 Function 冷启动（实测 3.4–4.8s）留足间隔。（已入 AGENTS §8）
 - 2026-12-16：脚本点完"粘贴 JD"立刻查 textarea 会拿到 `NO_TEXTAREA_AFTER_CLICK`——React 渲染是异步的，必须另起一轮再查 DOM。（已入 AGENTS §8）
+- 2026-12-19：`scheme.md` 里 `GapPage` 写"点击调用 `onOpenJob(item.id)`"是笔误——`GapItem` 只有 `tag/jobCount/priority/jobs`，没有 `id`，真实岗位 id 在 `item.jobs` 元素的 `job.id` 上，实现要用 `onOpenJob(job.id)`。
+- 2026-12-19：用同源 iframe 做 375/1280 响应式复测时，`iframe` append 后下一轮调用立刻读到 `readyState === 'complete'`，但 React 还没挂载（`body.innerText` 为空、`document.documentElement` 可能为 null），直接测量会抛 `Cannot read properties of null`；必须再等一轮工具调用（让模块脚本执行完）再断言与测量。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
 - 2026-12-16：历史分支清理完成——经用户确认后用 `git branch -d` 删除全部 15 个已合入 `main` 的本地开发/修复分支（`feat/m1-skeleton` 至 `feat/m3-2-llm-parser`、`fix/lint-ignore-vite-cache`、`fix/undo-merge`），本地与远端仅保留 `main`。
@@ -286,6 +298,10 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
+### 2026-12-19 / 技能来源岗位、跨页详情、提醒栏醒目化与匹配度区分度（feat/skills-gap-job-links-ui，等用户验收）
+- 给 Qoder 的关键 prompt："阅读我给你提供的方案，严格按照文档要求完成需要完成的任务"（方案见 `scheme.md`）
+- 效果：技能页每个技术可在标题旁一键展开/收起来源岗位、悬停 `title` 预览，岗位胶囊点击原地开详情且关闭后保留展开态；差距页每条待补技术下直接列出对应岗位胶囊（>4 个折为前 3 + 展开其余 N 个/收起）；提醒栏按紧迫度切换玫红/琥珀横幅 + 强调色条 + 图标 + 实心角标 + 白底描边 pill；匹配度徽章与详情进度条统一交通灯实心配色（绿/琥珀/玫红）
+- 遇到的问题与怎么让 Qoder 解决的：① 方案中 `onOpenJob(item.id)` 与 `GapItem` 实际字段不符，按 `item.jobs` 元素的 `job.id` 实现；② 测试前发现 5173 被 14:49 遗留的 Vite 进程占用，先停掉再以 `--strictPort` 重启，避免旧模块/HMR 误判；③ 同源 iframe 刚 append 时 `readyState` 已 complete 但 React 尚未挂载，首轮测量报 null，改为下一轮工具调用再测量；④ 注入测试岗位走 localStorage 后必须 reload 让 React 状态与存储同源，验收后清空 localStorage + reload 恢回首开示例。
 ### 2026-12-16 / M3-2 大模型 JD 解析（feat/m3-2-llm-parser，已部署线上，等用户浏览器验收）
 - 给 Qoder 的关键 prompt："检查当前项目的状态，看看下一步任务"；"那你把这个改动提交了吧，提交好之后准备做 M3-2 大模型解析工作，给我方案"；"1. 我用的是 Deepseek 的 API，如有需要，你告诉我填写密钥的步骤 2.调用路径选 α 3.降级策略选 A 4. 先在一个临时私有站点验证"；"密钥已录入，继续部署沙箱跑测试"；"三点都确认，开始写主站代码"；"密钥已经在主站录入完毕，你看看好了吗"
 - 效果：粘贴 JD 后由 DeepSeek 抽取公司/岗位/地点/截止日/技术栈/要求，录入弹窗顶部显示靛蓝"AI 已完成识别"横幅，技术栈按词典规范名归一（Java·Spring Boot·MySQL·Redis），与技能页、差距分析、匹配度共用同一套标签名；Function 不可用、超时、超长或载荷不合法时自动改走词典并显示琥珀横幅，主流程永不因 AI 失败而中断。业务数据仍只存本机，Function 完全无状态、不落库，密钥只在站点 Secret 里、不进代码与 Git

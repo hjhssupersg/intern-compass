@@ -17,7 +17,6 @@ import { BoardColumn } from './BoardColumn'
 import { BoardEmptyState } from './BoardEmptyState'
 import { DeleteJobDialog } from './DeleteJobDialog'
 import { JobCard } from './JobCard'
-import { JobDetailModal } from './JobDetailModal'
 import { BOARD_ACCESSIBILITY, BOARD_KEYBOARD_CODES, boardKeyboardCoordinates, useBoardCollisionDetection } from './keyboardDnd'
 import { StatusChip } from './StatusChip'
 import { UpcomingBar } from './UpcomingBar'
@@ -30,6 +29,7 @@ export function BoardPage({
   onStageChange,
   onStatusChange,
   onDelete,
+  onOpenJob,
 }: {
   jobs: Job[]
   /** 已掌握技能，用于算岗位匹配度 */
@@ -37,19 +37,18 @@ export function BoardPage({
   onStageChange: (jobId: string, stage: InterviewStage) => void
   onStatusChange: (jobId: string, status: Status) => void
   onDelete: (jobId: string) => void
+  onOpenJob: (jobId: string) => void
 }) {
   const [mobileStatus, setMobileStatus] = useState<Status>(
     () => STATUS_ORDER.find((status) => jobs.some((job) => job.status === status)) ?? 'todo',
   )
   const [activeJob, setActiveJob] = useState<Job | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null)
-  const [detailJobId, setDetailJobId] = useState<string | null>(null)
-  const detailJob = jobs.find((job) => job.id === detailJobId) ?? null
   // 窄屏看板是横向滚动容器，提醒条定位时需要把目标列滚进视口
   const columnRefs = useRef<Partial<Record<Status, HTMLDivElement | null>>>({})
 
   function handleFocusJob(job: Job) {
-    setDetailJobId(job.id)
+    onOpenJob(job.id)
     setMobileStatus(job.status)
     columnRefs.current[job.status]?.scrollIntoView({ block: 'nearest', inline: 'center' })
   }
@@ -145,7 +144,7 @@ export function BoardPage({
                 onRequestDelete={(jobId) =>
                   setDeleteTarget(jobs.find((job) => job.id === jobId) ?? null)
                 }
-                onOpenDetail={setDetailJobId}
+                onOpenDetail={onOpenJob}
               />
             </div>
           ))}
@@ -166,14 +165,6 @@ export function BoardPage({
             onDelete(deleteTarget.id)
             setDeleteTarget(null)
           }}
-        />
-      )}
-      {detailJob && (
-        <JobDetailModal
-          job={detailJob}
-          match={matches.get(detailJob.id)}
-          masteredCount={mastered.length}
-          onClose={() => setDetailJobId(null)}
         />
       )}
     </DndContext>
