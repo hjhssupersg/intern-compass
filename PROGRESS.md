@@ -4,7 +4,7 @@
 - 当前里程碑：**M1–M5 及 M3-2 大模型解析全部完成并已合并 `main`、推送远端与部署上线，临时沙箱（本地与云端）已清理完毕**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典
 - 整体进度：约 99%；DESIGN §2"必须"全部完成并上线（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项（用户确认暂不做）
 - 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问；**2026-12-19 这一轮已合并 `main` 并推送，但尚未重新部署，线上仍是上一版**）
-- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`1f66879`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**
+- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`436d25c`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**
 - 最后更新：2026-12-19
 
 ## 2. 里程碑清单
@@ -15,7 +15,7 @@
 - [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
 
 ## 3. 当前任务
-- 任务：`feat/skills-gap-job-links-ui` 已验收通过、以 `--no-ff` 合并 `main`（`1f66879`）并推送 `origin/main`（`ebcf7e4..1f66879`）；main 上 162 单测 / lint / build 全过，`dist/` 为最新产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）
+- 任务：`feat/skills-gap-job-links-ui` 已验收通过、以 `--no-ff` 合并 `main`（`436d25c`）并推送 `origin/main`；main 上 162 单测 / lint / build 全过，`dist/` 为最新产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）
 - 下一步：部署 Qoder Sites 并公网复验（当前会话未挂载站点部署工具 `prepare_site` / `publish_site` / `get_publish_status`）
 - 当前卡点：**部署未完成**——线上仍是旧产物 `index-41H3Tkuc.js` / `index-B_aFG551.css`，待获得 Qoder Sites 部署工具后执行
 
@@ -27,7 +27,7 @@
 
 ## 5. 已完成记录
 - 2026-12-19 技能来源岗位、跨页岗位详情、提醒栏醒目化与匹配度区分度（`feat/skills-gap-job-links-ui`，**用户验收通过，已合并 `main` 并推送，待部署**）：
-  - 合并与推送：用户确认"合并 + 推送 + 部署"后以 `--no-ff` 合并 `main`（`1f66879`，15 文件 +343/-103），main 复跑 162 单测（13 文件）/ lint 0 告警 / build 通过（`index-BuGGQKCI.js` 249.98 kB / `index-Bwll-Czh.css` 27.82 kB）；`git push origin main` 完成 `ebcf7e4..1f66879`；开发分支保留未删
+  - 合并与推送：用户确认"合并 + 推送 + 部署"后以 `--no-ff` 合并 `main`（`436d25c`，15 文件 +343/-103），main 复跑 162 单测（13 文件）/ lint 0 告警 / build 通过（`index-BuGGQKCI.js` 249.98 kB / `index-Bwll-Czh.css` 27.82 kB）；开发分支保留未删。推送后按用户要求纠正提交信息：功能提交改为 `feat(skills-gap): ...`（`6212627`），合并提交改为 `chore: 合并 feat/skills-gap-job-links-ui（用户验收通过）`（`436d25c`），并同步 AGENTS §9 提交范围规则；以 `--force-with-lease` 更新远端 `origin/main`
   - 部署阻塞：当前会话未挂载 Qoder Sites 部署工具（`prepare_site` / `publish_site` / `get_publish_status` 搜索不到，MCP resources 为空），公网 `index.html` 仍引用旧版 `index-41H3Tkuc.js` / `index-B_aFG551.css`，待部署工具可用后补做部署与公网复验
   - 范围：严格按 `scheme.md` 执行，仅改既有文件、不新增依赖、不改 `localStorage` key 与 `Job`/`SkillState` 数据结构
   - 纯逻辑：`types.ts` 新增 `TagJobRef`（id/company/title/status，内存派生不落库）与 `GapItem.jobs`；`lib/gap.ts` 的 `TagCount` 新增 `activeJobs`、`activeCount === activeJobs.length`，`collectJobTags` 按标签收集去重后的进行中岗位引用（保持输入顺序，`closed` 排除，只在 closed 出现的标签 `activeJobs: []`），`computeGap` 透传到 `GapItem.jobs`；`gap.test.ts` 更新全部断言并补同岗位重复标签/closed 排除/输入顺序/纯函数不变性用例（12 tests）
