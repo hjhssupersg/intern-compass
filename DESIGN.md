@@ -376,6 +376,7 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 - 端口规划：开发服务器 5173。
 - 配置管理：前端无环境变量、无 `.env`；M3-2 的唯一配置是站点 Secret `DEEPSEEK_API_KEY`——由用户在站点设置里录入，部署时在 `prepare_site.secretNames` 声明，Function 内用 `Deno.env.get` 读取；密钥值不进入代码、构建产物与日志。
 - 本地启动顺序：`npm install` → `npm run dev`。
+- 本地调试真实 AI 链路：`vite.config.ts` 的 dev server 将 `/functions` 代理至已部署站点并改写 `Origin` / `Referer` / `User-Agent` 以通过站点网关校验；仅开发服务器生效，不进入 `dist/`，本地无需配置密钥。代理调用的是线上已部署的 Function 版本，不调试本地 `functions/` 源码改动。
 - 部署：执行 `npm run build`，将 `dist/` 作为静态站点通过 Qoder 部署到 Qoder Sites；部署后用手机和电脑各打开一次公网链接验证。
 
 ## 13. 里程碑与任务拆分
