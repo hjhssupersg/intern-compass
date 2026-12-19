@@ -4,7 +4,7 @@
 - 当前里程碑：**M1–M5 及 M3-2 大模型解析全部完成并已合并 `main`、推送远端与部署上线，临时沙箱（本地与云端）已清理完毕**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典
 - 整体进度：约 99%；DESIGN §2"必须"全部完成并上线（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项（用户确认暂不做）
 - 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问；**2026-12-19 这一轮已合并 `main` 并推送，但尚未重新部署，线上仍是上一版**）
-- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`436d25c`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**
+- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`436d25c`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**；另新增 `feat/local-ai-debug-proxy`（仅 `vite.config.ts` 的 dev 代理，本地可调试真实 AI 链路），AI 自测通过，**等用户浏览器验收**
 - 最后更新：2026-12-19
 
 ## 2. 里程碑清单
@@ -16,16 +16,22 @@
 
 ## 3. 当前任务
 - 任务：`feat/skills-gap-job-links-ui` 已验收通过、以 `--no-ff` 合并 `main`（`436d25c`）并推送 `origin/main`；main 上 162 单测 / lint / build 全过，`dist/` 为最新产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）
+- 追加任务：`feat/local-ai-debug-proxy` —— 本地 Vite dev 代理 `/functions` 到已部署站点并改写 `Origin`/`Referer`/`User-Agent`，用于本地调试真实 AI 链路；仅 dev 生效、不改产品运行时与线上产物。已自测通过，等用户浏览器验收后合并
 - 下一步：部署 Qoder Sites 并公网复验（当前会话未挂载站点部署工具 `prepare_site` / `publish_site` / `get_publish_status`）
 - 当前卡点：**部署未完成**——线上仍是旧产物 `index-41H3Tkuc.js` / `index-B_aFG551.css`，待获得 Qoder Sites 部署工具后执行
 
 ## 4. 下一步
 1. 部署 Qoder Sites（复用 `projectId 01a2127d-7e20-7ef3-97a7-c439633a7a55`、`webDirectory "dist"`、`spa: true`、`functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`），完成公网复验后把本轮状态改为"已部署"。
 2. 已合并的 15 个历史本地分支已全部清理，仓库本地与远端保留 `main` 与本轮开发分支；可选加分项（面试复盘记录、深色模式）及观察项暂不处理。
-3. 本地 dev server：5173 上如有遗留进程且不再需要时可关（AI 链路只能在已部署域名下验证，见 AGENTS §8）。
+3. 本地调试真实 AI 链路：`npm run dev` 后直接在 `http://localhost:5173` 粘贴 JD 解析即可走真实 Function（dev 代理改写 `Origin`/`Referer`/`User-Agent`，见 AGENTS §2/§8）；若 5173 被旧进程占用先停掉再用 `--strictPort` 重启，避免旧配置/HMR 误判。
 4. M3-2 遗留观察（暂不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"。
 
 ## 5. 已完成记录
+- 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`，**自测通过，等用户浏览器验收**）：
+  - 需求与方案：用户希望本地也能调试真实 AI 链路；确认方案为 Vite dev 代理转发 `/functions` 到已部署站点并改写请求头，不改 `src/`、`functions/`、不加依赖/密钥、不改变 `dist/`。
+  - 实现：`vite.config.ts` 增加 `server.proxy['/functions']`（`target` / `changeOrigin: true` / `configure` 里 `proxyReq.setHeader` 改写 `origin` 为站点同源、`referer` 为站点根、浏览器样式 `user-agent`）。
+  - 自测：`curl` 带站点 `Origin` 直连线上 Function 200；本地 dev 代理请求返回 200 `{ok:true,parsed:{...}}`（3.5s 冷启动）；浏览器 `http://localhost:5173` 粘贴字节跳动 JD → Network POST `/functions/v1/app/parse` 200 → 靛蓝「AI 已完成识别」横幅 + 四字段/4 个规范技术标签正确；9440 字超长文本不发请求直接降级词典、琥珀横幅；控制台 error 0；`npm run test` 162 单测全过 / `npm run lint` 0 告警 / `npm run build` 通过（产物指纹不变 `index-BuGGQKCI.js`，`dist` 不含 `qoder.zone` 代理配置）。
+  - 文档同步：AGENTS §2/§8、DESIGN §12、PROGRESS 本记录与 §11。
 - 2026-12-19 技能来源岗位、跨页岗位详情、提醒栏醒目化与匹配度区分度（`feat/skills-gap-job-links-ui`，**用户验收通过，已合并 `main` 并推送，待部署**）：
   - 合并与推送：用户确认"合并 + 推送 + 部署"后以 `--no-ff` 合并 `main`（`436d25c`，15 文件 +343/-103），main 复跑 162 单测（13 文件）/ lint 0 告警 / build 通过（`index-BuGGQKCI.js` 249.98 kB / `index-Bwll-Czh.css` 27.82 kB）；开发分支保留未删。推送后按用户要求纠正提交信息：功能提交改为 `feat(skills-gap): ...`（`6212627`），合并提交改为 `chore: 合并 feat/skills-gap-job-links-ui（用户验收通过）`（`436d25c`），并同步 AGENTS §9 提交范围规则；以 `--force-with-lease` 更新远端 `origin/main`
   - 部署阻塞：当前会话未挂载 Qoder Sites 部署工具（`prepare_site` / `publish_site` / `get_publish_status` 搜索不到，MCP resources 为空），公网 `index.html` 仍引用旧版 `index-41H3Tkuc.js` / `index-B_aFG551.css`，待部署工具可用后补做部署与公网复验
@@ -240,9 +246,11 @@
 - 2026-12-16：`evaluate_script` 没有 `timeout` 参数且硬性 15s 封顶，"粘贴 → 等 AI 返回 → 读 DOM"写在同一个脚本里必超时；拆成"点按钮/填文本"和"等待后再查询"两轮，并给 Function 冷启动（实测 3.4–4.8s）留足间隔。（已入 AGENTS §8）
 - 2026-12-16：脚本点完"粘贴 JD"立刻查 textarea 会拿到 `NO_TEXTAREA_AFTER_CLICK`——React 渲染是异步的，必须另起一轮再查 DOM。（已入 AGENTS §8）
 - 2026-12-19：`scheme.md` 里 `GapPage` 写"点击调用 `onOpenJob(item.id)`"是笔误——`GapItem` 只有 `tag/jobCount/priority/jobs`，没有 `id`，真实岗位 id 在 `item.jobs` 元素的 `job.id` 上，实现要用 `onOpenJob(job.id)`。
+- 2026-12-19：本地调试真实 AI 链路走 Vite dev 代理时，只把 `Origin` 改成站点同源还不够：网关/WAF 还会拦非浏览器请求——不带 UA 的 Node https 返回 403 `BOT_DETECTED`，仅补 UA 可能 TLS reset 报 `Client network socket disconnected before secure TLS connection was established`，仅补 Referer 仍 403；必须同时补齐 `Origin` + `Referer` + 浏览器样式 `User-Agent`。代理只调用线上 Function，不验证本地 `functions/` 源码改动。（已入 AGENTS §8）
 - 2026-12-19：用同源 iframe 做 375/1280 响应式复测时，`iframe` append 后下一轮调用立刻读到 `readyState === 'complete'`，但 React 还没挂载（`body.innerText` 为空、`document.documentElement` 可能为 null），直接测量会抛 `Cannot read properties of null`；必须再等一轮工具调用（让模块脚本执行完）再断言与测量。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
+- 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`）——`vite.config.ts` 增加 dev-only `/functions` 代理到 `https://intern-compass-aqhthz2hyy7.qoder.zone` 并改写 `Origin`/`Referer`/`User-Agent`；本地 `http://localhost:5173` 实测真实 AI 解析成功、超长文本仍降级词典；162 单测 / lint / build 通过且产物指纹不变。仅开发配置，不改线上行为、不需要重新部署；待用户验收后合并。
 - 2026-12-16：历史分支清理完成——经用户确认后用 `git branch -d` 删除全部 15 个已合入 `main` 的本地开发/修复分支（`feat/m1-skeleton` 至 `feat/m3-2-llm-parser`、`fix/lint-ignore-vite-cache`、`fix/undo-merge`），本地与远端仅保留 `main`。
 - 2026-12-16：云端收尾完成——用户已完成最新 `main` 部署并删除云端临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`；至此 M1–M5 及 M3-2 全部收官。
 - 2026-12-16：M3-2 验收后收尾合并（`main`）——用户确认浏览器验收通过并授权修复、合并、删除沙箱与推送；修正 `functions/deepseek.ts` 的 `ParsedJD` 类型导入路径（改指 `./normalize.ts`），同步 `AGENTS.md` / `DESIGN.md` / `PROGRESS.md` 不一致表述，`--no-ff` 合并 `feat/m3-2-llm-parser` 进 `main`（`c8ab1fe`）、删除本地 `sandbox/` 目录并推送 `origin/main`（`43b1f4a`；14 个历史分支及 `feat/m3-2-llm-parser` 按用户要求暂时保留）。
@@ -300,6 +308,10 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
+### 2026-12-19 / 本地 AI 调试代理（feat/local-ai-debug-proxy，自测通过等用户验收）
+- 给 Qoder 的关键 prompt："当前项目的情况是，JD解析的AI链路在本地没法使用是吧"；"我现在希望本地也能调试真实AI链路，要不你先给我一个方案，方案内容包括：1.本次任务主要完成什么 2.要新建/修改的文件清单... 4.验证与提交的过程"；"可以，开始吧"
+- 效果：本地 `npm run dev` 后直接在 `http://localhost:5173` 粘贴 JD，POST `/functions/v1/app/parse` 经 Vite dev 代理转发到已部署站点 Function 并返回 200，界面显示靛蓝「AI 已完成识别」横幅与正确字段；超长文本仍直接降级词典显示琥珀横幅；无需本地配置密钥或新增依赖，`dist/` 与线上行为不变
+- 遇到的问题与怎么让 Qoder 解决的：① 5173 被遗留 Vite 进程占用，先停掉再以 `--strictPort` 重启以加载新配置；② 仅把 `Origin` 改写为站点同源时 Vite 代理报 `Client network socket disconnected before secure TLS connection was established`（网关/WAF 拦非浏览器请求：无 UA 的 Node https 返回 403 `BOT_DETECTED`，仅 UA 仍可能 TLS reset，仅 Referer 仍 403），补齐 `Referer` + 浏览器样式 `User-Agent` 后本地代理 200 走通；③ 代理只走线上 Function，不能用来调试本地 `functions/` 源码改动（需另行评估本地 Deno/Node 启动方案）
 ### 2026-12-19 / 技能来源岗位、跨页详情、提醒栏醒目化与匹配度区分度（feat/skills-gap-job-links-ui，等用户验收）
 - 给 Qoder 的关键 prompt："阅读我给你提供的方案，严格按照文档要求完成需要完成的任务"（方案见 `scheme.md`）
 - 效果：技能页每个技术可在标题旁一键展开/收起来源岗位、悬停 `title` 预览，岗位胶囊点击原地开详情且关闭后保留展开态；差距页每条待补技术下直接列出对应岗位胶囊（>4 个折为前 3 + 展开其余 N 个/收起）；提醒栏按紧迫度切换玫红/琥珀横幅 + 强调色条 + 图标 + 实心角标 + 白底描边 pill；匹配度徽章与详情进度条统一交通灯实心配色（绿/琥珀/玫红）

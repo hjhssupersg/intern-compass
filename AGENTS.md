@@ -13,7 +13,7 @@
 - 包管理 / 构建工具：npm + Vite
 - 以下命令均在项目根目录执行：
 - 安装依赖：`npm install`
-- 启动依赖服务：无（无后端数据库；M3-2 的大模型解析走站点自带的无状态 Function，密钥是站点 Secret `DEEPSEEK_API_KEY`，在站点设置里由用户录入，本地开发无法代理调用，见 §8）
+- 启动依赖服务：无（无后端数据库；M3-2 的大模型解析走站点自带的无状态 Function，密钥是站点 Secret `DEEPSEEK_API_KEY`，在站点设置里由用户录入。本地 `npm run dev` 由 `vite.config.ts` 的 dev 代理把 `/functions` 转发到已部署站点 Function，可直接调试真实 AI 链路，本地无需配置密钥；代理只作用于 dev，见 §8）
 - 启动项目（开发模式）：`npm run dev`（默认 http://localhost:5173）
 - 构建：`npm run build`（产物在 `dist/`，部署前必须通过）
 - 运行全部测试：`npm run test`
@@ -137,13 +137,14 @@ functions/         站点 Function（Deno 边缘运行时，M3-2 起存在，不
 - 在顶层页面操作过（拖拽、改状态）之后，页面内存里的旧 `jobs` 会在下一次 `persist` 时整体写回 localStorage，覆盖掉脚本刚注入的测试数据，表现为"注入的岗位莫名消失"。注入后要立即 reload 顶层页面，让 React 状态与存储同源。（2026-12-14 复现，12-02 已记过同类）
 - 站点 Function 的入口文件必须真的调用 `Deno.serve(handler)`，只 `export handler` 不生效：表现为网关 60 秒后返回 504 `upstream request timeout`，而 Function 日志**完全为空**——空日志是这个坑的识别特征，别去查密钥。（2026-12-16 踩坑，沙箱首次验证）
 - Function 返回体外层与内层字段名撞车会造成"HTTP 200 但前端判定载荷非法、静默降级"。`parseJd()` 已返回 `{ parsed }`，handler 再写一次 `parsed: await parseJd(...)` 就得到 `{ parsed: { parsed: {...} } }`；前端 `normalizeLlmPayload` 只认外层字段，读到的是"全空结构"→ `bad_response` → 走词典，界面只显示琥珀横幅而不报错，极难归因。**跨层 JSON 契约必须有断言**（已补 `functions/handler.test.ts`），且排查时要直接 `fetch` 端点看原始响应体，不要只看 UI 文案。同类：沙箱与主站两份 handler 代码是复制关系，改动要同步。（2026-12-16 踩坑，公网复验时发现）
-- 站点 Function 校验请求 Origin，`curl` 不带 `Origin: https://<站点域名>` 会返回 403 `sites_gateway_origin_forbidden`；把本地 `npm run dev` 用 Vite proxy 转发到站点 Function 时同样 403（`changeOrigin` 只改 Host，不改 Origin），表现为"本地永远走降级"。**验证 AI 链路必须在已部署的站点域名下做**，本地代理这条路不通。（2026-12-16 踩坑）
+- 站点 Function 校验请求 Origin，`curl` 不带 `Origin: https://<站点域名>` 会返回 403 `sites_gateway_origin_forbidden`；把本地 `npm run dev` 用 Vite proxy 转发到站点 Function 时只靠 `changeOrigin` 同样不行（它只改 Host，不改 Origin），表现为"本地永远走降级"。（2026-12-16 踩坑；2026-12-19 已解决：`vite.config.ts` 的 dev 代理改写 `Origin` 为站点同源，并在网关/WAF 要求下同时补齐 `Referer` 与浏览器样式 `User-Agent`，本地已走通真实 AI 链路，仅 dev 生效、不进入构建产物）
 - 大模型会把公司名"改写"而不是"摘录"：实测把"旷视科技"答成"量子科技"、"星辰科技"答成"超星科技"，同一段短 JD 两次调用给出过两个不同公司名；技术栈/岗位/地点/截止日多轮未出现编造。因此 company 在 Function 侧要求"去掉空白后逐字能在原文里子串匹配"才保留，否则省略、由词典抽取补位。另注意 `deepseek-chat` 即使 `temperature: 0` 也不保证逐字复制字段。（2026-12-16 实测）
 - `evaluate_script` 没有 `timeout` 参数且硬上限 15 秒，任何等 AI 返回的脚本都不能写成 `await`；改"发起请求后把结果挂 `window.__x` 立即返回，下一次调用再轮询读"。（2026-12-16 踩坑）
 - 内置浏览器里点按钮后**同步**查 DOM 会拿不到 React 刚渲染的节点（如点"＋ 粘贴 JD"后立即 `querySelector('textarea')` 返回 null），需拆成两次工具调用，让 React 先完成一次渲染。（2026-12-16 踩坑）
 - Function 冷启动首请求实测 3.4–4.9 秒（暖实例 1.1–1.8 秒），会顶到 DESIGN §11 的 3 秒软指标；前端 8 秒降级线留的就是这个余量，不要把它调到 3 秒以下，否则冷启动必然降级到词典。（2026-12-16 实测）
 - `GapItem` 只有 `tag / jobCount / priority / jobs`，没有 `id`；跨页打开岗位详情时要把 `onOpenJob(job.id)` 用在 `item.jobs` 的岗位引用上（方案草稿里的 `item.id` 是笔误）。（2026-12-19）
 - 同源 iframe 做响应式复测时，append 后下一轮调用可能已 `readyState === 'complete'` 但 React 还没挂载（`body.innerText` 为空、`documentElement` 可能为 null），要再等一轮工具调用再测量布局。（2026-12-19）
+- 本地调试真实 AI 链路：Vite `server.proxy['/functions']` 指向已部署站点，必须同时改写 `Origin`（站点同源）、`Referer`（`<站点>/`）和浏览器样式 `User-Agent`。只改 `Origin` 仍会被网关/WAF 拦：不带 UA 的 Node https 返回 403 `BOT_DETECTED`，仅 UA 可能 TLS reset（`Client network socket disconnected before secure TLS connection was established`），仅 Referer 仍 403。该代理调用的是线上 Function 版本，不调试本地 `functions/` 源码改动，也不改变线上 `dist/`。（2026-12-19 踩坑）
 - （踩坑后在此追加）
 
 ## 9. Git 与提交约定
