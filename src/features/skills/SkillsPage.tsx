@@ -9,9 +9,10 @@ interface SkillsPageProps {
   skills: SkillState
   onToggle: (tag: string) => void
   onOpenGap: () => void
+  onOpenJob: (jobId: string) => void
 }
 
-export function SkillsPage({ jobs, skills, onToggle, onOpenGap }: SkillsPageProps) {
+export function SkillsPage({ jobs, skills, onToggle, onOpenGap, onOpenJob }: SkillsPageProps) {
   const stats = collectJobTags(jobs)
   const pending = stats.filter((stat) => stat.activeCount > 0 && !skills.mastered.includes(stat.tag))
 
@@ -45,7 +46,12 @@ export function SkillsPage({ jobs, skills, onToggle, onOpenGap }: SkillsPageProp
         )}
       </section>
 
-      <JobTagSection stats={stats} mastered={skills.mastered} onToggle={onToggle} />
+      <JobTagSection
+        stats={stats}
+        mastered={skills.mastered}
+        onToggle={onToggle}
+        onOpenJob={onOpenJob}
+      />
       <DictTagSearch
         mastered={skills.mastered}
         jobTags={stats.map((stat) => stat.tag)}

@@ -171,10 +171,11 @@ interface JDParser {
 
 // types.ts（数据结构唯一定义处）
 type GapPriority = 'high' | 'medium' | 'low'
-interface GapItem { tag: string; jobCount: number; priority: GapPriority }
+interface TagJobRef { id: string; company: string; title: string; status: Status }
+interface GapItem { tag: string; jobCount: number; priority: GapPriority; jobs: TagJobRef[] }
 
 // lib/gap.ts
-interface TagCount { tag: string; activeCount: number }
+interface TagCount { tag: string; activeCount: number; activeJobs: TagJobRef[] }
 function collectJobTags(jobs: Job[]): TagCount[];
 function computeGap(jobs: Job[], mastered: string[]): GapItem[];
 
@@ -199,7 +200,7 @@ function removeSamples(jobs: Job[]): Job[];
 - `ensureSeed` 仅在示例保存成功后才写 `seeded` 标记，保存失败时下次打开仍有机会载入。
 - 解析错误：`parse` 对无法识别的字段返回 `undefined`，不抛异常；输入为空或过短（少于 30 字符）由调用方在界面层拦截并提示。
 - `computeGap` 规则：只统计 `status !== 'closed'` 的岗位；只返回未掌握的标签；按 `jobCount` 降序，相同则按标签名排序；`jobCount >= 3` 为 high，`2` 为 medium，`1` 为 low。
-- `collectJobTags` 与计数口径（M4 补充）：同一岗位里的重复标签只计一个岗位；`activeCount` 只累加进行中岗位；并集仍包含只在已结束岗位出现的标签（`activeCount: 0`，排在末尾），供技能页作为标签池来源；排序按标签名忽略大小写，避免依赖运行环境 ICU。`computeGap` 在 `collectJobTags` 之上过滤掉 `activeCount === 0` 与已掌握标签，两个页面共用同一条计数路径，不会出现"技能页显示 2、差距页显示 3"的口径分裂。
+- `collectJobTags` 与计数口径（M4 补充，2026-12-19 扩展岗位来源）：同一岗位里的重复标签只计一个岗位；`activeCount` 只累加进行中岗位；并集仍包含只在已结束岗位出现的标签（`activeCount: 0`，排在末尾），供技能页作为标签池来源；排序按标签名忽略大小写，避免依赖运行环境 ICU。每个标签同时收集去重后的进行中岗位引用 `activeJobs: TagJobRef[]`（`id / company / title / status`，按 `jobs` 输入顺序），`closed` 岗位不进入 `activeJobs`（只在已结束岗位出现的标签 `activeJobs: []`），`activeCount` 恒等于 `activeJobs.length`。`computeGap` 在 `collectJobTags` 之上过滤掉 `activeCount === 0` 与已掌握标签，并把 `activeJobs` 透传给 `GapItem.jobs`，两个页面共用同一条计数路径，不会出现"技能页显示 2、差距页显示 3"或"技能页显示 2、差距页只列 1 个"的口径分裂。`TagJobRef` 与 `jobs` 均为内存派生数据，不写入 `localStorage`。
 
 **M3-1 词典解析的实际落点（2026-11-30 实现后同步）**：
 - `ParsedJD`、`JDParser` 定义在 `types.ts`（数据结构唯一定义处）；`lib/parser/keywordParser.ts` 导出 `createKeywordParser(today?)` 与默认实例 `keywordParser`，注入 `today` 便于单测固定"年份缺失"的推断基准；M3-2 的大模型解析器实现同一 `JDParser` 接口即可替换，界面层不改。
@@ -318,14 +319,14 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 键盘拖拽的两个技术要点：dnd-kit 的 `pointerCoordinates` 在键盘触发时是"相对起点位移"而非屏幕坐标，`pointerWithin` 判不出目标，因此键盘路径改用 `closestCenter`（`useBoardCollisionDetection` 按 `activatorEvent.type === 'keydown'` 分流，鼠标/触摸仍保留"拖到列外回弹"）；`<1280px` 看板行是横向滚动容器，KeyboardSensor 会走"滚动容器但不更新坐标"的分支，故 `scrollBehavior: 'auto'` 让方向键用瞬时滚动把目标列移到卡片下方。隐藏的列与 chips 量出来是 0 尺寸，坐标计算里要滤掉，否则目标会跑到屏幕左上角。
 
 **提醒条"本周要处理"**（M5，2026-12-02，原 §2"可以做"第 1 项）
-1. 看板上方渲染 `collectUpcoming(jobs)`：标题"本周要处理 N 个"，副标题说明"7 天内截止的岗位，其中 N 个已过期"（无过期则不显示该从句）。
-2. 每个岗位一枚 pill：`公司 · 岗位` + `倒计时 · 状态名`；3 天内（含已过期）用玫红，其余用靛蓝；点击 pill 直接定位到该岗位所在列（窄屏横向滚动到视口内）并打开只读详情。
+1. 看板上方渲染 `collectUpcoming(jobs)`：标题"本周要处理"+ 实心圆角计数角标"N 个"（左侧带警示图标），副标题说明"7 天内截止的岗位，其中 N 个已过期"（无过期则不显示该从句）；整条提醒栏按紧迫度切换双色：存在 `days <= 3` 或已过期项（负数天同样命中 `days <= 3`）时为玫红语义，全部为 4–7 天截止时为琥珀语义。
+2. 每个岗位一枚 pill：`公司 · 岗位` + `倒计时 · 状态名`；pill 统一白底配清晰描边（≤3 天与已过期用玫红描边/文字，其余用琥珀描边/文字），与语义底色拉开反差；点击 pill 直接定位到该岗位所在列（窄屏横向滚动到视口内）并打开只读详情。
 3. 超过 8 条折叠，末尾提示"另有 N 个较晚截止的未显示"（列表按紧迫度升序，折叠掉的是较晚截止的）。
 4. 无符合条件的岗位时整条不渲染，看板回到 M4 形态。
 5. 窄屏（<768px）pill 走横向单行滚动（与看板状态 chips 同一交互语言），md 以上恢复自动换行；折叠提示"另有 N 个"在两种模式下都位于滚动区之外，始终可见（2026-12-14 响应式复查修复，见 §15）。
 
 **岗位匹配度**（2026-12-14，§2 原"可以做"第 1 项，计算口径见 §8）
-1. 用户在"我的技能"勾选后，看板卡片页脚右侧出现"匹配 N%"徽章（三档配色：≥70 靛蓝 / ≥40 琥珀 / 其余中性灰），鼠标悬停 `title` 给出档位名与"已掌握 X/N 项"。
+1. 用户在"我的技能"勾选后，看板卡片页脚右侧出现"匹配 N%"徽章（三档交通灯实心配色：≥70 翠绿 / ≥40 琥珀 / 其余玫红，白字），鼠标悬停 `title` 给出档位名与"已掌握 X/N 项"。
 2. 点击卡片进详情：新增"岗位匹配度"字段，含档位徽章、`ratio` 进度条与 `matchReason` 一句话理由；技术栈 chips 同步按"已掌握（靛蓝）/ 还差（琥珀）/ 无法判定（中性灰）"上色，并附一行色值说明。
 3. 一个技能都没勾时徽章整体不出现（避免六张卡全是 0% 的误导），详情页对应位置显示"先去「我的技能」勾选已掌握的技术，才能算出匹配度"。
 4. 岗位没有解析出技术要求时同样不显示徽章，详情页显示"这个岗位没解析出技术要求，暂时算不出匹配度"。
@@ -334,10 +335,11 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 **面试轮次细分**：面试列卡片提供［一面］［二面］［HR面］三个切换按钮，点击更新 `interviewStage` 并立即持久化；其他列不显示该组按钮，字段值保留（2026-11-28 确认）。
 
 **主链路 C：技能勾选与差距分析**（M4，2026-12-02 实现）
-1. "我的技能"页分三块：顶部已掌握概览（chip 点一下即取消勾选）、"你的岗位里出现的技术"（`collectJobTags` 的并集，chip 带进行中岗位数徽标，超过 12 个折叠为"展开全部 N 个标签"）、"从技术词典补充勾选"（默认收起，展开后是搜索框，无输入时给 10 个常用推荐，有输入时按关键词过滤全部 98 个词典标签）。
+1. "我的技能"页分三块：顶部已掌握概览（chip 点一下即取消勾选）、"你的岗位里出现的技术"（`collectJobTags` 的并集，chip 带进行中岗位数徽标，超过 12 个折叠为"展开全部 N 个标签"）、"从技术词典补充勾选"（默认收起，展开后是搜索框，无输入时给 10 个常用推荐，有输入时按关键词过滤全部 98 个词典标签）。岗位标签区标题旁提供"查看对应岗位 / 收起岗位来源"开关（默认收起保持高频勾选紧凑）：每个 `SkillChip` 的悬停 `title` 给出该技术出现的进行中岗位摘要；展开后按标签逐行展示左侧技能 chip（仍可点选切换掌握态）与右侧对应的进行中岗位胶囊（`公司 · 岗位`，`activeJobs` 为空时标明"仅出现在已结束岗位"），点击岗位胶囊调用 `onOpenJob(job.id)` 原地打开只读详情，关闭后仍停留在"我的技能"且展开态保留。
 2. 点 chip 切换"已掌握"，立即写存储；岗位区已列出的标签不在词典区重复出现，若搜索命中的正是岗位区标签，提示到上方勾选。
 3. 已掌握概览区在存在未掌握的进行中标签时显示"看差距分析（待补 N 项）"，点击直接切到差距页。
-4. "差距分析"页渲染 `computeGap` 排行：序号、标签名、"出现在 N 个进行中的岗位"、优先级徽章（high=优先补、medium=建议补、low=可以看看），行左侧同色色条；标题显示"还有 N 项技术待补"、统计口径说明与 top 3 建议。
+4. "差距分析"页渲染 `computeGap` 排行：序号、标签名、"出现在 N 个进行中的岗位"及其下方的具体岗位胶囊（`item.jobs`，`公司 · 岗位`）、优先级徽章（high=优先补、medium=建议补、low=可以看看），行左侧同色色条；点击岗位胶囊调用 `onOpenJob(job.id)` 原地打开只读详情，关闭后仍停留在"差距分析"；单个技能关联岗位超过 4 个时默认只展示前 3 个并提供"展开其余 N 个 / 收起"开关；标题显示"还有 N 项技术待补"、统计口径说明与 top 3 建议。
+5. 跨页详情（2026-12-19）：`detailJobId` 状态与唯一的 `JobDetailModal` 渲染提升到 `App.tsx`，`BoardPage`、`SkillsPage`、`GapPage` 共用 `onOpenJob(jobId)` 入口；`App` 用 `computeJobMatch(detailJob, skills.mastered)` 现算单岗位匹配度并传入 `masteredCount`，三个页面打开详情一致、不切换当前标签页。
 
 异常分支（均已实现并自测）：
 - 没有任何岗位：差距页空状态"还没有岗位可以分析"并引导粘贴 JD；技能页岗位区提示"你的岗位里还没有出现技术标签……"，词典区仍可单独勾选技能。
@@ -410,9 +412,9 @@ function matchReason(match: JobMatch | null | undefined, masteredCount: number):
 - 响应式：兼顾手机（375px 起）与桌面。
 - 可访问性（M5，2026-12-02）：三个顶部标签为标准 tablist（`aria-selected` + `aria-controls` + `tabpanel` 的 `aria-labelledby` 双向关联，仅选中标签可 Tab 聚焦，左右方向键在标签间循环并跟随焦点）；看板卡片可 Tab 聚焦、空格拖动、回车看详情；所有可点元素统一 `focus-visible` 靛蓝描边环（点击区 ≥40px）；拖拽状态用中文 live region 播报。
 - 动效：入场与过渡为轻量 fade-up；系统开启"减少动效"（`prefers-reduced-motion: reduce`）时 CSS 过渡/动画压到 0.01ms，拖拽浮层的落位动画（WAAPI，CSS 管不到）在 `BoardPage` 里读同一偏好后设 `duration: 0`（2026-12-02）。
-- 提醒条：白底卡片 + `aria-label="本周要处理"`；pill 玫红（≤3 天与已过期）/ 靛蓝（其余）两档，超 8 条折叠。pill 宽度用**绝对上限** `li` 上 `max-w-[300px]` + 按钮 `max-w-full` + 文案 `truncate` 三级收口（2026-12-14 修复：原先只有 `li max-w-full`，而 `max-w-full` 是相对父容器的百分比约束，拦不住由内容撑开的 flex 项，375px 下单条 pill 撑到 537px 使整页横向溢出 209px）；窄屏 `<md` 为 `overflow-x-auto` 单行横滚，`md` 以上 `flex-wrap` 换行不滚动（实测 375 高 133–155px / 768 高 238px / 1024 高 190px / 1280 高 142–164px，375 首屏可见第一张卡片，折叠提示始终在滚动区之外）。
-- 匹配度（2026-12-14）：卡片徽章为 `text-[10px]` 圆角胶囊 + ring 描边，三档静态类名（strong 靛蓝 / partial 琥珀 / weak 中性灰，写成 `MatchBadge` 内的字面量表，不做字符串拼接），`shrink-0` 保证与倒计时同行不被挤掉；详情页进度条高 1.5（`h-1.5`）用同档色填充，宽度按 `ratio` 内联百分比（数值而非类名，不属于 Tailwind 动态类名问题）；技术栈 chips 三色与徽章同档，chip 底色与文字色成对定义。
-- 技能与差距（2026-12-02 M4）：技能 chip 勾选态为靛蓝实心 + ✓、未勾选为白底 ring 描边 + ＋，右侧小字是进行中岗位数，点击区最小高 40px；差距排行行左侧竖色条与右侧徽章同色（high 玫红 / medium 琥珀 / low 中性灰），三档色值写成组件内静态类名字面量表，不做字符串拼接。
+- 提醒条（2026-12-19 醒目化）：`aria-label="本周要处理"`，外层按紧迫度切换语义化横幅——含 ≤3 天或已过期项为玫红（`bg-rose-50 ring-rose-200 border-l-4 border-rose-500`），全部 4–7 天截止为琥珀（`bg-amber-50 ring-amber-200 border-l-4 border-amber-500`）；标题左侧加警示 SVG 图标，总数改用实心圆角角标（`bg-rose-600 text-white` / `bg-amber-500 text-white`）；内部 pill 改为高对比度白底描边（soon 玫红 / later 琥珀），超 8 条折叠。pill 宽度用**绝对上限** `li` 上 `max-w-[300px]` + 按钮 `max-w-full` + 文案 `truncate` 三级收口（2026-12-14 修复：原先只有 `li max-w-full`，而 `max-w-full` 是相对父容器的百分比约束，拦不住由内容撑开的 flex 项，375px 下单条 pill 撑到 537px 使整页横向溢出 209px）；窄屏 `<md` 为 `overflow-x-auto` 单行横滚，`md` 以上 `flex-wrap` 换行不滚动（实测 375 高 133–155px / 768 高 238px / 1024 高 190px / 1280 高 142–164px，375 首屏可见第一张卡片，折叠提示始终在滚动区之外）。
+- 匹配度（2026-12-14，2026-12-19 升级交通灯配色）：卡片徽章为 `text-[11px] font-semibold` 实心圆角胶囊（白字无 ring），三档静态类名（strong 翠绿 `bg-emerald-600` / partial 琥珀 `bg-amber-500` / weak 玫红 `bg-rose-500`，写成 `MatchBadge` 内的字面量表，不做字符串拼接），`shrink-0` 保证与倒计时同行不被挤掉；详情页进度条高 1.5（`h-1.5`）通过 `JobDetailModal` 内 `PROGRESS_BAR_STYLES: Record<MatchTone, string>` 按 `match.tone` 同步填充（`bg-emerald-500` / `bg-amber-500` / `bg-rose-500`），宽度按 `ratio` 内联百分比（数值而非类名，不属于 Tailwind 动态类名问题）；技术栈 chips 三色与徽章同档，chip 底色与文字色成对定义。
+- 技能与差距（2026-12-02 M4，2026-12-19 岗位来源）：技能 chip 勾选态为靛蓝实心 + ✓、未勾选为白底 ring 描边 + ＋，右侧小字是进行中岗位数，点击区最小高 40px；差距排行行左侧竖色条与右侧徽章同色（high 玫红 / medium 琥珀 / low 中性灰），三档色值写成组件内静态类名字面量表，不做字符串拼接。技能页展开的岗位来源与差距页的岗位胶囊均为可点击按钮（`公司 · 岗位`，点击区最小高 40px，带 hover 与 `focus-visible` 状态，文案 `truncate` 防窄屏溢出），点击原地打开岗位详情。
 - 参考：Notion / Linear 的看板气质（只参考风格，不复制）。
 
 ## 16. 术语表

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { computeGap } from '../../lib/gap'
 import { EmptyState } from '../../components/EmptyState'
 import type { GapPriority, Job } from '../../types'
@@ -7,6 +8,10 @@ const PRIORITY_META: Record<GapPriority, { label: string; chip: string; bar: str
   medium: { label: '建议补', chip: 'bg-amber-50 text-amber-600 ring-amber-100', bar: 'bg-amber-400' },
   low: { label: '可以看看', chip: 'bg-slate-100 text-slate-500 ring-slate-200', bar: 'bg-slate-300' },
 }
+
+/** 单个技能关联岗位超过 4 个时折叠，默认只展示前 3 个 */
+const FOLD_JOBS_AT = 4
+const COLLAPSED_JOBS = 3
 
 function GapIcon() {
   return (
@@ -21,9 +26,21 @@ interface GapPageProps {
   jobs: Job[]
   mastered: string[]
   onOpenSkills: () => void
+  onOpenJob: (jobId: string) => void
 }
 
-export function GapPage({ jobs, mastered, onOpenSkills }: GapPageProps) {
+export function GapPage({ jobs, mastered, onOpenSkills, onOpenJob }: GapPageProps) {
+  const [expandedTags, setExpandedTags] = useState<Set<string>>(() => new Set())
+
+  function toggleTag(tag: string) {
+    setExpandedTags((prev) => {
+      const next = new Set(prev)
+      if (next.has(tag)) next.delete(tag)
+      else next.add(tag)
+      return next
+    })
+  }
+
   if (jobs.length === 0) {
     return (
       <EmptyState
@@ -72,6 +89,9 @@ export function GapPage({ jobs, mastered, onOpenSkills }: GapPageProps) {
         <ol className="space-y-2">
           {gap.map((item, index) => {
             const meta = PRIORITY_META[item.priority]
+            const foldable = item.jobs.length > FOLD_JOBS_AT
+            const expanded = expandedTags.has(item.tag)
+            const visibleJobs = foldable && !expanded ? item.jobs.slice(0, COLLAPSED_JOBS) : item.jobs
             return (
               <li
                 key={item.tag}
@@ -84,6 +104,32 @@ export function GapPage({ jobs, mastered, onOpenSkills }: GapPageProps) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-slate-900">{item.tag}</p>
                   <p className="text-xs text-slate-500">出现在 {item.jobCount} 个进行中的岗位</p>
+                  {item.jobs.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {visibleJobs.map((job) => (
+                        <button
+                          key={job.id}
+                          type="button"
+                          onClick={() => onOpenJob(job.id)}
+                          title={`查看「${job.company} · ${job.title}」详情`}
+                          className="flex min-h-[40px] max-w-full items-center rounded-full bg-white px-3 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-50 hover:ring-indigo-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                        >
+                          <span className="truncate">
+                            {job.company} · {job.title}
+                          </span>
+                        </button>
+                      ))}
+                      {foldable && (
+                        <button
+                          type="button"
+                          onClick={() => toggleTag(item.tag)}
+                          className="min-h-[40px] rounded-lg px-2 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                        >
+                          {expanded ? '收起' : `展开其余 ${item.jobs.length - COLLAPSED_JOBS} 个`}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${meta.chip}`}>
                   {meta.label}

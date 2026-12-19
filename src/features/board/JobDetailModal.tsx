@@ -3,9 +3,15 @@ import { Modal } from '../../components/Modal'
 import { daysUntil } from '../../lib/date'
 import { matchReason } from '../../lib/match'
 import { countdownText } from '../../lib/upcoming'
-import type { Job, JobMatch } from '../../types'
+import type { Job, JobMatch, MatchTone } from '../../types'
 import { INTERVIEW_STAGE_LABELS, STATUS_LABELS } from '../../types'
 import { MatchBadge } from './MatchBadge'
+
+const PROGRESS_BAR_STYLES: Record<MatchTone, string> = {
+  strong: 'bg-emerald-500',
+  partial: 'bg-amber-500',
+  weak: 'bg-rose-500',
+}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -90,7 +96,7 @@ export function JobDetailModal({
                 <MatchBadge match={match} showLabel />
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-indigo-500"
+                    className={`h-full rounded-full ${PROGRESS_BAR_STYLES[match.tone]}`}
                     style={{ width: `${match.ratio}%` }}
                   />
                 </div>

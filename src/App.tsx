@@ -4,11 +4,13 @@ import { SampleBanner } from './components/SampleBanner'
 import { TabBar } from './components/TabBar'
 import { buttonId, panelId, type TabId } from './components/tabs'
 import { BoardPage } from './features/board/BoardPage'
+import { JobDetailModal } from './features/board/JobDetailModal'
 import { JdInputModal } from './features/jd-input/JdInputModal'
 import { SkillsPage } from './features/skills/SkillsPage'
 import { GapPage } from './features/gap/GapPage'
 import { addSamples, ensureSeed, removeSamples } from './lib/seed'
 import { moveJobStatus, removeJob } from './lib/board'
+import { computeJobMatch } from './lib/match'
 import { getLastLoadError, saveJobs, saveSkills } from './lib/storage'
 import type { InterviewStage, Job, SkillState, Status, StorageError } from './types'
 
@@ -27,6 +29,8 @@ export default function App() {
     storageNotice(seed.saveError ?? getLastLoadError()),
   )
   const [jdOpen, setJdOpen] = useState(false)
+  const [detailJobId, setDetailJobId] = useState<string | null>(null)
+  const detailJob = jobs.find((job) => job.id === detailJobId) ?? null
 
   function persist(nextJobs: Job[], nextSkills: SkillState) {
     setJobs(nextJobs)
@@ -68,6 +72,10 @@ export default function App() {
     persist([job, ...jobs], skills)
     setJdOpen(false)
     setTab('board')
+  }
+
+  function handleOpenJob(jobId: string) {
+    setDetailJobId(jobId)
   }
 
   return (
@@ -128,6 +136,7 @@ export default function App() {
               onStageChange={handleStageChange}
               onStatusChange={handleStatusChange}
               onDelete={handleDeleteJob}
+              onOpenJob={handleOpenJob}
             />
           )}
           {tab === 'skills' && (
@@ -136,10 +145,16 @@ export default function App() {
               skills={skills}
               onToggle={handleToggleSkill}
               onOpenGap={() => setTab('gap')}
+              onOpenJob={handleOpenJob}
             />
           )}
           {tab === 'gap' && (
-            <GapPage jobs={jobs} mastered={skills.mastered} onOpenSkills={() => setTab('skills')} />
+            <GapPage
+              jobs={jobs}
+              mastered={skills.mastered}
+              onOpenSkills={() => setTab('skills')}
+              onOpenJob={handleOpenJob}
+            />
           )}
         </div>
       </main>
@@ -149,6 +164,14 @@ export default function App() {
       </footer>
 
       {jdOpen && <JdInputModal jobs={jobs} onClose={() => setJdOpen(false)} onAdd={handleAddJob} />}
+      {detailJob && (
+        <JobDetailModal
+          job={detailJob}
+          match={computeJobMatch(detailJob, skills.mastered) ?? undefined}
+          masteredCount={skills.mastered.length}
+          onClose={() => setDetailJobId(null)}
+        />
+      )}
     </div>
   )
 }
