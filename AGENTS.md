@@ -16,6 +16,7 @@
 - 启动依赖服务：无（无后端数据库；M3-2 的大模型解析走站点自带的无状态 Function，密钥是站点 Secret `DEEPSEEK_API_KEY`，在站点设置里由用户录入。本地 `npm run dev` 由 `vite.config.ts` 的 dev 代理把 `/functions` 转发到已部署站点 Function，可直接调试真实 AI 链路，本地无需配置密钥；代理只作用于 dev，见 §8）
 - 启动项目（开发模式）：`npm run dev`（默认 http://localhost:5173）
 - 构建：`npm run build`（产物在 `dist/`，部署前必须通过）
+- 当前范围与部署状态（2026-12-20 用户确认）：① 部署暂时搁置——Qoder 账户暂无余额，无法部署最新产物到 Qoder Sites，公网仍为 2026-12-16 版本（`index-41H3Tkuc.js` / `index-B_aFG551.css`），本地 `main` 最新产物为 `index-BuGGQKCI.js` / `index-Bwll-Czh.css`；除用户明确要求外不要尝试部署；② 剩余加分项（面试复盘记录、深色模式）不做；③ M3-2 超 8000 字横幅文案观察项不改（基本没有 8000 字以上的 JD）
 - 运行全部测试：`npm run test`
 - 运行单个测试文件：`npx vitest run src/lib/storage.test.ts`（M3 起同样适用于 `src/lib/parser/keywordParser.test.ts`）
 - 代码检查：`npm run lint`

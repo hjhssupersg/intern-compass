@@ -1,32 +1,37 @@
 # PROGRESS.md
 
 ## 1. 当前状态
-- 当前里程碑：**M1–M5 及 M3-2 大模型解析全部完成并已合并 `main`、推送远端与部署上线，临时沙箱（本地与云端）已清理完毕**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典
-- 整体进度：约 99%；DESIGN §2"必须"全部完成并上线（含 M3-2），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式为可选加时项（用户确认暂不做）
-- 项目当前能否运行：能；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问；**2026-12-19 这一轮已合并 `main` 并推送，但尚未重新部署，线上仍是上一版**）
-- 进行中：2026-12-19 技能/差距页岗位来源与跨页岗位详情、提醒栏按紧迫度双色醒目化、匹配度交通灯实心配色已验收通过、合并 `main`（`436d25c`）并推送 `origin/main`，**待部署 Qoder Sites 与公网复验**；另 `feat/local-ai-debug-proxy`（仅 `vite.config.ts` 的 dev 代理，本地可调试真实 AI 链路）已验收通过、合并 `main`（`3ba6e9e`）并推送 `origin/main`
-- 最后更新：2026-12-19
+- 当前里程碑：**M1–M5 及 M3-2 大模型解析全部完成并已合并 `main`、推送远端，临时沙箱（本地与云端）已清理完毕；项目开发与文档已收官（2026-12-20）**。M3-2 走"站点 Function + DeepSeek + 用户自备密钥"，AI 优先、失败自动降级词典
+- 整体进度：约 99%（设计与开发全部完成并验收）；DESIGN §2"必须"全部实现（线上为 2026-12-16 部署的 M3-2 版本），"可以做"加分项完成 1/3（岗位匹配度），剩余面试复盘记录与深色模式 **2026-12-20 用户确认不做**；唯一未闭环的是 2026-12-19 合并 `main` 的改动尚未部署到公网——用户告知 Qoder 账户暂无余额、无法部署最新产物到 Qoder Sites，**部署暂时搁置**
+- 项目当前能否运行：能；本地 `npm run dev` 与最新 `main` 构建产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）可用；公网链接 https://intern-compass-aqhthz2hyy7.qoder.zone（公开访问，线上仍为 2026-12-16 部署的 `index-41H3Tkuc.js` / `index-B_aFG551.css`，不含 2026-12-19 的界面优化）
+- 进行中：无进行中的开发任务；2026-12-19 两轮改动（`feat/skills-gap-job-links-ui` 技能/差距页岗位来源与跨页详情等、`feat/local-ai-debug-proxy` 本地 dev 代理）均已验收通过、合并 `main` 并推送 `origin/main`；剩余仅"待余额恢复后部署最新产物并公网复验"，已确认搁置
+- 已确认不做（2026-12-20 用户决定）：① 最新产物部署暂时搁置（Qoder 账户暂无余额）；② 加分项（面试复盘记录、深色模式）不做；③ M3-2 超 8000 字横幅文案观察项不改（基本没有 8000 字以上的 JD）
+- 最后更新：2026-12-20
 
 ## 2. 里程碑清单
 - [x] M1 骨架与部署（2026-11-25 完成）
 - [x] M2 看板（2026-11-28 完成）
 - [x] M3 JD 录入与解析（2026-12-02 认定达成：M3-1 词典解析 + 真实 JD 加固已验收合并部署；M3-2 大模型增强 2026-12-14 由用户重新启用、2026-12-16 开发完成、部署线上并获用户浏览器验收通过）
 - [x] M4 技能与差距分析（2026-12-02 用户指示合并 main 6a8005f；main 复跑 105 单测 / lint / build 全过；已推送 origin 并部署公网 5b76874）
-- [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式（可选加时））
+- [x] M5 打磨（前三项 2026-12-14 验收通过、合并 652403f、推送并部署公网 5da38c41；收尾两项（响应式复查 + 加分项"岗位匹配度"）2026-12-14 用户验收通过、合并 `c7225a6`、推送并部署 action `938b5a43`，公网复验通过；剩余加分项：面试复盘记录、深色模式——2026-12-20 用户确认不做）
 
 ## 3. 当前任务
-- 任务：`feat/skills-gap-job-links-ui` 已验收通过、以 `--no-ff` 合并 `main`（`436d25c`）并推送 `origin/main`；main 上 162 单测 / lint / build 全过，`dist/` 为最新产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）
-- 追加任务：`feat/local-ai-debug-proxy` —— 本地 Vite dev 代理 `/functions` 到已部署站点并改写 `Origin`/`Referer`/`User-Agent`，用于本地调试真实 AI 链路；仅 dev 生效、不改产品运行时与线上产物。已验收通过、以 `--no-ff` 合并 `main`（`3ba6e9e`）并推送 `origin/main`，main 复跑 162 单测 / lint / build 全过
-- 下一步：部署 Qoder Sites 并公网复验（当前会话未挂载站点部署工具 `prepare_site` / `publish_site` / `get_publish_status`）
-- 当前卡点：**部署未完成**——线上仍是旧产物 `index-41H3Tkuc.js` / `index-B_aFG551.css`，待获得 Qoder Sites 部署工具后执行
+- 任务：无进行中的开发任务；项目代码与文档已收官（2026-12-20，`main` == `origin/main`）
+- 已上线基线：公网线上为 2026-12-16 部署的 M3-2 版本（`index-41H3Tkuc.js` / `index-B_aFG551.css`），M1–M5 与 M3-2 功能均在线可用
+- 已合并未部署：`feat/skills-gap-job-links-ui`（`436d25c`）与 `feat/local-ai-debug-proxy`（`3ba6e9e`）均已验收通过、合并 `main` 并推送 `origin/main`；main 上 162 单测 / lint / build 全过，`dist/` 为最新产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）
+- 当前卡点（已搁置）：**部署暂缓**——用户 2026-12-20 告知 Qoder 账户暂无余额，无法部署最新产物到 Qoder Sites，先暂时搁置部署；线上仍是旧产物 `index-41H3Tkuc.js` / `index-B_aFG551.css`，余额恢复后再补部署与公网复验
 
 ## 4. 下一步
-1. 部署 Qoder Sites（复用 `projectId 01a2127d-7e20-7ef3-97a7-c439633a7a55`、`webDirectory "dist"`、`spa: true`、`functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`），完成公网复验后把本轮状态改为"已部署"。
-2. 已合并的 15 个历史本地分支已全部清理，仓库本地与远端保留 `main` 与本轮开发分支；可选加分项（面试复盘记录、深色模式）及观察项暂不处理。
-3. 本地调试真实 AI 链路：`npm run dev` 后直接在 `http://localhost:5173` 粘贴 JD 解析即可走真实 Function（dev 代理改写 `Origin`/`Referer`/`User-Agent`，见 AGENTS §2/§8）；若 5173 被旧进程占用先停掉再用 `--strictPort` 重启，避免旧配置/HMR 误判。
-4. M3-2 遗留观察（暂不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"，严格说此时是"文本过长未调用 AI"。
+1. （搁置，待用户恢复 Qoder 账户余额后再做）部署 Qoder Sites（复用 `projectId 01a2127d-7e20-7ef3-97a7-c439633a7a55`、`webDirectory "dist"`、`spa: true`、`functionDirectory: "functions"`、`secretNames: ["DEEPSEEK_API_KEY"]`），完成公网复验后把本轮状态改为"已部署"。当前用户明确暂不部署，未经用户提出不要尝试。
+2. 已合并的 15 个历史本地分支已全部清理，仓库保留 `main` 与两个本轮开发分支（`feat/skills-gap-job-links-ui`、`feat/local-ai-debug-proxy`）。
+3. 加分项（面试复盘记录、深色模式）2026-12-20 用户确认不做。
+4. M3-2 遗留观察（2026-12-20 用户确认不改）：文本超 8000 字时前端直接走词典，但横幅文案仍是"已用词典解析（AI 暂不可用）"；用户判断基本没有 8000 字以上的 JD，保持现状。
+5. 本地调试真实 AI 链路：`npm run dev` 后直接在 `http://localhost:5173` 粘贴 JD 解析即可走真实 Function（dev 代理改写 `Origin`/`Referer`/`User-Agent`，见 AGENTS §2/§8）；若 5173 被旧进程占用先停掉再用 `--strictPort` 重启，避免旧配置/HMR 误判。
 
 ## 5. 已完成记录
+- 2026-12-20：项目收官决策与三份文档同步（无代码改动）：
+  - 用户决策：① 最新产物部署暂时搁置——Qoder 账户暂无余额，无法部署到 Qoder Sites；② 加分项（面试复盘记录、深色模式）先不做；③ M3-2 超 8000 字横幅文案观察项也不做——基本没有 8000 字以上的 JD
+  - 文档同步：PROGRESS §1/§2/§3/§4/§6/§9/§11；DESIGN §2/§12/§13/§14；AGENTS §2。公网线上保持 2026-12-16 版（`index-41H3Tkuc.js` / `index-B_aFG551.css`），本地 `main` 最新产物为 `index-BuGGQKCI.js` / `index-Bwll-Czh.css`，待余额恢复后再部署
 - 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`，**用户验收通过，已合并 `main` 并推送**）：
   - 需求与方案：用户希望本地也能调试真实 AI 链路；确认方案为 Vite dev 代理转发 `/functions` 到已部署站点并改写请求头，不改 `src/`、`functions/`、不加依赖/密钥、不改变 `dist/`。
   - 实现：`vite.config.ts` 增加 `server.proxy['/functions']`（`target` / `changeOrigin: true` / `configure` 里 `proxyReq.setHeader` 改写 `origin` 为站点同源、`referer` 为站点根、浏览器样式 `user-agent`）。
@@ -194,6 +199,7 @@
 | M5 前三项的视觉截图仍未落盘（浏览器面板隐藏报 `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`） | 不影响功能；按 2026-12-02 决定截图由用户自行准备 | 用户验收时自行截取 |
 | DeepSeek 会把公司名写成工商全称或凭空推测（旷视→量子、星辰→超星） | 已用"逐字命中才收"+ 前端词典补位兜住，但极端情况下公司名仍可能空缺需手填 | 已作为数据可信度约束写进 DESIGN §8/§14，不再追加改动 |
 | AI 解析时延受 Function 冷启动影响（热 1.3–1.8s、冷 3.4–4.8s） | 首次粘贴可能要等数秒；仍在前端 8s 超时线内，不会误降级 | 记 DESIGN §11 实测口径；若日后要压到 2s 内需换模型或预热，属加时项 |
+| 最新 `main` 产物（`index-BuGGQKCI.js` / `index-Bwll-Czh.css`）未部署到公网 | 线上仍是 2026-12-16 版，缺少 2026-12-19 的岗位来源、跨页详情、提醒栏醒目化与匹配度交通灯配色；本地功能完整可用 | 2026-12-20 用户确认：Qoder 账户暂无余额，部署暂时搁置；余额恢复后再按 §4 第 1 条部署并公网复验 |
 
 ## 7. 待我决策的问题
 - （已解决 2026-11-30：文档口径冲突——DESIGN §5/§4 与 AGENTS §2 的"纯前端、无后端"同 §14 的大模型 Function 决策矛盾；DESIGN §11"解析小于 100ms"与大模型秒级延迟矛盾。经用户授权按"业务数据只存本机、服务端调用无状态不落库；100ms 仅约束词典解析"改写，见 DESIGN §2/§4/§5/§10/§11/§13/§14）
@@ -250,6 +256,7 @@
 - 2026-12-19：用同源 iframe 做 375/1280 响应式复测时，`iframe` append 后下一轮调用立刻读到 `readyState === 'complete'`，但 React 还没挂载（`body.innerText` 为空、`document.documentElement` 可能为 null），直接测量会抛 `Cannot read properties of null`；必须再等一轮工具调用（让模块脚本执行完）再断言与测量。（已入 AGENTS §8）
 
 ## 9. 重要变更记录
+- 2026-12-20：项目收官决策确认（用户）——最新产物部署暂时搁置（Qoder 账户暂无余额，无法部署到 Qoder Sites；线上保持 2026-12-16 版 `index-41H3Tkuc.js` / `index-B_aFG551.css`，本地 `main` 与 `dist/` 为最新 `index-BuGGQKCI.js` / `index-Bwll-Czh.css`）；剩余加分项（面试复盘记录、深色模式）不做；M3-2 超 8000 字横幅文案观察项不改（基本没有 8000 字以上的 JD）。同步更新 PROGRESS / DESIGN / AGENTS，提交并推送 `main`，无代码改动。
 - 2026-12-19：本地 AI 调试代理（`feat/local-ai-debug-proxy`）——`vite.config.ts` 增加 dev-only `/functions` 代理到 `https://intern-compass-aqhthz2hyy7.qoder.zone` 并改写 `Origin`/`Referer`/`User-Agent`；本地 `http://localhost:5173` 实测真实 AI 解析成功、超长文本仍降级词典；162 单测 / lint / build 通过且产物指纹不变。仅开发配置，不改线上行为、不需要重新部署。用户验收"满意"后以 `--no-ff` 合并 `main`（`3ba6e9e`）并推送 `origin/main`（`4ddf4f0..3ba6e9e`），开发分支保留未删。
 - 2026-12-16：历史分支清理完成——经用户确认后用 `git branch -d` 删除全部 15 个已合入 `main` 的本地开发/修复分支（`feat/m1-skeleton` 至 `feat/m3-2-llm-parser`、`fix/lint-ignore-vite-cache`、`fix/undo-merge`），本地与远端仅保留 `main`。
 - 2026-12-16：云端收尾完成——用户已完成最新 `main` 部署并删除云端临时沙箱站点 `intern-compass-m32-sbx-aqhthz2hyy7.qoder.zone`；至此 M1–M5 及 M3-2 全部收官。
@@ -308,6 +315,10 @@
 - 效果：
 - 遇到的问题与怎么让 Qoder 解决的：
 ```
+### 2026-12-20 / 项目收官：部署搁置与未做项确认（仅文档同步，无代码改动）
+- 给 Qoder 的关键 prompt："对于你说的未做的三件事：1.当前我Qoder账户暂时没有余额，所以无法部署最新产物到QoderSites，所以先暂时搁置部署 2.加分项先不做 3.遗留观察项也暂时不做，因为基本没有8000字以上的JD 你现在按照我说的重新完善三个md文档，就在main分支提交并推送"
+- 效果：三份文档统一口径——项目开发与验收收官，线上保持 2026-12-16 版；最新 `main` 产物部署因 Qoder 账户余额不足搁置；面试复盘记录与深色模式两项加分项不做；超 8000 字横幅文案观察项不改
+- 遇到的问题与怎么让 Qoder 解决的：无技术问题；注意只改文档、不改写历史记录，新增 2026-12-20 决策条目覆盖当前状态
 ### 2026-12-19 / 本地 AI 调试代理（feat/local-ai-debug-proxy，用户验收通过，已合并 main 并推送）
 - 给 Qoder 的关键 prompt："当前项目的情况是，JD解析的AI链路在本地没法使用是吧"；"我现在希望本地也能调试真实AI链路，要不你先给我一个方案，方案内容包括：1.本次任务主要完成什么 2.要新建/修改的文件清单... 4.验证与提交的过程"；"可以，开始吧"
 - 效果：本地 `npm run dev` 后直接在 `http://localhost:5173` 粘贴 JD，POST `/functions/v1/app/parse` 经 Vite dev 代理转发到已部署站点 Function 并返回 200，界面显示靛蓝「AI 已完成识别」横幅与正确字段；超长文本仍直接降级词典显示琥珀横幅；无需本地配置密钥或新增依赖，`dist/` 与线上行为不变
